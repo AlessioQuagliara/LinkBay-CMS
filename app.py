@@ -1,7 +1,7 @@
-from flask import Flask, render_template, redirect, url_for, request, flash, session, g, jsonify
+from flask import Flask, render_template, redirect, url_for, request, flash, session, g, jsonify, abort
 from werkzeug.security import generate_password_hash, check_password_hash
 from config import Config
-from database import Database 
+from models import Database, User, ShopList, Page, WebSettings  # Importiamo le classi dal tuo models.py
 import mysql.connector
 
 app = Flask(__name__)
@@ -55,58 +55,137 @@ def close_db_connection(exception):
     if auth_db is not None:
         auth_db.close()
 
-# Funzione per caricare il contenuto della pagina
-def load_page_content(slug):
+# Funzione per caricare il contenuto della pagina in base al sottodominio
+def load_page_content(slug, shop_subdomain):
+    # Connessione per i dati della pagina (usa cms_def)
     conn = get_db_connection()
-    query = "SELECT title, description, keywords, content, language FROM pages WHERE slug = %s"
-    page = db.query(query, (slug,))
-    return page[0] if page else None
+    page_model = Page(conn)
 
-# Funzione che renderizza il contenuto dinamico
-@app.route('/')
+    # Rimuovi ".local" dal sottodominio
+    shop_subdomain = shop_subdomain.split('.')[0]
+
+    # Usa la connessione al database cms_index per recuperare il negozio
+    auth_conn = get_auth_db_connection()
+    shoplist_model = ShopList(auth_conn)
+    shop = shoplist_model.get_shop_by_name(shop_subdomain)
+
+    if shop:
+        # Carica i dati della pagina associati al negozio dal database cms_def
+        query = """
+        SELECT title, description, keywords, content, language 
+        FROM pages 
+        WHERE slug = %s AND shop_name = %s
+        """
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(query, (slug, shop['shop_name']))
+        page = cursor.fetchone()
+        cursor.close()
+
+        return page if page else None
+    else:
+        return None
+
+# Rotta per gestire i negozi in base al sottodominio
+@app.route('/', defaults={'slug': 'home'})
 @app.route('/<slug>')
 def render_dynamic_page(slug=None):
-    if slug is None:
-        slug = 'home'  # Imposta la pagina predefinita come 'home'
+    # Ottieni il sottodominio dalla richiesta (prima parte del request.host)
+    shop_subdomain = request.host.split('.')[0]
 
-    # Ottieni la connessione al DB e crea l'istanza della classe Page
-    db_conn = get_db_connection()
-    page_model = Page(db_conn)
-
-    # Carica il contenuto della pagina
-    page = page_model.get_page_by_slug(slug)
-
-    # Ottieni la lingua corrente
-    language = get_language()
-
-    # Ottieni la navbar e il footer
-    navbar_content = page_model.get_navbar()
-    footer_content = page_model.get_footer()
-
-    # Ottieni i dati da web_settings
-    web_settings_model = WebSettings(db_conn)
-    web_settings = web_settings_model.get_web_settings()
-
-    # Estrai 'head', 'script', e 'foot' da web_settings
-    head_content = web_settings['head'] if 'head' in web_settings else ''
-    script_content = web_settings['script'] if 'script' in web_settings else ''
-    foot_content = web_settings['foot'] if 'foot' in web_settings else ''
+    # Carica il contenuto della pagina per il negozio e il sottodominio
+    page = load_page_content(slug, shop_subdomain)
 
     if page:
+        # Ottieni la lingua corrente
+        language = get_language()
+
+        # Ottieni la navbar e il footer specifici per il negozio
+        navbar_content = get_navbar_content(shop_subdomain)
+        footer_content = get_footer_content(shop_subdomain)
+
+        # Ottieni i dati da web_settings
+        web_settings = get_web_settings(shop_subdomain)
+
+        # Estrai 'head', 'script', e 'foot' da web_settings
+        head_content = web_settings.get('head', '')
+        script_content = web_settings.get('script', '')
+        foot_content = web_settings.get('foot', '')
+
         return render_template('index.html',
                                title=page['title'], 
                                description=page['description'], 
                                keywords=page['keywords'], 
                                content=page['content'], 
-                               navbar=navbar_content,  # Passa la navbar al template
-                               footer=footer_content,  # Passa il footer al template
+                               navbar=navbar_content,  
+                               footer=footer_content,  
                                language=language,
-                               head=head_content,  # Passa il contenuto del tag head
-                               script=script_content,  # Passa i script personalizzati
-                               foot=foot_content)  # Passa il contenuto del footer script
+                               head=head_content,  
+                               script=script_content,  
+                               foot=foot_content)  
     else:
         return render_template('404.html'), 404
+
+# Funzione per ottenere i contenuti della navbar
+def get_navbar_content(shop_subdomain):
+    conn = get_db_connection()  # Connessione al database cms_def
+    auth_conn = get_auth_db_connection()  # Connessione al database cms_index
+    shoplist_model = ShopList(auth_conn)
+    # Rimuovi ".local" dal sottodominio
+    shop_subdomain = shop_subdomain.split('.')[0]
+    shop = shoplist_model.get_shop_by_name(shop_subdomain)
+
+    if shop:
+        query = """
+        SELECT content FROM pages 
+        WHERE slug = 'navbar' AND shop_name = %s
+        """
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(query, (shop['shop_name'],))
+        navbar = cursor.fetchone()
+        cursor.close()
+
+        return navbar['content'] if navbar else ''
+    else:
+        return ''
+
+# Funzione per ottenere i contenuti del footer
+def get_footer_content(shop_subdomain):
+    conn = get_db_connection()  # Connessione al database cms_def
+    auth_conn = get_auth_db_connection()  # Connessione al database cms_index
+    shoplist_model = ShopList(auth_conn)
+    # Rimuovi ".local" dal sottodominio
+    shop_subdomain = shop_subdomain.split('.')[0]
+    shop = shoplist_model.get_shop_by_name(shop_subdomain)
+
+    if shop:
+        query = """
+        SELECT content FROM pages 
+        WHERE slug = 'footer' AND shop_name = %s
+        """
+        cursor = conn.cursor(dictionary=True)
+        cursor.execute(query, (shop['shop_name'],))
+        footer = cursor.fetchone()
+        cursor.close()
+
+        return footer['content'] if footer else ''
+    else:
+        return ''
+
+# Funzione per ottenere le impostazioni web del negozio
+def get_web_settings(shop_subdomain):
+    conn = get_db_connection()
+    web_settings_model = WebSettings(conn)
     
+    query = """
+    SELECT * FROM web_settings 
+    WHERE shop_name = %s
+    """
+    cursor = conn.cursor(dictionary=True)
+    cursor.execute(query, (shop_subdomain,))
+    settings = cursor.fetchone()
+    cursor.close()
+
+    return settings if settings else {}
 
 # Includo le rotte statiche definite nel file routes.py
 from routes import *
