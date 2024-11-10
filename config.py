@@ -16,6 +16,10 @@ class Config:
     AUTH_DB_PASSWORD = 'root'
     AUTH_DB_NAME = 'CMS_INDEX'
     AUTH_DB_PORT = 8889
+
+    # Configurazioni Stripe interne
+    STRIPE_SECRET_KEY='sk_live_REDACTED_FROM_HISTORY'
+    STRIPE_PUBLISHABLE_KEY='pk_live_REDACTED_FROM_HISTORY'
     
     # Altre configurazioni 
     SESSION_COOKIE_SECURE = False  # Sicuro solo su HTTPS, disabilitato in locale
