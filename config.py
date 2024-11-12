@@ -18,12 +18,11 @@ class Config:
     AUTH_DB_PORT = 8889
 
     # Configurazioni Stripe interne
-    STRIPE_SECRET_KEY='sk_live_REDACTED_FROM_HISTORY'
-    STRIPE_PUBLISHABLE_KEY='pk_live_REDACTED_FROM_HISTORY'
+    
     
     # Altre configurazioni 
     SESSION_COOKIE_SECURE = False  # PER CHI MODIFICA = Sicuro solo su HTTPS, disabilitato in locale
     SESSION_PERMANENT = False  # PER CHI MODIFICA = Non mantenere la sessione dopo la chiusura del browser
 
-    # SESSION_COOKIE_DOMAIN su test ho visto che provoca danno 
+    # SESSION_COOKIE_DOMAIN su test ho visto che provoca danno
     # SESSION_COOKIE_DOMAIN = '.local'
