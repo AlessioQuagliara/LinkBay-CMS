@@ -17,6 +17,9 @@ class Config:
     AUTH_DB_NAME = 'CMS_INDEX'
     AUTH_DB_PORT = 8889
 
+    # OpenAI API Key
+    OPENAI_API_KEY = 'sk-REDACTED_OPENAI_KEY'
+
     # Configurazioni Stripe interne
     STRIPE_SECRET_KEY='sk_live_REDACTED_FROM_HISTORY'
     STRIPE_PUBLISHABLE_KEY='pk_live_REDACTED_FROM_HISTORY'
