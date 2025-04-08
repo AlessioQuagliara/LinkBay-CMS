@@ -18,6 +18,14 @@ class Config:
     SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'postgresql+psycopg2://root:root@localhost/cms_def')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
+    # configurazione per Google AUTH
+    GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "REDACTED_GOOGLE_CLIENT_ID.apps.googleusercontent.com")
+    GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "GOCSPX-REDACTED_GOOGLE_SECRET")
+    FACEBOOK_CLIENT_ID = os.getenv("FACEBOOK_CLIENT_ID", "474199322354663")
+    FACEBOOK_CLIENT_SECRET = os.getenv("FACEBOOK_CLIENT_SECRET", "REDACTED_LEGACY_SECRET")
+    APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID", "REDACTED_GOOGLE_CLIENT_ID.apps.googleusercontent.com")
+    APPLE_CLIENT_SECRET = os.getenv("APPLE_CLIENT_SECRET", "GOCSPX-REDACTED_GOOGLE_SECRET")
+
     # OpenAI API Key
     OPENAI_API_KEY = 'sk-REDACTED_OPENAI_KEY'
     
