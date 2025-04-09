@@ -38,6 +38,7 @@ class Config:
         GODADDY_API_KEY = '3mM44WkB29Cg9H_GRJds69oVsyQQrUYFoeTyh'
         GODADDY_API_SECRET = '42FBcBbn8SZFWuGGsetaDF'
         # Configurazioni Stripe interne
+        STRIPE_WEBHOOK_SECRET = 'whsec_9e89f572077eefee590c317bafbb534224b3d64c9c5cbdc4cfebb625a5c80589'
         STRIPE_SECRET_KEY='sk_live_REDACTED_FROM_HISTORY'
         STRIPE_PUBLISHABLE_KEY='pk_live_REDACTED_FROM_HISTORY'
     else:
@@ -48,5 +49,6 @@ class Config:
         GODADDY_API_KEY = 'h1p3oVvDvVzt_4bcJJnnHMd3naQ74EaWzzS'  
         GODADDY_API_SECRET = 'NeLezhbgDrRdE56raE5KmY'  
         # Configurazioni Stripe interne
+        STRIPE_WEBHOOK_SECRET = 'whsec_xEE4UjbnBuwf9HehsVfL7p4OeuSFaequ'
         STRIPE_SECRET_KEY='sk_live_REDACTED_FROM_HISTORY'
         STRIPE_PUBLISHABLE_KEY='pk_live_REDACTED_FROM_HISTORY'
