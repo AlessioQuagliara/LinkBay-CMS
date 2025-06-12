@@ -1,8 +1,8 @@
-"""Initial clean migration
+"""Reset completo DB
 
-Revision ID: adcfb25f21f5
+Revision ID: 860047e5cf5d
 Revises: 
-Create Date: 2025-04-10 00:50:09.662782
+Create Date: 2025-06-12 11:14:05.884078
 
 """
 from alembic import op
@@ -10,7 +10,7 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision = 'adcfb25f21f5'
+revision = '860047e5cf5d'
 down_revision = None
 branch_labels = None
 depends_on = None
@@ -31,20 +31,6 @@ def upgrade():
     sa.UniqueConstraint('agency_name'),
     sa.UniqueConstraint('email')
     )
-    op.create_table('brands',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('name', sa.String(length=255), nullable=False),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('name')
-    )
-    op.create_table('categories',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('shop_name', sa.String(length=255), nullable=False),
-    sa.Column('name', sa.String(length=255), nullable=False),
-    sa.Column('parent_id', sa.Integer(), nullable=True),
-    sa.ForeignKeyConstraint(['parent_id'], ['categories.id'], ),
-    sa.PrimaryKeyConstraint('id')
-    )
     op.create_table('cms_addons',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('name', sa.String(length=255), nullable=False),
@@ -59,19 +45,6 @@ def upgrade():
     sa.Column('integration_key', sa.String(length=255), nullable=True),
     sa.Column('preview_image', sa.String(length=255), nullable=True),
     sa.PrimaryKeyConstraint('id')
-    )
-    op.create_table('collections',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('shop_name', sa.String(length=255), nullable=False),
-    sa.Column('name', sa.String(length=255), nullable=False),
-    sa.Column('slug', sa.String(length=255), nullable=False),
-    sa.Column('description', sa.String(length=1024), nullable=True),
-    sa.Column('image_url', sa.String(length=512), nullable=True),
-    sa.Column('is_active', sa.Boolean(), nullable=True),
-    sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.Column('updated_at', sa.DateTime(), nullable=True),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('slug')
     )
     op.create_table('contacts',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -298,55 +271,6 @@ def upgrade():
     sa.ForeignKeyConstraint(['sender_id'], ['user.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_table('collection_images',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('collection_id', sa.Integer(), nullable=False),
-    sa.Column('image_url', sa.String(length=512), nullable=False),
-    sa.Column('is_main', sa.Boolean(), nullable=True),
-    sa.ForeignKeyConstraint(['collection_id'], ['collections.id'], ),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_table('orders',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('shop_name', sa.String(length=255), nullable=False),
-    sa.Column('order_number', sa.String(length=255), nullable=False),
-    sa.Column('customer_id', sa.Integer(), nullable=True),
-    sa.Column('total_amount', sa.Float(), nullable=False),
-    sa.Column('status', sa.String(length=50), nullable=False),
-    sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.Column('updated_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['customer_id'], ['customers.id'], ),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('order_number')
-    )
-    op.create_table('products',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('shop_name', sa.String(length=255), nullable=False),
-    sa.Column('name', sa.String(length=255), nullable=False),
-    sa.Column('description', sa.Text(), nullable=True),
-    sa.Column('short_description', sa.Text(), nullable=True),
-    sa.Column('price', sa.Float(), nullable=False),
-    sa.Column('discount_price', sa.Float(), nullable=True),
-    sa.Column('stock_quantity', sa.Integer(), nullable=False),
-    sa.Column('sku', sa.String(length=255), nullable=False),
-    sa.Column('ean_code', sa.String(length=255), nullable=True),
-    sa.Column('category_id', sa.Integer(), nullable=True),
-    sa.Column('brand_id', sa.Integer(), nullable=True),
-    sa.Column('weight', sa.Float(), nullable=True),
-    sa.Column('dimensions', sa.String(length=255), nullable=True),
-    sa.Column('color', sa.String(length=255), nullable=True),
-    sa.Column('material', sa.String(length=255), nullable=True),
-    sa.Column('slug', sa.String(length=255), nullable=False),
-    sa.Column('is_active', sa.Boolean(), nullable=True),
-    sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.Column('updated_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['brand_id'], ['brands.id'], ondelete='SET NULL'),
-    sa.ForeignKeyConstraint(['category_id'], ['categories.id'], ondelete='SET NULL'),
-    sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('ean_code'),
-    sa.UniqueConstraint('sku'),
-    sa.UniqueConstraint('slug')
-    )
     op.create_table('shop_addons',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('shop_name', sa.String(length=255), nullable=False),
@@ -409,28 +333,40 @@ def upgrade():
     sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_table('collection_products',
-    sa.Column('collection_id', sa.Integer(), nullable=False),
-    sa.Column('product_id', sa.Integer(), nullable=False),
-    sa.ForeignKeyConstraint(['collection_id'], ['collections.id'], ),
-    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
-    sa.PrimaryKeyConstraint('collection_id', 'product_id')
+    op.create_table('categories',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('name', sa.String(length=255), nullable=False),
+    sa.Column('shop_id', sa.Integer(), nullable=False),
+    sa.Column('parent_id', sa.Integer(), nullable=True),
+    sa.ForeignKeyConstraint(['parent_id'], ['categories.id'], ),
+    sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('shop_id', 'name', name='ux_categories_shop_name')
+    )
+    op.create_table('collections',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('shop_id', sa.Integer(), nullable=False),
+    sa.Column('name', sa.String(length=255), nullable=False),
+    sa.Column('slug', sa.String(length=255), nullable=False),
+    sa.Column('description', sa.String(length=1024), nullable=True),
+    sa.Column('image_url', sa.String(length=512), nullable=True),
+    sa.Column('is_active', sa.Boolean(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('shop_id', 'slug', name='ux_collections_shop_slug')
     )
     op.create_table('domains',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('shop_id', sa.Integer(), nullable=False),
     sa.Column('domain', sa.String(length=255), nullable=False),
     sa.Column('dns_provider', sa.String(length=255), nullable=True),
-    sa.Column('record_a', sa.String(length=255), nullable=True),
-    sa.Column('record_cname', sa.String(length=255), nullable=True),
-    sa.Column('record_mx', sa.String(length=255), nullable=True),
-    sa.Column('record_txt', sa.String(length=255), nullable=True),
-    sa.Column('record_ns', sa.String(length=255), nullable=True),
-    sa.Column('record_aaaa', sa.String(length=255), nullable=True),
-    sa.Column('record_srv', sa.String(length=255), nullable=True),
     sa.Column('status', sa.String(length=50), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=True),
     sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('renewal_enabled', sa.Boolean(), nullable=False),
+    sa.Column('renewal_date', sa.DateTime(), nullable=True),
     sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('domain')
@@ -459,17 +395,19 @@ def upgrade():
     sa.ForeignKeyConstraint(['user_id'], ['user.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
-    op.create_table('order_items',
+    op.create_table('orders',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('order_id', sa.Integer(), nullable=False),
-    sa.Column('product_id', sa.Integer(), nullable=False),
-    sa.Column('quantity', sa.Integer(), nullable=False),
-    sa.Column('price', sa.Float(), nullable=False),
-    sa.Column('subtotal', sa.Float(), nullable=False),
+    sa.Column('shop_id', sa.Integer(), nullable=False),
+    sa.Column('order_number', sa.String(length=255), nullable=False),
+    sa.Column('customer_id', sa.Integer(), nullable=True),
+    sa.Column('total_amount', sa.Float(), nullable=False),
+    sa.Column('status', sa.String(length=50), nullable=False),
     sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['order_id'], ['orders.id'], ),
-    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
-    sa.PrimaryKeyConstraint('id')
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['customer_id'], ['customers.id'], ),
+    sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('shop_id', 'order_number', name='ux_orders_shop_order_number')
     )
     op.create_table('pages',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
@@ -490,52 +428,30 @@ def upgrade():
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('slug', 'shop_name', 'language', name='uq_slug_shop_lang')
     )
-    op.create_table('payments',
+    op.create_table('requests',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('order_id', sa.Integer(), nullable=False),
-    sa.Column('payment_method', sa.String(length=255), nullable=False),
-    sa.Column('payment_status', sa.String(length=50), nullable=False),
-    sa.Column('paid_amount', sa.Float(), nullable=False),
-    sa.Column('transaction_id', sa.String(length=255), nullable=True),
+    sa.Column('token', sa.String(length=64), nullable=False),
+    sa.Column('request_type', sa.Enum('collaboration', 'transfer', 'quote', name='requesttype'), nullable=False),
+    sa.Column('status', sa.Enum('pending', 'accepted', 'rejected', 'expired', name='requeststatus'), nullable=False),
+    sa.Column('sender_id', sa.Integer(), nullable=False),
+    sa.Column('recipient_id', sa.Integer(), nullable=True),
+    sa.Column('recipient_email', sa.String(length=255), nullable=False),
+    sa.Column('shop_id', sa.Integer(), nullable=False),
+    sa.Column('access_level', sa.String(length=20), nullable=True),
+    sa.Column('price', sa.Numeric(precision=10, scale=2), nullable=True),
+    sa.Column('attachment_path', sa.String(length=255), nullable=True),
+    sa.Column('message', sa.Text(), nullable=True),
     sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['order_id'], ['orders.id'], ),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_table('product_attributes',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('product_id', sa.Integer(), nullable=False),
-    sa.Column('attribute_name', sa.String(length=100), nullable=False),
-    sa.Column('attribute_value', sa.String(length=100), nullable=False),
-    sa.Column('price_modifier', sa.Float(), nullable=True),
-    sa.Column('stock_quantity', sa.Integer(), nullable=False),
-    sa.Column('variant_image_url', sa.String(length=512), nullable=True),
-    sa.Column('ean_code', sa.String(length=255), nullable=True),
-    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ondelete='CASCADE'),
+    sa.Column('expires_at', sa.DateTime(), nullable=False),
+    sa.ForeignKeyConstraint(['recipient_id'], ['user.id'], ),
+    sa.ForeignKeyConstraint(['sender_id'], ['user.id'], ),
+    sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
     sa.PrimaryKeyConstraint('id'),
-    sa.UniqueConstraint('ean_code')
+    sa.UniqueConstraint('recipient_email', 'shop_id', 'request_type', 'status', deferrable='True', initially='DEFERRED', name='uq_request_once_pending')
     )
-    op.create_table('product_images',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('product_id', sa.Integer(), nullable=False),
-    sa.Column('image_url', sa.String(length=512), nullable=False),
-    sa.Column('is_main', sa.Boolean(), nullable=True),
-    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ondelete='CASCADE'),
-    sa.PrimaryKeyConstraint('id')
-    )
-    op.create_table('shipping',
-    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
-    sa.Column('shop_name', sa.String(length=255), nullable=False),
-    sa.Column('order_id', sa.Integer(), nullable=False),
-    sa.Column('shipping_method', sa.String(length=255), nullable=False),
-    sa.Column('tracking_number', sa.String(length=255), nullable=True),
-    sa.Column('carrier_name', sa.String(length=255), nullable=True),
-    sa.Column('estimated_delivery_date', sa.DateTime(), nullable=True),
-    sa.Column('delivery_status', sa.String(length=50), nullable=False),
-    sa.Column('created_at', sa.DateTime(), nullable=True),
-    sa.Column('updated_at', sa.DateTime(), nullable=True),
-    sa.ForeignKeyConstraint(['order_id'], ['orders.id'], ),
-    sa.PrimaryKeyConstraint('id')
-    )
+    with op.batch_alter_table('requests', schema=None) as batch_op:
+        batch_op.create_index(batch_op.f('ix_requests_token'), ['token'], unique=True)
+
     op.create_table('subscription',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('shop_name', sa.String(length=255), nullable=False),
@@ -585,6 +501,16 @@ def upgrade():
     sa.PrimaryKeyConstraint('id'),
     sa.UniqueConstraint('user_id', 'shop_id', name='uq_user_store')
     )
+    op.create_table('warehouses',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('shop_id', sa.Integer(), nullable=False),
+    sa.Column('name', sa.String(length=255), nullable=False),
+    sa.Column('address', sa.String(length=255), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
     op.create_table('web_settings',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('shop_name', sa.String(length=255), nullable=False),
@@ -613,6 +539,31 @@ def upgrade():
     sa.ForeignKeyConstraint(['opportunity_id'], ['opportunities.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
+    op.create_table('collection_images',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('collection_id', sa.Integer(), nullable=False),
+    sa.Column('url', sa.String(length=512), nullable=False),
+    sa.Column('is_main', sa.Boolean(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['collection_id'], ['collections.id'], ),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('collection_id', 'url', name='ux_coll_images_coll_url')
+    )
+    with op.batch_alter_table('collection_images', schema=None) as batch_op:
+        batch_op.create_index('ix_coll_images_coll', ['collection_id'], unique=False)
+
+    op.create_table('locations',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('warehouse_id', sa.Integer(), nullable=False),
+    sa.Column('code', sa.String(length=100), nullable=False),
+    sa.Column('description', sa.String(length=255), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['warehouse_id'], ['warehouses.id'], ),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('warehouse_id', 'code', name='ux_locations_warehouse_code')
+    )
     op.create_table('opportunity_messages',
     sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
     sa.Column('opportunity_id', sa.Integer(), nullable=False),
@@ -623,6 +574,54 @@ def upgrade():
     sa.Column('created_at', sa.DateTime(), nullable=True),
     sa.ForeignKeyConstraint(['opportunity_id'], ['opportunities.id'], ),
     sa.ForeignKeyConstraint(['sender_id'], ['user.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('payments',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('order_id', sa.Integer(), nullable=False),
+    sa.Column('payment_method', sa.String(length=255), nullable=False),
+    sa.Column('payment_status', sa.String(length=50), nullable=False),
+    sa.Column('paid_amount', sa.Float(), nullable=False),
+    sa.Column('transaction_id', sa.String(length=255), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['order_id'], ['orders.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('products',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('shop_id', sa.Integer(), nullable=False),
+    sa.Column('name', sa.String(length=255), nullable=False),
+    sa.Column('description', sa.Text(), nullable=True),
+    sa.Column('short_description', sa.Text(), nullable=True),
+    sa.Column('price', sa.Numeric(precision=10, scale=2), nullable=False),
+    sa.Column('discount_price', sa.Numeric(precision=10, scale=2), nullable=True),
+    sa.Column('stock_quantity', sa.Integer(), nullable=False),
+    sa.Column('slug', sa.String(length=255), nullable=False),
+    sa.Column('is_active', sa.Boolean(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.Column('category_id', sa.Integer(), nullable=True),
+    sa.Column('is_digital', sa.Boolean(), nullable=False),
+    sa.ForeignKeyConstraint(['category_id'], ['categories.id'], ),
+    sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('shop_id', 'slug', name='ux_products_shop_slug')
+    )
+    with op.batch_alter_table('products', schema=None) as batch_op:
+        batch_op.create_index('ix_products_shop_name', ['shop_id', 'name'], unique=False)
+
+    op.create_table('shipping',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('shop_name', sa.String(length=255), nullable=False),
+    sa.Column('order_id', sa.Integer(), nullable=False),
+    sa.Column('shipping_method', sa.String(length=255), nullable=False),
+    sa.Column('tracking_number', sa.String(length=255), nullable=True),
+    sa.Column('carrier_name', sa.String(length=255), nullable=True),
+    sa.Column('estimated_delivery_date', sa.DateTime(), nullable=True),
+    sa.Column('delivery_status', sa.String(length=50), nullable=False),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['order_id'], ['orders.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
     op.create_table('ticket_messages',
@@ -637,36 +636,148 @@ def upgrade():
     sa.ForeignKeyConstraint(['ticket_id'], ['support_tickets.id'], ),
     sa.PrimaryKeyConstraint('id')
     )
+    op.create_table('collection_products',
+    sa.Column('collection_id', sa.Integer(), nullable=False),
+    sa.Column('product_id', sa.Integer(), nullable=False),
+    sa.ForeignKeyConstraint(['collection_id'], ['collections.id'], ),
+    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
+    sa.PrimaryKeyConstraint('collection_id', 'product_id')
+    )
+    op.create_table('inventory',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('shop_id', sa.Integer(), nullable=False),
+    sa.Column('product_id', sa.Integer(), nullable=False),
+    sa.Column('warehouse_id', sa.Integer(), nullable=False),
+    sa.Column('location_id', sa.Integer(), nullable=True),
+    sa.Column('quantity', sa.Integer(), nullable=False),
+    sa.Column('reserved', sa.Integer(), nullable=False),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['location_id'], ['locations.id'], ),
+    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
+    sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
+    sa.ForeignKeyConstraint(['warehouse_id'], ['warehouses.id'], ),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('shop_id', 'product_id', 'warehouse_id', 'location_id', name='ux_inventory_shop_prod_wh_loc')
+    )
+    with op.batch_alter_table('inventory', schema=None) as batch_op:
+        batch_op.create_index('ix_inventory_shop_product', ['shop_id', 'product_id'], unique=False)
+
+    op.create_table('order_items',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('order_id', sa.Integer(), nullable=False),
+    sa.Column('product_id', sa.Integer(), nullable=False),
+    sa.Column('quantity', sa.Integer(), nullable=False),
+    sa.Column('price', sa.Float(), nullable=False),
+    sa.Column('subtotal', sa.Float(), nullable=False),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['order_id'], ['orders.id'], ),
+    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    op.create_table('product_images',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('product_id', sa.Integer(), nullable=False),
+    sa.Column('url', sa.String(length=512), nullable=False),
+    sa.Column('is_main', sa.Boolean(), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.Column('updated_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ondelete='CASCADE'),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('product_id', 'url', name='ux_product_images_prod_url')
+    )
+    with op.batch_alter_table('product_images', schema=None) as batch_op:
+        batch_op.create_index('ix_product_images_prod', ['product_id'], unique=False)
+
+    op.create_table('product_variants',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('product_id', sa.Integer(), nullable=False),
+    sa.Column('sku', sa.String(length=255), nullable=False),
+    sa.Column('ean_code', sa.String(length=255), nullable=True),
+    sa.Column('price_modifier', sa.Numeric(precision=10, scale=2), nullable=True),
+    sa.Column('stock_quantity', sa.Integer(), nullable=False),
+    sa.Column('is_default', sa.Boolean(), nullable=True),
+    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ondelete='CASCADE'),
+    sa.PrimaryKeyConstraint('id'),
+    sa.UniqueConstraint('product_id', 'sku', name='ux_variants_prod_sku')
+    )
+    with op.batch_alter_table('product_variants', schema=None) as batch_op:
+        batch_op.create_index('ix_variants_product', ['product_id'], unique=False)
+
+    op.create_table('inventory_movements',
+    sa.Column('id', sa.Integer(), autoincrement=True, nullable=False),
+    sa.Column('shop_id', sa.Integer(), nullable=False),
+    sa.Column('product_id', sa.Integer(), nullable=False),
+    sa.Column('variant_id', sa.Integer(), nullable=True),
+    sa.Column('movement_type', sa.String(length=50), nullable=False),
+    sa.Column('quantity', sa.Integer(), nullable=False),
+    sa.Column('reason', sa.String(length=255), nullable=True),
+    sa.Column('created_at', sa.DateTime(), nullable=True),
+    sa.ForeignKeyConstraint(['product_id'], ['products.id'], ),
+    sa.ForeignKeyConstraint(['shop_id'], ['ShopList.id'], ),
+    sa.ForeignKeyConstraint(['variant_id'], ['product_variants.id'], ),
+    sa.PrimaryKeyConstraint('id')
+    )
+    with op.batch_alter_table('inventory_movements', schema=None) as batch_op:
+        batch_op.create_index('ix_movements_shop_product', ['shop_id', 'product_id'], unique=False)
+
     # ### end Alembic commands ###
 
 
 def downgrade():
     # ### commands auto generated by Alembic - please adjust! ###
+    with op.batch_alter_table('inventory_movements', schema=None) as batch_op:
+        batch_op.drop_index('ix_movements_shop_product')
+
+    op.drop_table('inventory_movements')
+    with op.batch_alter_table('product_variants', schema=None) as batch_op:
+        batch_op.drop_index('ix_variants_product')
+
+    op.drop_table('product_variants')
+    with op.batch_alter_table('product_images', schema=None) as batch_op:
+        batch_op.drop_index('ix_product_images_prod')
+
+    op.drop_table('product_images')
+    op.drop_table('order_items')
+    with op.batch_alter_table('inventory', schema=None) as batch_op:
+        batch_op.drop_index('ix_inventory_shop_product')
+
+    op.drop_table('inventory')
+    op.drop_table('collection_products')
     op.drop_table('ticket_messages')
+    op.drop_table('shipping')
+    with op.batch_alter_table('products', schema=None) as batch_op:
+        batch_op.drop_index('ix_products_shop_name')
+
+    op.drop_table('products')
+    op.drop_table('payments')
     op.drop_table('opportunity_messages')
+    op.drop_table('locations')
+    with op.batch_alter_table('collection_images', schema=None) as batch_op:
+        batch_op.drop_index('ix_coll_images_coll')
+
+    op.drop_table('collection_images')
     op.drop_table('agency_opportunities')
     op.drop_table('web_settings')
+    op.drop_table('warehouses')
     op.drop_table('user_store_access')
     op.drop_table('support_tickets')
     op.drop_table('subscription')
-    op.drop_table('shipping')
-    op.drop_table('product_images')
-    op.drop_table('product_attributes')
-    op.drop_table('payments')
+    with op.batch_alter_table('requests', schema=None) as batch_op:
+        batch_op.drop_index(batch_op.f('ix_requests_token'))
+
+    op.drop_table('requests')
     op.drop_table('pages')
-    op.drop_table('order_items')
+    op.drop_table('orders')
     op.drop_table('opportunities')
     op.drop_table('improvement_suggestion')
     op.drop_table('domains')
-    op.drop_table('collection_products')
+    op.drop_table('collections')
+    op.drop_table('categories')
     op.drop_table('agency_store_access')
     op.drop_table('supersupport')
     op.drop_table('supermedia')
     op.drop_table('superinvoice')
     op.drop_table('shop_addons')
-    op.drop_table('products')
-    op.drop_table('orders')
-    op.drop_table('collection_images')
     op.drop_table('chat_messages')
     op.drop_table('agency_employees')
     op.drop_table('ShopList')
@@ -684,9 +795,6 @@ def downgrade():
     op.drop_table('customers')
     op.drop_table('cookie_policy')
     op.drop_table('contacts')
-    op.drop_table('collections')
     op.drop_table('cms_addons')
-    op.drop_table('categories')
-    op.drop_table('brands')
     op.drop_table('agency')
     # ### end Alembic commands ###
