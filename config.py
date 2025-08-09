@@ -26,8 +26,8 @@ class Config:
     APPLE_CLIENT_ID = os.getenv("APPLE_CLIENT_ID", "REDACTED_GOOGLE_CLIENT_ID.apps.googleusercontent.com")
     APPLE_CLIENT_SECRET = os.getenv("APPLE_CLIENT_SECRET", "GOCSPX-REDACTED_GOOGLE_SECRET")
 
-    # OpenAI API Key
-    OPENAI_API_KEY = 'sk-REDACTED_OPENAI_KEY'
+    # DeepSeek API Key
+    DEEPSEEK_API_KEY = 'sk-REDACTED_API_KEY'
 
     # Configurazione per l'invio di email
     MAIL_SERVER = 'smtps.aruba.it'
