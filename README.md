@@ -1,4 +1,4 @@
-# LinkBay GEO
+# LinkBayCMS
 
 Micro-CMS **open source, gratuito e leggerissimo** per landing page e schede informative ottimizzate per la **GEO** (Generative Engine Optimization): dagli stessi dati strutturati di un form si generano HTML, Markdown, JSON-LD Schema.org, `llms.txt`, `robots.txt` e `sitemap.xml`.
 

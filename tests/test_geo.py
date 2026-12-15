@@ -27,7 +27,7 @@ def test_app_host_root_serves_marketing_landing(client):
     r = client.get("/", base_url=APP)
     assert r.status_code == 200
     body = r.get_data(as_text=True)
-    assert "LinkBay GEO" in body
+    assert "LinkBayCMS" in body
     assert "/auth/register" in body           # CTA presente
     assert "application/ld+json" in body        # JSON-LD self-hosted
     assert '<link rel="alternate" type="text/markdown"' in body
@@ -46,7 +46,7 @@ def test_app_host_markdown_landing_parity(client):
     assert md.headers["Content-Type"].startswith("text/markdown")
     md = md.get_data(as_text=True)
     # gli stessi fatti chiave compaiono in HTML e Markdown (principio GEO #1)
-    for fact in ("LinkBay GEO", "Come funziona", "sottodominio", "JSON-LD"):
+    for fact in ("LinkBayCMS", "Come funziona", "sottodominio", "JSON-LD"):
         assert fact in html and fact in md, fact
 
 

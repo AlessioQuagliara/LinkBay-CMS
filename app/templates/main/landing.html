@@ -1,86 +1,320 @@
-{% set base = config.APP_BASE_URL %}<!DOCTYPE html>
-<html lang="{{ get_locale() }}">
+{%- set base = config.APP_BASE_URL | trim(chars="/") -%}<!doctype html>
+<html lang="{{ get_locale() }}" data-theme="linkbay">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ brand }} — {{ tagline }}</title>
-<meta name="description" content="{{ lede[:160] }}">
+<title>{{ brand }} — {{ h1_hi|capitalize }} per le tue pagine</title>
+<meta name="description" content="{{ lede }}">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="{{ brand }}">
+<meta name="theme-color" content="#ff5758">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='shared/favicon.png') }}">
 <link rel="canonical" href="{{ base }}/">
 <link rel="alternate" type="text/markdown" href="{{ base }}/index.md">
 <meta property="og:type" content="website">
-<meta property="og:title" content="{{ brand }}">
-<meta property="og:description" content="{{ tagline }}">
+<meta property="og:site_name" content="{{ brand }}">
 <meta property="og:url" content="{{ base }}/">
-<meta name="theme-color" content="#ff5758">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"{{ base }}/#website","url":"{{ base }}/", "name":"{{ brand }}","description":"{{ lede }}"},{"@type":"SoftwareApplication","@id":"{{ base }}/#app","name":"{{ brand }}","applicationCategory":"BusinessApplication","operatingSystem":"Web","url":"{{ base }}/","description":"{{ lede }}","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}]}</script>
+<meta property="og:title" content="{{ brand }}">
+<meta property="og:description" content="{{ h1_pre }}{{ h1_hi }}{{ h1_post }}">
+<meta name="twitter:card" content="summary">
+{# stack identico al dashboard: daisyUI 5 + Tailwind 4 via CDN, tema brand, iconify, card3d #}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+<link href="{{ url_for('static', filename='css/brand-theme.css') }}" rel="stylesheet" type="text/css">
+<script src="https://cdn.jsdelivr.net/npm/card3d@2.6.5/dist/card3d.min.js" defer></script>
+<script src="https://code.iconify.design/3/3.1.1/iconify.min.js" defer></script>
 <style>
-  :root { --red:#ff5758; --ink:#0f172a; --mut:#475569; --line:#e2e8f0; --bg:#f8fafc; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
-  a { color:inherit; }
-  .wrap { max-width:860px; margin:0 auto; padding:0 20px; }
-  header { display:flex; align-items:center; justify-content:space-between; padding:20px 0; }
-  .logo { font-weight:800; letter-spacing:-.02em; font-size:20px; }
-  .logo span { color:var(--red); }
-  nav a { margin-left:16px; font-size:14px; font-weight:600; color:var(--mut); text-decoration:none; }
-  .hero { padding:48px 0 28px; }
-  h1 { font-size:clamp(28px,5vw,44px); line-height:1.15; margin:0 0 14px; letter-spacing:-.02em; }
-  .tag { color:var(--red); font-weight:700; }
-  .lede { font-size:18px; color:var(--mut); max-width:620px; margin:0 0 24px; }
-  .cta { display:inline-flex; gap:12px; flex-wrap:wrap; }
-  .btn { text-decoration:none; font-weight:700; padding:12px 20px; border-radius:10px; }
-  .btn-primary { background:var(--red); color:#fff; }
-  .btn-ghost { border:1px solid var(--line); background:#fff; }
-  .grid { display:grid; gap:16px; margin:36px 0; }
-  @media(min-width:640px){ .grid.cols-3 { grid-template-columns:repeat(3,1fr);} }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
-  .card h3 { margin:0 0 6px; font-size:16px; }
-  .card p { margin:0; color:var(--mut); font-size:14px; }
-  ul.feat { list-style:none; padding:0; margin:8px 0 0; display:grid; gap:8px; }
-  ul.feat li { padding-left:26px; position:relative; font-size:15px; }
-  ul.feat li::before { content:"✓"; position:absolute; left:0; top:0; color:var(--red); font-weight:800; }
-  .section-title { font-size:14px; text-transform:uppercase; letter-spacing:.08em; color:var(--mut); margin:0 0 4px; }
-  footer { border-top:1px solid var(--line); margin-top:40px; padding:24px 0 48px; color:var(--mut); font-size:13px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; }
-  footer a { color:var(--mut); }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Dubai", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-x: hidden; }
+  /* Tailwind v4 non include più "container": shim in CSS puro, sempre valido. */
+  .container { margin-inline: auto; padding-inline: 1rem; }
+  @media (min-width:768px){ .container{ padding-inline:2rem; } }
+  @media (min-width:1024px){ .container{ padding-inline:3rem; } }
+  @media (min-width:1280px){ .container{ padding-inline:4rem; } }
 </style>
+{# JSON-LD: SoftwareApplication + Organization + WebSite + FAQPage. Le FAQ sono
+   generate dalla STESSA CTX mostrata in pagina → restano coerenti col visibile. #}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","@id":"{{ base }}/#app","name":{{ brand|tojson }},"url":"{{ base }}/",
+ "applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":{{ lede|tojson }},
+ "featureList":[{{ formats|map(attribute='name')|map('tojson')|join(',') }}],
+ "license":"https://opensource.org/licenses/MIT",
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":{{ "Gratuito, open source (MIT)."|tojson }}},
+ "publisher":{"@id":"{{ base }}/#org"}},
+{"@type":"Organization","@id":"{{ base }}/#org","name":{{ brand|tojson }},"url":"{{ base }}/",
+ "logo":"{{ base }}{{ url_for('static', filename='shared/logo.png') }}"},
+{"@type":"WebSite","@id":"{{ base }}/#web","name":{{ brand|tojson }},"url":"{{ base }}/","inLanguage":["it","en"]},
+{"@type":"FAQPage","@id":"{{ base }}/#faq","mainEntity":[
+ {% for f in faqs %}{"@type":"Question","name":{{ f.q|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a|tojson }}}}{{ "," if not loop.last }}
+ {% endfor %}]}
+]}
+</script>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div class="logo">LinkBay<span> GEO</span></div>
-      <nav>
-        <a href="{{ url_for('main.privacy_policy') }}">{{ _("Privacy") }}</a>
-        <a href="{{ url_for('auth.login') }}">{{ _("Sign in") }}</a>
+<body class="bg-base-100 text-base-content">
+
+  {# ---------- topbar ---------- #}
+  <div id="layout-topbar" class="bg-base-100/90 border-base-300 sticky top-0 z-30 border-b backdrop-blur-sm">
+    <div class="container">
+      <nav class="flex items-center justify-between py-2.5">
+        <div class="flex items-center gap-2">
+          <label for="menu-drawer" aria-label="Apri menu" class="btn btn-square btn-ghost btn-sm lg:hidden">
+            <span class="iconify size-5" data-icon="lucide:menu"></span>
+          </label>
+          <a href="/" class="inline-flex items-center">
+            <img src="{{ url_for('static', filename='shared/logo.png') }}" alt="{{ brand }}" class="h-7 w-auto">
+          </a>
+        </div>
+        <div class="max-lg:hidden">
+          <ul class="menu menu-horizontal gap-1 px-1 text-sm font-medium">
+            <li><a href="#home">Home</a></li>
+            <li><a href="#features">Funzionalità</a></li>
+            <li><a href="#integrations">Formati</a></li>
+            <li><a href="#pricing">Prezzo</a></li>
+            <li><a href="#faq">FAQ</a></li>
+          </ul>
+        </div>
+        <div class="space-x-2">
+          {% if current_user.is_authenticated %}
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.logout') }}">Esci</a>
+            <a class="btn btn-error btn-sm text-white" href="{{ url_for('dashboard.sites') }}">Dashboard</a>
+          {% else %}
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">Accedi</a>
+            <a class="btn btn-error btn-sm text-white" href="{{ url_for('auth.register') }}">Registrati</a>
+          {% endif %}
+        </div>
       </nav>
-    </header>
-
-    <section class="hero">
-      <h1>{{ tagline }}</h1>
-      <p class="lede">{{ lede }}</p>
-      <div class="cta">
-        <a class="btn btn-primary" href="{{ url_for('auth.register') }}">{{ _("Get started free") }}</a>
-        <a class="btn btn-ghost" href="{{ url_for('auth.login') }}">{{ _("Sign in") }}</a>
+      <div class="drawer">
+        <input id="menu-drawer" type="checkbox" class="drawer-toggle">
+        <div class="drawer-side">
+          <label for="menu-drawer" aria-label="Chiudi menu" class="drawer-overlay"></label>
+          <div class="bg-base-100 min-h-full w-60 p-5">
+            <a href="/" class="text-lg font-semibold">{{ brand }}</a>
+            <ul class="menu mt-4 w-full gap-1 p-0">
+              <li><a href="#home">Home</a></li>
+              <li><a href="#features">Funzionalità</a></li>
+              <li><a href="#integrations">Formati</a></li>
+              <li><a href="#pricing">Prezzo</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              {% if not current_user.is_authenticated %}
+                <li class="mt-2"><a class="btn btn-error btn-sm text-white" href="{{ url_for('auth.register') }}">{{ cta_primary }}</a></li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
       </div>
-    </section>
-
-    <p class="section-title">{{ how_title }}</p>
-    <div class="grid cols-3">
-      {% for s in steps %}
-      <div class="card"><h3>{{ s.title }}</h3><p>{{ s.text }}</p></div>
-      {% endfor %}
     </div>
-
-    <p class="section-title">{{ what_title }}</p>
-    <div class="card">
-      <ul class="feat">
-        {% for f in features %}<li>{{ f }}</li>{% endfor %}
-      </ul>
-    </div>
-
-    <footer>
-      <span>© 2026 {{ brand }} — <a href="{{ url_for('main.terms_of_service') }}">{{ _("Terms") }}</a> · <a href="{{ url_for('main.privacy_policy') }}">{{ _("Privacy") }}</a> · <a href="{{ url_for('main.cookie_policy') }}">{{ _("Cookies") }}</a></span>
-      <span>{{ _("This page is also available as") }} <a href="{{ base }}/index.md">Markdown</a>.</span>
-    </footer>
   </div>
+
+  {# ---------- hero (#home) ---------- #}
+  <section id="home" class="py-10 lg:py-20">
+    <div class="container">
+      <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        <div>
+          <p class="text-error mb-4 text-sm font-semibold uppercase tracking-wide">{{ kicker }}</p>
+          <h1 class="text-4xl font-bold tracking-tight lg:text-6xl lg:leading-[1.05]">
+            {{ h1_pre }}<span class="text-error">{{ h1_hi }}</span>{{ h1_post }}
+          </h1>
+          <p class="text-base-content/80 mt-6 sm:text-lg">{{ lede }}</p>
+          <div class="mt-8 inline-flex flex-wrap gap-3">
+            <a class="btn btn-error text-white" href="{{ url_for('auth.register') }}">
+              <span class="iconify size-4" data-icon="lucide:rocket"></span>{{ cta_primary }}
+            </a>
+            <a class="btn btn-ghost" href="#features">{{ cta_secondary }}</a>
+          </div>
+        </div>
+
+        {# Anteprima prodotto renderita in CSS (non screenshot): mostra che un
+           solo contenuto esce in HTML / Markdown / JSON-LD. #}
+        <div class="from-primary/40 to-secondary/40 rounded-2xl bg-linear-to-r p-3" data-card3d data-card3d-perspective="1000">
+          <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-lg">
+            <div class="flex items-center gap-1.5 border-b border-base-300 bg-base-200 px-3 py-2">
+              <span class="size-2.5 rounded-full bg-error"></span>
+              <span class="size-2.5 rounded-full bg-warning"></span>
+              <span class="size-2.5 rounded-full bg-success"></span>
+              <span class="ms-2 font-mono text-[11px] text-base-content/50">cliente.tuodominio.it</span>
+            </div>
+            <div class="space-y-2 p-4 font-mono text-[11px] leading-relaxed">
+              <div class="text-base-content/40">// HTML</div>
+              <div><span class="text-error">&lt;h1&gt;</span>Ristorante da Paperino<span class="text-error">&lt;/h1&gt;</span></div>
+              <div><span class="text-error">&lt;h2&gt;</span>Domande frequenti<span class="text-error">&lt;/h2&gt;</span></div>
+              <div class="pt-2 text-base-content/40">// index.md (stessi fatti)</div>
+              <div><span class="text-success">#</span> Ristorante da Paperino</div>
+              <div><span class="text-success">##</span> Accettate carte? → Sì, tutte.</div>
+              <div class="pt-2 text-base-content/40">// application/ld+json</div>
+              <div>{"@type": <span class="text-error">"LocalBusiness"</span>, …}</div>
+              <div>{"@type": <span class="text-error">"FAQPage"</span>, …}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# striscia "lettori" #}
+      <div class="mt-14">
+        <p class="text-base-content/60 text-center text-sm">{{ readers_title }}</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
+          {% for e in readers %}
+            <span class="badge badge-lg badge-outline gap-1.5 py-4 font-medium">
+              <span class="iconify size-4 text-error" data-icon="lucide:globe"></span>{{ e }}
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- features (#features) ---------- #}
+  <section id="features" class="py-10 lg:py-20">
+    <div class="container">
+      <div class="flex flex-col items-center text-center">
+        <h2 class="text-3xl font-semibold sm:text-4xl">{{ features_title }}</h2>
+        <p class="text-base-content/80 mt-4 max-w-2xl sm:text-lg">{{ features_lead }}</p>
+      </div>
+      <div class="mt-12 space-y-8 lg:space-y-12">
+        {% for feat in features %}
+        <div class="grid gap-6 rounded-2xl border border-base-300 bg-base-100 p-6 sm:grid-cols-[auto_1fr] sm:gap-8 lg:p-10">
+          <div class="bg-error/10 text-error flex size-14 items-center justify-center rounded-2xl">
+            <span class="iconify size-7" data-icon="{{ feat.icon }}"></span>
+          </div>
+          <div>
+            <div class="badge badge-soft badge-error">{{ feat.badge }}</div>
+            <h3 class="mt-3 text-xl font-medium sm:text-2xl">{{ feat.title }}</h3>
+            <p class="text-base-content/80 mt-1">{{ feat.text }}</p>
+            <ul class="mt-4 grid gap-1.5 sm:grid-cols-2">
+              {% for b in feat.bullets %}
+              <li class="text-sm text-base-content/70 flex gap-2"><span class="iconify size-4 shrink-0 text-error" data-icon="lucide:check"></span>{{ b }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------- formati (#integrations) ---------- #}
+  <section id="integrations" class="py-10 lg:py-20">
+    <div class="container">
+      <div class="bg-base-200 rounded-box p-8 lg:p-12">
+        <div class="text-center">
+          <h2 class="text-3xl font-semibold sm:text-4xl">{{ formats_title }}</h2>
+          <p class="text-base-content/80 mt-4 sm:text-lg">{{ formats_lead }}</p>
+        </div>
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {% for fm in formats %}
+          <div class="card bg-base-100 border border-base-300">
+            <div class="card-body flex-row items-center gap-3">
+              <div class="bg-base-200 flex size-10 shrink-0 items-center justify-center rounded-full">
+                <span class="iconify size-5" data-icon="{{ fm.icon }}"></span>
+              </div>
+              <div>
+                <h3 class="font-medium">{{ fm.name }}</h3>
+                <p class="text-sm text-base-content/60">{{ fm.note }}</p>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {# come funziona: 3 step #}
+        <div class="mt-12 grid gap-6 lg:grid-cols-3">
+          {% for s in steps %}
+          <div class="flex gap-4">
+            <span class="text-error text-3xl font-bold">{{ s.n }}</span>
+            <div><h4 class="font-medium">{{ s.title }}</h4><p class="text-sm text-base-content/70 mt-1">{{ s.text }}</p></div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- prezzo (#pricing) ---------- #}
+  <section id="pricing" class="py-10 lg:py-20">
+    <div class="container flex justify-center">
+      <div class="card w-full max-w-md border border-error bg-base-100 shadow-sm">
+        <div class="bg-error/10 rounded-t-2xl p-8 text-center">
+          <h3 class="text-error text-xl font-semibold">{{ plan_label }}</h3>
+          <p class="mt-2 text-5xl font-bold tracking-tight">€{{ plan_price }}</p>
+          <p class="text-base-content/70 mt-1">{{ plan_period }}</p>
+        </div>
+        <div class="card-body gap-4">
+          <ul class="space-y-2">
+            {% for b in plan_bullets %}
+            <li class="flex gap-2 text-sm"><span class="iconify size-4 shrink-0 text-error" data-icon="lucide:check"></span>{{ b }}</li>
+            {% endfor %}
+          </ul>
+          <a class="btn btn-error text-white btn-block mt-2" href="{{ url_for('auth.register') }}">{{ plan_cta }}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- FAQ (#faq) ---------- #}
+  <section id="faq" class="py-10 lg:py-20">
+    <div class="container">
+      <div class="text-center">
+        <h2 class="text-3xl font-semibold sm:text-4xl">{{ faq_title }}</h2>
+        <p class="text-base-content/80 mt-2 sm:text-lg">{{ faq_lead }}</p>
+      </div>
+      <div class="mx-auto mt-10 max-w-2xl space-y-3">
+        {% for f in faqs %}
+        <div class="collapse-arrow collapse border border-base-300 bg-base-100">
+          <input type="radio" name="faq" {{ "checked" if loop.first }} aria-label="Apri/chiudi">
+          <div class="collapse-title text-lg font-medium">{{ f.q }}</div>
+          <div class="collapse-content"><p class="text-base-content/80">{{ f.a }}</p></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------- CTA finale ---------- #}
+  <section class="py-10 lg:py-16">
+    <div class="container">
+      <div class="from-error/15 to-secondary/10 rounded-3xl bg-linear-to-r p-8 text-center lg:p-14">
+        <h2 class="text-2xl font-semibold sm:text-3xl">{{ h1_pre }}{{ h1_hi }}{{ h1_post }}</h2>
+        <p class="text-base-content/80 mx-auto mt-3 max-w-xl">{{ lede }}</p>
+        <a class="btn btn-error text-white mt-6" href="{{ url_for('auth.register') }}">
+          <span class="iconify size-4" data-icon="lucide:rocket"></span>{{ cta_primary }}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- footer ---------- #}
+  <footer class="border-base-300 border-t">
+    <div class="container py-10">
+      <div class="flex flex-col items-start justify-between gap-8 sm:flex-row">
+        <div class="max-w-sm">
+          <img src="{{ url_for('static', filename='shared/logo.png') }}" alt="{{ brand }}" class="h-6 w-auto">
+          <p class="text-base-content/70 mt-4 text-sm"><span class="font-semibold">{{ brand }}</span> — {{ footer_note }}</p>
+        </div>
+        <div class="grid grid-cols-2 gap-10 text-sm">
+          <div class="space-y-2">
+            <h3 class="font-medium">{{ _("Product") }}</h3>
+            <a class="block" href="#features">{{ _("Features") }}</a>
+            <a class="block" href="#integrations">{{ _("How it works") }}</a>
+            <a class="block" href="#pricing">{{ _("Pricing") }}</a>
+            <a class="block" href="{{ base }}/index.md">Markdown</a>
+          </div>
+          <div class="space-y-2">
+            <h3 class="font-medium">{{ _("Get started") }}</h3>
+            <a class="block" href="{{ url_for('auth.register') }}">{{ _("Sign up") }}</a>
+            <a class="block" href="{{ url_for('auth.login') }}">{{ _("Sign in") }}</a>
+            <a class="block" href="{{ url_for('main.privacy_policy') }}">{{ _("Privacy") }}</a>
+            <a class="block" href="{{ url_for('main.terms_of_service') }}">{{ _("Terms") }}</a>
+          </div>
+        </div>
+      </div>
+      <div class="border-base-300 mt-8 flex flex-col items-center justify-between gap-3 border-t pt-6 text-sm text-base-content/60 sm:flex-row">
+        <p>{{ _("Made with love by") }} <a class="link" href="{{ founder_url }}" target="_blank" rel="noopener">Alessio Quagliara</a></p>
+        <p>© 2026 {{ brand }} · <a class="link" href="{{ url_for('main.cookie_policy') }}">{{ _("Cookies") }}</a></p>
+      </div>
+    </div>
+  </footer>
+
 </body>
 </html>

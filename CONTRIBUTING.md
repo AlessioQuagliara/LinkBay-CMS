@@ -1,6 +1,6 @@
 # Contribuire
 
-Grazie! LinkBay GEO è un micro-CMS piccolo di proposito: prima di proporre
+Grazie! LinkBayCMS è un micro-CMS piccolo di proposito: prima di proporre
 una funzionalità chiediti se può restare sotto le ~5.000 righe di Python che
 servono oggi.
 

@@ -14,7 +14,7 @@ from app.i18n import SUPPORTED_LOCALES
 
 main_bp = Blueprint("main", __name__)
 
-LEGAL_OPERATOR = "LinkBay GEO (Alessio Quagliara)"
+LEGAL_OPERATOR = "LinkBayCMS (Alessio Quagliara)"
 LEGAL_CONTACT_EMAIL = "quagliara.alessio@gmail.com"
 LEGAL_LAST_UPDATED = "December 15, 2026"
 
@@ -42,7 +42,7 @@ def set_locale(code):
 
 
 _LEGAL_INTROS = {
-    "Terms of Service": "The terms that govern your use of this LinkBay GEO instance.",
+    "Terms of Service": "The terms that govern your use of this LinkBayCMS instance.",
     "Privacy Policy": (
         "What this service stores and how it is protected. In short: an email "
         "address, a password hash, and the content you publish."

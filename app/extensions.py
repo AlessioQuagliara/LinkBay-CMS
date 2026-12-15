@@ -42,7 +42,7 @@ class SecureAdminIndexView(AdminAuthMixin, AdminIndexView):
 
 
 admin = Admin(
-    name="LinkBay GEO",
+    name="LinkBayCMS",
     theme=Bootstrap4Theme(swatch="flatly"),
     index_view=SecureAdminIndexView(),
 )

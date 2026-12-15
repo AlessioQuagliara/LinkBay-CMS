@@ -77,7 +77,7 @@ class Config:
     # RESEND_API è la API key (re_...). RESEND_FROM è il mittente: deve usare
     # un dominio verificato su Resend.
     RESEND_API = os.environ.get("RESEND_API")
-    RESEND_FROM = os.environ.get("RESEND_FROM", "LinkBay GEO <no-reply@localhost>")
+    RESEND_FROM = os.environ.get("RESEND_FROM", "LinkBayCMS <no-reply@localhost>")
 
     # OTP via email al login/registrazione. Codice numerico a 6 cifre, valido
     # OTP_TTL_SECONDS, max OTP_MAX_ATTEMPTS tentativi, e un nuovo invio non è
