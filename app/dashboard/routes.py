@@ -26,14 +26,20 @@ from pydantic import ValidationError
 from app.extensions import db
 from app.geo.hosts import site_url_for
 from app.geo.render import build_jsonld, invalidate_cache, render_page
-from app.geo.schema import SCHEMA_VERSION, validate_site_data, validate_slug
+from app.geo.schema import (
+    SCHEMA_TYPE_GROUPS,
+    SCHEMA_VERSION,
+    business_type_for_schema,
+    validate_site_data,
+    validate_slug,
+)
 from app.models import BotHitDaily, ReservedSlug, Site
 from app.models.reserved_slug import DEFAULT_RESERVED
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
 
-# Slot minimi mostrati per ogni collezione anche se vuota.
-_MIN_ROWS = 4
+# Riga vuota di default per ogni repeater: il resto lo aggiunge il JS (max 8).
+_MIN_ROWS = 1
 
 
 @dashboard_bp.app_context_processor
@@ -61,6 +67,19 @@ def sites():
         .order_by(Site.updated_at.desc())
         .all()
     )
+    # Visite bot aggregate negli ultimi 7 giorni, una sola query raggruppata.
+    since = datetime.now(timezone.utc).date() - timedelta(days=6)
+    hits7d: dict[int, int] = {}
+    if sites:
+        rows = (
+            db.session.query(BotHitDaily.site_id, db.func.sum(BotHitDaily.hits))
+            .filter(BotHitDaily.site_id.in_([s.id for s in sites]), BotHitDaily.day >= since)
+            .group_by(BotHitDaily.site_id)
+            .all()
+        )
+        hits7d = {sid: int(total or 0) for sid, total in rows}
+    for s in sites:
+        s.bot_hits_7d = hits7d.get(s.id, 0)
     return render_template(
         "dashboard/sites.html",
         sites=sites,
@@ -98,7 +117,7 @@ def site_new():
             db.session.commit()
             invalidate_cache(site.id)
             flash(_("Site created."), "success")
-            return redirect(url_for("dashboard.site_edit", site_id=site.id))
+            return redirect(url_for("dashboard.site_published", site_id=site.id))
         for err in errors:
             flash(err, "error")
 
@@ -109,7 +128,21 @@ def site_new():
         ctx_data=data,
         action=url_for("dashboard.site_new"),
         public_base=current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
+        schema_types=SCHEMA_TYPE_GROUPS,
+        schema_type_default=data.get("schema_type") or "LocalBusiness",
         **_pad_collection_rows(data),
+    )
+
+
+@dashboard_bp.route("/sites/<int:site_id>/published")
+@login_required
+def site_published(site_id: int):
+    """Schermata di celebrazione post-pubblicazione, con i link diretti ai
+    formati generati (HTML, Markdown, llms.txt) sul sottodominio del tenant."""
+    site = _owned_site_or_404(site_id)
+    url = site_url_for(site.slug)
+    return render_template(
+        "dashboard/published.html", site=site, base_url=url.rstrip("/")
     )
 
 
@@ -141,8 +174,15 @@ def site_edit(site_id: int):
         ctx_data=data,
         action=url_for("dashboard.site_edit", site_id=site.id),
         public_base=current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
+        schema_types=SCHEMA_TYPE_GROUPS,
+        schema_type_default=data.get("schema_type") or _DEFAULT_SCHEMA_BY_BT.get(data.get("business_type", "local"), "LocalBusiness"),
         **_pad_collection_rows(data),
     )
+
+
+# Siti legacy salvati prima di schema_type: mostra il tipo coerente col
+# business_type esistente.
+_DEFAULT_SCHEMA_BY_BT = {"local": "LocalBusiness", "online": "OnlineBusiness", "organization": "Organization"}
 
 
 def _pad_collection_rows(data: dict) -> dict:
@@ -222,40 +262,50 @@ _WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
 
 
 def _collect_form(form) -> dict:
-    """Costruisce il JSON del sito dai campi flat del form (nome campo
-    ``<prefix>_<indice>_<campo>``). Righe completamente vuote vengono saltate;
-    l'indice del form determina gli extra della riga, non la posizione nella
-    lista compattata (righe vuote in mezzo NON spostano gli indici)."""
+    """Costruisce il JSON del sito dai campi flat del form
+    (``<prefix>_<indice>_<campo>``). TOLLERANTE AI BUCHI: gli indici vengono
+    rilevati dalle chiavi presenti, non contati da 0 in su, così un repeater JS
+    può rimuovere un blocco centrale senza spostare gli altri. Righe
+    completamente vuote vengono saltate."""
+    import re
 
     def g(name, default=""):
         return (form.get(name) or default).strip()
 
     def rows(prefix: str, fields: list[str]):
-        """Yields (i, {campo: valore}) per ogni riga non vuota."""
-        i = 0
-        while f"{prefix}_{i}_{fields[0]}" in form:
+        """Yields (i, {campo: valore}) per ogni riga non vuota, per indice."""
+        rx = re.compile(rf"^{re.escape(prefix)}_(\d+)_{re.escape(fields[0])}$")
+        indices = sorted({int(m.group(1)) for k in form.keys() if (m := rx.match(k))})
+        for i in indices:
             row = {f: g(f"{prefix}_{i}_{f}") for f in fields}
             if any(row.values()):
                 yield i, row
-            i += 1
+
+    schema_type = g("schema_type") or None
+    # business_type deriva dal tipo Schema.org (fallback al campo legacy).
+    business_type = (
+        business_type_for_schema(schema_type) if schema_type else (g("business_type") or "local")
+    )
 
     data = {
         "name": g("name"),
         "tagline": g("tagline"),
         "description": g("description"),
-        "business_type": g("business_type", "local"),
+        "business_type": business_type,
         "phone": g("phone"),
         "email": g("email"),
         "price_range": g("price_range"),
     }
+    if schema_type:
+        data["schema_type"] = schema_type
 
     address = {k: g(f"address_{k}") for k in ("street", "locality", "region", "postal_code", "country")}
     if any(address.values()):
         data["address"] = address
 
     lat, lng = g("geo_lat"), g("geo_lng")
-    if lat and lng:
-        data["geo"] = {"lat": lat, "lng": lng}  # float-coercition via Pydantic
+    if lat and lng:  # non più nel form, ma retro-compatibile
+        data["geo"] = {"lat": lat, "lng": lng}
 
     hours = []
     for i, row in rows("hour", ["opens", "closes"]):

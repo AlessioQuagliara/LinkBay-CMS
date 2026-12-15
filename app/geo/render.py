@@ -126,8 +126,11 @@ def build_jsonld(site, base_url: str) -> dict:
         "online": ["OnlineBusiness"],
         "organization": ["Organization"],
     }
+    # Un tipo Schema.org specifico (Restaurant, HairSalon, …) vince sul tipo
+    # generico derivato da business_type.
+    types = [data.schema_type] if data.schema_type else subject_types[data.business_type]
     subject: dict = {
-        "@type": subject_types[data.business_type],
+        "@type": types,
         "@id": url + "#business",
         "name": data.name,
         "url": url,

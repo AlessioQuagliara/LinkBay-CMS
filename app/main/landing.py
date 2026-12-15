@@ -18,7 +18,7 @@ BRAND = "LinkBayCMS"
 CTX = {
     "brand": BRAND,
     "lang": "it",
-    "seo_title": "Pagina web per attività locali, pronta per Google e AI",
+    "seo_title": "GEO Gratis | Pagina web per attività locali, pronta per Google e AI Crawler",
     "seo_description": (
         "Compili un modulo e pubblichi la pagina della tua attività in HTML, testo "
         "e dati strutturati: veloce, coerente e leggibile da Google, ChatGPT e Perplexity."

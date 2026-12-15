@@ -134,3 +134,62 @@ def test_stats_page_ok(authed_client, db_session):
     r = authed_client.get(f"/dashboard/sites/{site.id}/stats")
     assert r.status_code == 200
     assert "bot" in r.get_data(as_text=True).lower()
+
+
+# ---------------------------------------------------------------- wizard refactor
+
+
+def test_schema_type_select_drives_jsonld(authed_client, db_session):
+    # Il wizard manda schema_type=Restaurant; business_type ne deriva (local) e il
+    # JSON-LD usa il tipo Schema.org specifico.
+    authed_client.post("/dashboard/sites/new", data=_site_form(schema_type="Restaurant"))
+    from app.models import Site
+
+    site = Site.query.filter_by(slug="mioristorante").one()
+    assert site.data["schema_type"] == "Restaurant"
+    assert site.data["business_type"] == "local"
+
+    r = authed_client.get("/", base_url="http://mioristorante.example.test")
+    assert '"Restaurant"' in r.get_data(as_text=True)
+
+
+def test_created_site_redirects_to_published(authed_client, db_session):
+    r = authed_client.post("/dashboard/sites/new", data=_site_form(), follow_redirects=True)
+    assert r.status_code == 200
+    body = r.get_data(as_text=True)
+    assert "online e indicizzabile" in body
+    assert "/llms.txt" in body and "/index.md" in body  # formati collegati
+
+
+def test_sites_list_shows_bot_7d_badge(authed_client, db_session):
+    authed_client.post("/dashboard/sites/new", data=_site_form())
+    body = authed_client.get("/dashboard/").get_data(as_text=True)
+    assert "AI Crawlers" in body
+    assert "negli ultimi 7 giorni" in body
+
+
+def test_repeater_gaps_are_tolerated(authed_client, db_session):
+    # Il JS può lasciare buchi negli indici: il server deve comunque raccogliere
+    # l'offerta all'indice 5 e scartare le righe vuote.
+    data = _site_form()
+    for f in ("name", "price", "description", "price_value", "price_currency", "url"):
+        data.pop(f"offer_0_{f}", None)
+    data["offer_5_name"] = "Menu della sera"
+    data["offer_5_price"] = "30€"
+    authed_client.post("/dashboard/sites/new", data=data)
+    from app.models import Site
+
+    site = Site.query.filter_by(slug="mioristorante").one()
+    assert len(site.data["offers"]) == 1
+    assert site.data["offers"][0]["name"] == "Menu della sera"
+
+
+def test_editor_shows_schema_type_select(authed_client, db_session):
+    r = authed_client.get("/dashboard/sites/new")
+    assert r.status_code == 200
+    body = r.get_data(as_text=True)
+    assert 'name="schema_type"' in body
+    assert "<optgroup" in body
+    assert "HairSalon" in body
+    # niente campi manuali lat/long nel flusso principale
+    assert 'name="geo_lat"' not in body

@@ -20,10 +20,50 @@ SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])$")
 _TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 _DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
-MAX_OFFERS = 10
-MAX_FAQS = 20
+MAX_OFFERS = 8
+MAX_FAQS = 8
 MAX_LINKS = 10
 MAX_HOURS = 7
+
+# Tipi Schema.org concreti offerti nel wizard (ottimizzato per l'AI: un tipo
+# specifico, sottoclasse di LocalBusiness, aiuta Google/assistenti a inquadrare
+# l'attività). (value, label). I primi due (Organization/OnlineBusiness) sono
+# i "non locali". business_type ne deriva automaticamente (vedi map below).
+SCHEMA_TYPE_GROUPS: list[tuple[str, list[tuple[str, str]]]] = [
+    ("Ristorazione", [
+        ("Restaurant", "Ristorante"),
+        ("CafeOrCoffeeShop", "Bar / Caffetteria"),
+        ("Bakery", "Panetteria / Pasticceria"),
+    ]),
+    ("Cura della persona", [
+        ("HairSalon", "Parrucchiere / Barbiere"),
+        ("BeautySalon", "Centro estetico"),
+    ]),
+    ("Salute e sport", [
+        ("ExerciseGym", "Palestra"),
+        ("MedicalBusiness", "Studio medico / professionale sanitario"),
+    ]),
+    ("Servizi e professionisti", [
+        ("Store", "Negozio"),
+        ("LocalBusiness", "Attività locale generica"),
+        ("ProfessionalService", "Servizio professionale"),
+    ]),
+    ("Altro", [
+        ("Organization", "Organizzazione"),
+        ("OnlineBusiness", "Attività solo online"),
+    ]),
+]
+
+# Set di tipi validi per la validazione.
+ALLOWED_SCHEMA_TYPES: set[str] = {v for _, opts in SCHEMA_TYPE_GROUPS for v, _ in opts}
+
+# business_type (usato dal motore per indirizzo/label) derivato dal tipo scelto.
+_SCHEMA_BUSINESS: dict[str, str] = {"Organization": "organization", "OnlineBusiness": "online"}
+
+
+def business_type_for_schema(schema_type: str | None) -> str:
+    """Mapping tipo Schema.org -> business_type interno (default: local)."""
+    return _SCHEMA_BUSINESS.get(schema_type, "local")
 
 
 def _clean_text(value: str) -> str:
@@ -143,6 +183,19 @@ class SiteData(_Clean):
     # Tipo Schema.org del soggetto: attività locale (con indirizzo), attività
     # online senza sede, o organizzazione generica.
     business_type: Literal["local", "online", "organization"] = "local"
+    # Tipo Schema.org concreto (Restaurant, HairSalon, ...). Quando presente
+    # vince su business_type nel @type JSON-LD; business_type ne deriva.
+    schema_type: str | None = Field(default=None, max_length=40)
+
+    @field_validator("schema_type")
+    @classmethod
+    def _schema_type(cls, v: str | None) -> str | None:
+        v = (v or "").strip()
+        if not v:
+            return None
+        if v not in ALLOWED_SCHEMA_TYPES:
+            raise ValueError("tipo Schema.org non riconosciuto")
+        return v
 
     phone: str = Field(default="", max_length=40)
     email: str = Field(default="", max_length=255)

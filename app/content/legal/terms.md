@@ -2,7 +2,7 @@
 
 **Titolare del trattamento:** Alessio Quagliara
 **Email di contatto:** alessio@linkbay-cms.com
-**Sede:** Como · **P.IVA:** [DA INSERIRE]
+**Sede:** Como · **P.IVA:** In fase di registrazione
 **Ultimo aggiornamento:** 15 dicembre 2026
 
 Usando LinkBayCMS (il "Servizio") accetti questi termini. Se non li accetti, non usare il Servizio.
@@ -61,7 +61,7 @@ Possiamo aggiornare questi termini; le modifiche rilevanti sono comunicate via e
 
 ## 13. Legge applicabile e foro
 
-I termini sono regolati dalla legge italiana. Per controversie con utenti **professionisti** è competente il Foro di [CITTÀ, es. Monza]. Se sei un **consumatore**, restano ferme le tutele inderogabili di legge, incluso il foro del tuo luogo di residenza o domicilio. Per i consumatori UE è disponibile la piattaforma di risoluzione online delle controversie, ove applicabile.
+I termini sono regolati dalla legge italiana. Per controversie con utenti **professionisti** è competente il Foro di COMO. Se sei un **consumatore**, restano ferme le tutele inderogabili di legge, incluso il foro del tuo luogo di residenza o domicilio. Per i consumatori UE è disponibile la piattaforma di risoluzione online delle controversie, ove applicabile.
 
 ## 14. Approvazione specifica (artt. 1341-1342 c.c.)
 

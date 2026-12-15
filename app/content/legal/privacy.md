@@ -2,7 +2,7 @@
 
 **Titolare del trattamento:** Alessio Quagliara
 **Email di contatto:** alessio@linkbay-cms.com
-**Sede:** Como · **P.IVA:** [DA INSERIRE]
+**Sede:** Como · **P.IVA:** In fase di registrazione
 **Ultimo aggiornamento:** 15 dicembre 2026
 
 Questa informativa, resa ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), descrive come LinkBayCMS ("il Servizio", sito `linkbay-cms.com` e sottodomini) tratta i dati personali.
@@ -32,7 +32,7 @@ Il conferimento dei dati di registrazione è necessario per usare il Servizio; s
 
 I dati sono trattati dal Titolare e, per le sole finalità indicate, da fornitori che agiscono come responsabili del trattamento:
 
-- fornitore del server/VPS: [NOME FORNITORE E PAESE];
+- fornitore del server/VPS: Servereasy S.r.l. in Località La Torre Petrona 17/B, 50038 Scarperia e San Piero (FI);
 - Cloudflare, Inc. (DNS e, se attivo, proxy/CDN);
 - Resend (invio delle email transazionali: codici OTP e reset password);
 - [SERVIZIO CAPTCHA, SE USATO: es. Cloudflare Turnstile];

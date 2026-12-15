@@ -2,7 +2,7 @@
 
 **Titolare del trattamento:** Alessio Quagliara
 **Email di contatto:** alessio@linkbay-cms.com
-**Sede:** Como · **P.IVA:** [DA INSERIRE]
+**Sede:** Como · **P.IVA:** In fase di registrazione
 **Ultimo aggiornamento:** 15 dicembre 2026
 
 Questa pagina spiega quali cookie e strumenti simili usa LinkBayCMS. Va letta insieme all'[Informativa sulla privacy](/privacy-policy).
