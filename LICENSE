@@ -2,19 +2,26 @@ LICENSE — LinkBayCMS
 
 Copyright (c) 2026 Alessio Quagliara — Tutti i diritti riservati.
 
-LinkBayCMS è un prodotto PROPRIETARIO di Alessio Quagliara. Il nome "LinkBayCMS"
-e il relativo logo sono MARCHI REGISTRATI a nome di Alessio Quagliara: non possono
-essere usati, riprodotti o imitati senza autorizzazione scritta.
+LinkBayCMS è un **prodotto PROPRIETARIO e CLOSED-SOURCE** di Alessio Quagliara.
+Il nome "LinkBayCMS" e il relativo logo sono **marchi registrati** a nome di
+Alessio Quagliara e non possono essere usati, riprodotti o imitati senza
+autorizzazione scritta.
 
-Con la presente licenza NON vengono concessi:
-  - il diritto di copiare, modificare, redistribuire o rivendere il software;
-  - il diritto di eseguirlo su server propri (self-hosting) senza accordo;
-  - alcun uso del nome, del logo o dei marchi.
+UTILIZZO DEL SERVIZIO
+  Il servizio LinkBayCMS può essere usato **gratuitamente** (a condizioni di
+  buon uso e nei limiti indicati, ad es. numero di pagine per account).
 
-Il servizio è erogato da Alessio Quagliara a condizioni concordate di volta in
-volta. Per un contratto di utilizzo, una dimostrazione o una partnership:
-https://www.alessioquagliara.com — oppure tramite il marketplace Solnovo:
-https://solnovo.it/solution/linkbaycms-marketing-seo--sol-1788795997242
+COSA NON È CONCESSO
+  - Il codice sorgente NON è aperto: non è consentito copiare, modificare,
+    redistribuire, rivendere o decompilare il software.
+  - NON è consentito il self-hosting (eseguirlo su server propri) né offrire
+    il servizio come proprio, senza un accordo scritto.
+  - Nessun uso del nome, del logo o dei marchi LinkBayCMS senza autorizzazione.
 
-I componenti open source di terze parti (es. Tailwind CSS, Flask) restano soggetti
-alle rispettive licenze e non sono coperti da questo documento.
+CONTATTI
+  Servizio: https://www.alessioquagliara.com
+  Marketplace Solnovo: https://solnovo.it/solution/linkbaycms-marketing-seo--sol-1788795997242
+
+TERZE PARTI
+  I componenti open source di terze parti (es. Tailwind CSS, Flask, daisyUI)
+  restano soggetti alle rispettive licenze e non sono coperti da questo documento.

@@ -33,10 +33,11 @@ def test_app_host_root_serves_marketing_landing(client):
     assert '<link rel="alternate" type="text/markdown"' in body
     assert '<link rel="alternate" type="text/plain"' in body   # llms.txt
     assert "Solnovo" in body                    # badge marketplace
-    # nessuna claim di "gratis/open source" e nessun prezzo fittizio a 0
+    # gratis da usare ma CHIUSO: prezzo 0 nel JSON-LD, nessuna promessa open source
     low = body.lower()
-    for banned in ("open source", "gratuito", '"price":"0"', "price\": \"0\""):
-        assert banned not in low, banned
+    assert "gratis" in low
+    assert '"price":"0"' in body
+    assert "non è open source" in low           # dichiarato esplicitamente proprietario
 
 
 def test_app_host_root_redirects_to_dashboard_when_logged_in(authed_client):
@@ -53,7 +54,7 @@ def test_app_host_markdown_landing_parity(client):
     md = md.get_data(as_text=True)
     # gli stessi fatti chiave compaiono in HTML e Markdown (principio GEO #1):
     # entrambi derivano dall'unica sorgente CTX di app/main/landing.py.
-    for fact in ("LinkBayCMS", "Ristoranti", "Servizio gestito", "Compili un modulo"):
+    for fact in ("LinkBayCMS", "Ristoranti", "Nessuna carta", "Compili un modulo"):
         assert fact in html and fact in md, fact
 
 

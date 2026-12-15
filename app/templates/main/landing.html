@@ -39,14 +39,16 @@
   @media (min-width:1280px){ .container{ padding-inline:4rem; } }
 </style>
 {# JSON-LD (il tuo sito, per primo): SoftwareApplication + Organization + WebSite
-   + FAQPage. Nessun prezzo né licenza: prodotto proprietario. FAQ = le stesse
-   liste in CTX, così JSON-LD e pagina visibile non divergono. #}
+   + FAQPage. Prezzo 0: il servizio è GRATIS da usare, ma il software e il marchio
+   restano PROPRIETARI (nessuna licenza open source). FAQ = le stesse liste in CTX,
+   così JSON-LD e pagina visibile non divergono. #}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"SoftwareApplication","@id":"{{ base }}/#app","name":{{ brand|tojson }},"url":"{{ base }}/",
  "applicationCategory":"BusinessApplication","operatingSystem":"Web","dateModified":"{{ date_modified }}",
  "description":{{ seo_description|tojson }},
  "featureList":[{{ formats|map(attribute='name')|map('tojson')|join(',') }}],
+ "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Servizio gratuito da usare (chiuso, non open source)."},
  "provider":{"@id":"{{ base }}/#org"}},
 {"@type":"Organization","@id":"{{ base }}/#org","name":{{ brand|tojson }},"url":"{{ base }}/",
  "brand":{{ brand|tojson }},"logo":"{{ base }}{{ url_for('static', filename='shared/logo.png') }}",

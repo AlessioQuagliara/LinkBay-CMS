@@ -29,16 +29,16 @@ CTX = {
     # dataModified onesto: riflette la revisione attuale della landing.
     "date_modified": "2026-12-15",
     # --- hero ---
-    "eyebrow": "Per attività locali",
+    "eyebrow": "Gratis · Per attività locali",
     "h1": "La pagina della tua attività, leggibile da Google e dagli assistenti AI",
     "subtitle": (
         "Compili un modulo con servizi, prezzi e domande frequenti. In pochi minuti "
         "hai una pagina veloce sul tuo indirizzo, con i dati nel formato che i motori "
         "di ricerca capiscono."
     ),
-    "cta_primary": "Richiedi il tuo sito",
+    "cta_primary": "Crea la tua pagina gratis",
     "cta_secondary": "Come funziona",
-    "subnote": "Servizio gestito da noi. Nessuno software da installare, nessun codice da scrivere.",
+    "subnote": "Gratis. Nessuna carta. Nessun codice da scrivere.",
     # --- "per chi è" ---
     "audience_title": "Fatto su misura per la tua attività",
     "audiences": ["Ristoranti", "Parrucchieri", "Studi professionali", "Palestre", "Artigiani", "Hotel"],
@@ -81,14 +81,15 @@ CTX = {
     # --- FAQ ---
     "faq_title": "Domande frequenti",
     "faqs": [
-        {"q": "Dove esce la mia pagina?", "a": "Su un indirizzo tutto tuo, del tipo nome-attivita.tuodominio, pronto da condividere e mettere in vetrina."},
-        {"q": "Posso usare il mio dominio?", "a": "Ora la pagina nasce su un sottodominio gestito da noi; il collegamento di un dominio tuo è in arrivo."},
-        {"q": "Cosa garantite e cosa no?", "a": "Garantiamo una pagina corretta, veloce e con dati strutturati. La GEO aumenta le probabilità di essere consigliato dai motori AI, ma nessuno può promettere una posizione precisa."},
+        {"q": "È davvero gratis? Qual è il limite?", "a": "Sì, gratis, senza carta di credito. Ogni account pubblica fino a 3 pagine. Se ti serve di più, scrivici e vediamo come aiutarti."},
+        {"q": "È open source? Posso installarlo sul mio server?", "a": "No. Il servizio è gratuito da usare, ma il software e il marchio LinkBayCMS sono proprietari e registrati a nome di Alessio Quagliara: non è open source e non si installa su server propri."},
+        {"q": "Dove esce la mia pagina?", "a": "Su un indirizzo tutto tuo, del tipo nome-attivita.tuodominio, pronto da condividere e mettere in vetrina. Il dominio personalizzato è in arrivo."},
+        {"q": "Cosa garantite e cosa no?", "a": "Garantiamo una pagina corretta, veloce e con dati strutturati. La GEO aumenta le probabilità di essere consigliato dai motori AI, ma nessuno può promettere una posizione precisa: diffida di chi lo fa."},
         {"q": "Devo saper fare qualcosa di tecnico?", "a": "No. Compili un modulo con i dati della tua attività; la pagina la creiamo e la pubblichiamo noi."},
     ],
     # --- CTA finale (non ripete l'hero) ---
     "final_cta_title": "Pubblica la tua prima pagina in 5 minuti",
-    "final_cta_btn": "Richiedi il tuo sito",
+    "final_cta_btn": "Inizia gratis",
     # --- badge Solnovo ---
     "solnovo_title": "LinkBayCMS è anche su Solnovo",
     "solnovo_url": "https://solnovo.it/solution/linkbaycms-marketing-seo--sol-1788795997242?ref=badge",
