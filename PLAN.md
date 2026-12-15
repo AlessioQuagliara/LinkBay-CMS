@@ -40,22 +40,22 @@ Trasformare LinkBay-CMS (oggi SaaS di monitoraggio SEO con GSC, AI e Paddle) in 
 
 ## Fase 0 — Preparazione (1 h)
 
-- [ ] Tag `pre-geo-lite` su `main`, branch `geo-lite`.
-- [ ] Nessuna migrazione dati: DB di produzione azzerabile.
-- [ ] Rinomina progetto (es. `linkbay-geo`), aggiorna README.
-- [ ] Controlla storia git e file sensibili (`.env*`, `.claude`, `.agents`, `.continue`, `.DS_Store`) prima di rendere pubblico il repo; ripulisci con `git-filter-repo` se serve.
+- [x] Tag `pre-geo-lite` su `main`, branch `geo-lite`.
+- [x] Nessuna migrazione dati: DB di produzione azzerabile.
+- [x] Rinomina progetto (es. `linkbay-geo`), aggiorna README.
+- [ ] Controlla storia git e file sensibili (`.env*`, `.claude`, `.agents`, `.continue`, `.DS_Store`) prima di rendere pubblico il repo; ripulisci con `git-filter-repo` se serve. **Aperto:** l'indice del repo è pulito ma la STORIA contiene ancora il vecchio LICENSE (contratto privato con dati personali) e i file tool: scelta distruttiva da confermare.
 
 ## Fase 1 — Potatura (1-2 gg)
 
-- [ ] Togli da `_register_blueprints` tutto tranne `main_bp`, `auth_bp`, `dashboard_bp`, `settings_bp`.
-- [ ] Rimuovi `init_access_gate`, `init_rate_limits`, context processor crediti AI.
-- [ ] Elimina i comandi CLI tranne `init-db` e `make-admin`.
-- [ ] `users` ridotta a: `id`, `email`, `password_hash`, `email_verified`, `locale`, `is_admin`, `created_at`.
-- [ ] Elimina `_ADDED_COLUMNS` / `_ensure_columns`; introduci **Alembic** con migrazione iniziale pulita (nessun cliente = baseline nuova).
-- [ ] Ripulisci `templates/` e `tests/`; `pytest` verde su auth e dashboard.
-- [ ] Rimuovi dipendenze inutili da `requirements.txt`.
-- [ ] Un blueprint alla volta, test a ogni passo (base.html, layout dashboard e `utils.py` sono condivisi: attenzione agli import orfani).
-- Tag: `v0-pruned`.
+- [x] Togli da `_register_blueprints` tutto tranne `main_bp`, `auth_bp`, `dashboard_bp`, `settings_bp`.
+- [x] Rimuovi `init_access_gate`, `init_rate_limits`, context processor crediti AI.
+- [x] Elimina i comandi CLI tranne `init-db` e `make-admin`.
+- [x] `users` ridotta a: `id`, `email`, `password_hash`, `email_verified`, `locale`, `is_admin`, `created_at`.
+- [x] Elimina `_ADDED_COLUMNS` / `_ensure_columns`; introduci **Alembic** con migrazione iniziale pulita (nessun cliente = baseline nuova).
+- [x] Ripulisci `templates/` e `tests/`; `pytest` verde su auth e dashboard.
+- [x] Rimuovi dipendenze inutili da `requirements.txt`.
+- [x] Un blueprint alla volta, test a ogni passo (base.html, layout dashboard e `utils.py` sono condivisi: attenzione agli import orfani).
+- [x] Tag: `v0-pruned`.
 
 ## Fase 2 — Modello dati (1 gg)
 
@@ -78,20 +78,20 @@ reserved_slugs(slug text PRIMARY KEY);   -- www, app, api, admin, mail...
 sessions(...)                            -- gestita da Flask-Session (SQLAlchemy)
 ```
 
-- [ ] Validazione `data` con Pydantic (lunghezze, max FAQ/offerte, URL ammessi).
-- [ ] Limite siti per utente (es. 3).
-- [ ] Log bot aggregato: `INSERT ... ON CONFLICT DO UPDATE SET hits = hits + 1`.
+- [x] Validazione `data` con Pydantic (lunghezze, max FAQ/offerte, URL ammessi).
+- [x] Limite siti per utente (es. 3).
+- [x] Log bot aggregato: `INSERT ... ON CONFLICT DO UPDATE SET hits = hits + 1`.
 
 ## Fase 3 — Motore di rendering (2-3 gg)
 
 Modulo `app/geo/`:
 
-- [ ] `schema.py` — modello Pydantic del form.
-- [ ] `render.py` — `render_all(site) -> {html, md, jsonld}` da un'unica sorgente.
-- [ ] `templates/public/`: `page.html.j2`, `page.md.j2`, `llms.txt.j2`, `robots.txt.j2`, `sitemap.xml.j2`.
-- [ ] JSON-LD in un solo `@graph`: `Organization`/`LocalBusiness`, `FAQPage`, `Offer`.
-- [ ] Un solo CSS Tailwind precompilato, nome con hash, `Cache-Control: immutable`.
-- [ ] Test di parità: ogni FAQ, prezzo e contatto in HTML è presente anche nel Markdown.
+- [x] `schema.py` — modello Pydantic del form.
+- [x] `render.py` — `render_all(site) -> {html, md, jsonld}` da un'unica sorgente.
+- [x] `templates/public/`: `page.html.j2`, `page.md.j2`, `llms.txt.j2`, `robots.txt.j2`, `sitemap.xml.j2`.
+- [x] JSON-LD in un solo `@graph`: `Organization`/`LocalBusiness`, `FAQPage`, `Offer`.
+- [x] Un solo CSS Tailwind precompilato, nome con hash, `Cache-Control: immutable`.
+- [x] Test di parità: ogni FAQ, prezzo e contatto in HTML è presente anche nel Markdown.
 
 Blueprint `public_bp` (solo host dei tenant):
 
@@ -104,21 +104,21 @@ Blueprint `public_bp` (solo host dei tenant):
 | `/sitemap.xml` | Sitemap |
 
 Regole:
-- [ ] `before_request` per host tenant: nessuna sessione, nessun `Set-Cookie`.
-- [ ] Cache in memoria per worker con chiave `(site_id, updated_at)`, `ETag` + 304.
-- [ ] Rilevamento bot da User-Agent solo per il conteggio.
-- [ ] Slug inesistente o sospeso: 404.
+- [x] `before_request` per host tenant: nessuna sessione, nessun `Set-Cookie`.
+- [x] Cache in memoria per worker con chiave `(site_id, updated_at)`, `ETag` + 304.
+- [x] Rilevamento bot da User-Agent solo per il conteggio.
+- [x] Slug inesistente o sospeso: 404.
 
 ## Fase 4 — Infrastruttura (1 gg)
 
 Traefik resta (resolver `le` con DNS challenge Cloudflare e SAN wildcard già presenti).
 
-- [ ] Compose finale con soli `traefik`, `db`, `web`. Via `redis`, `worker`, `cron`.
-- [ ] Flask-Session su backend SQLAlchemy (`SESSION_TYPE = "sqlalchemy"`).
-- [ ] Rate limiter con `memory://` (un solo container) o Redis minimo se servono limiti condivisi.
-- [ ] Pulizia sessioni scadute con comando CLI da cron dell'host.
-- [ ] Togli il bind mount `.:/app` in produzione: solo immagine.
-- [ ] Router Traefik: dashboard su `app.tuodominio.it` (priority alta) + `HostRegexp` per i tenant (priority bassa).
+- [x] Compose finale con soli `traefik`, `db`, `web`. Via `redis`, `worker`, `cron`.
+- [x] Flask-Session su backend SQLAlchemy (`SESSION_TYPE = "sqlalchemy"`).
+- [x] Rate limiter con `memory://` (un solo container) o Redis minimo se servono limiti condivisi.
+- [x] Pulizia sessioni scadute con comando CLI da cron dell'host.
+- [x] Togli il bind mount `.:/app` in produzione: solo immagine.
+- [x] Router Traefik: dashboard su `app.tuodominio.it` (priority alta) + `HostRegexp` per i tenant (priority bassa).
 
 ```yaml
 labels:
@@ -138,15 +138,15 @@ labels:
   - "traefik.http.routers.geo-sites.service=geo"
 ```
 
-- [ ] `before_request`: host app -> dashboard/auth; sottodominio -> `public_bp`.
+- [x] `before_request`: host app -> dashboard/auth; sottodominio -> `public_bp`.
 
 ## Fase 5 — Dashboard e lancio (2-3 gg)
 
-- [ ] Dashboard: elenco siti, editor a form con anteprima HTML / Markdown / JSON-LD, statistiche bot.
-- [ ] Riuso layout, sidebar e partial; via voci Billing, AI, GSC, Audit.
-- [ ] Signup con OTP esistente, slug riservati, rate limit.
-- [ ] Test: parità contenuti, header (`Vary`, `ETag`, `Content-Type`), 404, assenza di `Set-Cookie` sul pubblico.
-- [ ] README, LICENSE, CONTRIBUTING.
+- [x] Dashboard: elenco siti, editor a form con anteprima HTML / Markdown / JSON-LD, statistiche bot.
+- [x] Riuso layout, sidebar e partial; via voci Billing, AI, GSC, Audit.
+- [x] Signup con OTP esistente, slug riservati, rate limit.
+- [x] Test: parità contenuti, header (`Vary`, `ETag`, `Content-Type`), 404, assenza di `Set-Cookie` sul pubblico.
+- [x] README, LICENSE, CONTRIBUTING.
 - [ ] Deploy e smoke test con 2-3 siti reali (i tuoi).
 
 ## Tempi

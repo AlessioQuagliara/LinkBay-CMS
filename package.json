@@ -1,0 +1,9 @@
+{
+  "name": "linkbay-geo-css-build",
+  "private": true,
+  "description": "Solo la build del CSS Tailwind dei siti pubblici (scripts/build_geo_css.sh). L'app runtime non ha dipendenze JS.",
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.0",
+    "tailwindcss": "^4.1.0"
+  }
+}
