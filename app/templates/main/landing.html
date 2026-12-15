@@ -1,4 +1,4 @@
-{%- set base = config.APP_BASE_URL | trim(chars="/") -%}<!doctype html>
+<!doctype html>
 <html lang="it" data-theme="linkbay">
 <head>
 <meta charset="utf-8">
@@ -9,18 +9,16 @@
 <meta name="author" content="{{ brand }}">
 <meta name="theme-color" content="#ff5758">
 <link rel="icon" type="image/png" href="{{ url_for('static', filename='shared/favicon.png') }}">
-<link rel="canonical" href="{{ base }}/">
-<link rel="alternate" type="text/markdown" href="{{ base }}/index.md">
-<link rel="alternate" type="text/plain" href="{{ base }}/llms.txt">
+<link rel="canonical" href="{{ base_url }}/">
+<link rel="alternate" type="text/markdown" href="{{ base_url }}/index.md">
+<link rel="alternate" type="text/plain" href="{{ base_url }}/llms.txt">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ brand }}">
-<meta property="og:url" content="{{ base }}/">
+<meta property="og:url" content="{{ base_url }}/">
 <meta property="og:title" content="{{ brand }}">
 <meta property="og:description" content="{{ seo_description }}">
-<meta property="og:image" content="{{ base }}{{ url_for('static', filename='shared/logo.png') }}">
+<meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='shared/logo.png') }}">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="{{ brand }}">
-<meta name="twitter:description" content="{{ seo_description }}">
 {# stack identico al dashboard: daisyUI 5 + Tailwind 4 via CDN, tema brand, iconify, card3d #}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -32,29 +30,26 @@
 <style>
   html { scroll-behavior: smooth; }
   body { font-family: "Dubai", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; overflow-x: hidden; }
-  /* Tailwind v4 non include più "container": shim in CSS puro, sempre valido. */
   .container { margin-inline: auto; padding-inline: 1rem; }
   @media (min-width:768px){ .container{ padding-inline:2rem; } }
   @media (min-width:1024px){ .container{ padding-inline:3rem; } }
   @media (min-width:1280px){ .container{ padding-inline:4rem; } }
 </style>
-{# JSON-LD (il tuo sito, per primo): SoftwareApplication + Organization + WebSite
-   + FAQPage. Prezzo 0: il servizio è GRATIS da usare, ma il software e il marchio
-   restano PROPRIETARI (nessuna licenza open source). FAQ = le stesse liste in CTX,
-   così JSON-LD e pagina visibile non divergono. #}
+{# JSON-LD (il tuo sito, per primo). Gratis da usare (price 0) ma CHIUSO: nessuna
+   licenza open source. FAQ = le stesse liste in CTX → JSON-LD e pagina non divergono. #}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"SoftwareApplication","@id":"{{ base }}/#app","name":{{ brand|tojson }},"url":"{{ base }}/",
+{"@type":"SoftwareApplication","@id":"{{ base_url }}/#app","name":{{ brand|tojson }},"url":"{{ base_url }}/",
  "applicationCategory":"BusinessApplication","operatingSystem":"Web","dateModified":"{{ date_modified }}",
  "description":{{ seo_description|tojson }},
  "featureList":[{{ formats|map(attribute='name')|map('tojson')|join(',') }}],
  "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Servizio gratuito da usare (chiuso, non open source)."},
- "provider":{"@id":"{{ base }}/#org"}},
-{"@type":"Organization","@id":"{{ base }}/#org","name":{{ brand|tojson }},"url":"{{ base }}/",
- "brand":{{ brand|tojson }},"logo":"{{ base }}{{ url_for('static', filename='shared/logo.png') }}",
+ "provider":{"@id":"{{ base_url }}/#org"}},
+{"@type":"Organization","@id":"{{ base_url }}/#org","name":{{ brand|tojson }},"url":"{{ base_url }}/",
+ "brand":{{ brand|tojson }},"logo":"{{ base_url }}{{ url_for('static', filename='shared/logo.png') }}",
  "founder":{"@type":"Person","name":"Alessio Quagliara","url":{{ founder_url|tojson }}}},
-{"@type":"WebSite","@id":"{{ base }}/#web","name":{{ brand|tojson }},"url":"{{ base }}","inLanguage":"it"},
-{"@type":"FAQPage","@id":"{{ base }}/#faq","mainEntity":[
+{"@type":"WebSite","@id":"{{ base_url }}/#web","name":{{ brand|tojson }},"url":"{{ base_url }}","inLanguage":"it"},
+{"@type":"FAQPage","@id":"{{ base_url }}/#faq","mainEntity":[
  {% for f in faqs %}{"@type":"Question","name":{{ f.q|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a|tojson }}}}{{ "," if not loop.last }}
  {% endfor %}]}
 ]}
@@ -76,7 +71,7 @@
         </div>
         <div class="max-lg:hidden">
           <ul class="menu menu-horizontal gap-1 px-1 text-sm font-medium">
-            <li><a href="#home">Home</a></li>
+            <li><a href="{{ url_for('main.esempio') }}">Esempio</a></li>
             <li><a href="#come-funziona">Come funziona</a></li>
             <li><a href="#cosa-ottieni">Cosa ottieni</a></li>
             <li><a href="#faq">FAQ</a></li>
@@ -99,7 +94,7 @@
           <div class="bg-base-100 min-h-full w-60 p-5">
             <a href="/" class="text-lg font-semibold">{{ brand }}</a>
             <ul class="menu mt-4 w-full gap-1 p-0">
-              <li><a href="#home">Home</a></li>
+              <li><a href="{{ url_for('main.esempio') }}">Esempio</a></li>
               <li><a href="#come-funziona">Come funziona</a></li>
               <li><a href="#cosa-ottieni">Cosa ottieni</a></li>
               <li><a href="#faq">FAQ</a></li>
@@ -119,7 +114,7 @@
       <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div>
           <p class="text-error mb-4 text-sm font-semibold uppercase tracking-wide">{{ eyebrow }}</p>
-          <h1 class="text-4xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">{{ h1_lead }}<span class="text-error">{{ h1_kw1 }}</span>{{ h1_mid }}<span class="text-error">{{ h1_kw2 }}</span></h1>
+          <h1 class="text-4xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">{{ h1_lead }}<span class="text-error">{{ h1_kw }}</span></h1>
           <p class="text-base-content/80 mt-6 sm:text-lg">{{ subtitle }}</p>
           <div class="mt-8 inline-flex flex-wrap gap-3">
             <a class="btn btn-error text-white" href="{{ url_for('auth.register') }}">
@@ -128,26 +123,20 @@
             <a class="btn btn-ghost" href="#come-funziona">{{ cta_secondary }}</a>
           </div>
           <p class="text-base-content/50 mt-4 text-sm">{{ subnote }}</p>
-          {# Spieghiamo la sigla GEO, altrimenti per un non-addetto non vuol dire nulla #}
-          <div class="mt-5 flex items-start gap-2 rounded-xl bg-error/5 border border-error/20 p-3">
-            <span class="badge badge-error badge-sm text-white mt-0.5">{{ geo_badge }}</span>
-            <p class="text-sm text-base-content/70">{{ geo_note }}</p>
-          </div>
         </div>
 
-        {# Anteprima della pagina generata: scheda attività + "Versione per l'AI".
-           Non è uno screenshot ma una card resa in CSS (stesso look dell'output
-           reale); il codice sta in "Come funziona". #}
+        {# Anteprima: SOLO la pagina dell'attività, con etichetta discreta e
+           "Vedi come" verso l'esempio reale. Il codice sta in "Come funziona". #}
         <div class="from-primary/40 to-secondary/40 rounded-2xl bg-linear-to-r p-3" data-card3d data-card3d-perspective="900">
           <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-lg">
             <div class="flex items-center gap-1.5 border-b border-base-300 bg-base-200 px-3 py-2">
               <span class="size-2.5 rounded-full bg-error"></span>
               <span class="size-2.5 rounded-full bg-warning"></span>
               <span class="size-2.5 rounded-full bg-success"></span>
-              <span class="ms-2 font-mono text-[11px] text-base-content/50">ristorante.tuodominio</span>
+              <span class="ms-2 font-mono text-[11px] text-base-content/50">ristorante.linkbay-cms.com</span>
             </div>
             <div class="p-5">
-              <p class="text-xs text-base-content/60">{{ preview.kind }} · {{ preview.price_range }}</p>
+              <p class="text-xs text-base-content/60">{{ preview.kind }}</p>
               <h3 class="mt-1 text-lg font-bold">{{ preview.name }}</h3>
               <p class="mt-1 text-sm text-base-content/70">{{ preview.desc }}</p>
               <div class="mt-4 flex flex-wrap gap-2 text-xs">
@@ -158,25 +147,19 @@
                 <div class="flex items-baseline justify-between"><span class="font-medium">{{ preview.offer_name }}</span><span class="text-error font-bold">{{ preview.offer_price }}</span></div>
                 <p class="mt-2 text-xs"><span class="font-semibold">{{ preview.faq_q }}</span> <span class="text-base-content/70">{{ preview.faq_a }}</span></p>
               </div>
-              {# etichetta + mini-pannello: la stessa pagina letta dall'AI #}
-              <div class="mt-3 rounded-lg border border-dashed border-error/40 bg-error/5 p-3">
-                <span class="badge badge-error badge-sm text-white">Versione per l'AI</span>
-                <p class="mt-2 font-mono text-[11px] leading-relaxed text-base-content/70"># {{ preview.name }}<br>## {{ preview.faq_q }}<br>{{ preview.faq_a }}<br>{"@type": <span class="text-error">"LocalBusiness"</span>, …}</p>
-              </div>
+              <a href="{{ url_for('main.esempio') }}" class="mt-4 inline-flex items-center gap-1 text-xs text-base-content/50 hover:text-error">
+                <span class="iconify size-3.5" data-icon="lucide:file-text"></span>Anche in versione testo per l'AI · Vedi come
+              </a>
             </div>
           </div>
         </div>
       </div>
 
-      {# ---------- per chi è ---------- #}
-      <div class="mt-12">
-        <p class="text-base-content/60 text-center text-sm">{{ audience_title }}</p>
-        <div class="mt-4 flex flex-wrap items-center justify-center gap-2.5">
-          {% for a in audiences %}
-            <span class="badge badge-lg badge-outline gap-1.5 py-3.5 font-medium">
-              <span class="iconify size-4 text-error" data-icon="lucide:store"></span>{{ a }}
-            </span>
-          {% endfor %}
+      {# ---------- per chi è (tag semplici, non bottoni) ---------- #}
+      <div class="mt-12 text-center">
+        <p class="text-base-content/60 text-sm">{{ audience_title }}</p>
+        <div class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          {% for a in audiences %}<span class="text-base-content/80 text-sm">{{ a }}</span>{% endfor %}
         </div>
       </div>
     </div>
@@ -185,15 +168,39 @@
   {# ---------- benefici (problemi risolti) ---------- #}
   <section id="benefici" class="py-10 lg:py-16">
     <div class="container">
-      <h2 class="text-center text-3xl font-semibold sm:text-4xl">{{ benefits_title }}</h2>
-      <div class="mt-10 grid gap-4 sm:grid-cols-3">
+      <div class="text-center">
+        <h2 class="text-3xl font-semibold sm:text-4xl">{{ benefits_title }}</h2>
+        <p class="text-base-content/80 mt-3">{{ benefits_lead }}</p>
+      </div>
+      <div class="mt-10 grid items-stretch gap-4 sm:grid-cols-3">
         {% for b in benefits %}
-        <div class="card bg-base-100 border border-base-300">
-          <div class="card-body items-center text-center gap-3">
-            <div class="bg-error/10 text-error flex size-12 items-center justify-center rounded-2xl">
+        <div class="card h-auto bg-base-100 border border-base-300">
+          <div class="card-body gap-3">
+            <div class="bg-error/10 text-error flex size-11 items-center justify-center rounded-xl">
               <span class="iconify size-6" data-icon="{{ b.icon }}"></span>
             </div>
-            <p class="font-medium">{{ b.text }}</p>
+            <h3 class="font-semibold">{{ b.title }}</h3>
+            <p class="text-sm text-base-content/70">{{ b.text }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {# ---------- mini esempi (prove concrete) ---------- #}
+  <section class="py-8 lg:py-12">
+    <div class="container">
+      <h2 class="text-center text-2xl font-semibold">{{ examples_title }}</h2>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        {% for ex in examples %}
+        <div class="card bg-base-200">
+          <div class="card-body flex-row items-center justify-between">
+            <div>
+              <h3 class="font-semibold">{{ ex.name }}</h3>
+              <p class="text-sm text-base-content/60">{{ ex.kind }}</p>
+            </div>
+            <a class="btn btn-error btn-sm text-white" href="{{ url_for('main.' ~ ex.href) }}">Guarda la pagina</a>
           </div>
         </div>
         {% endfor %}
@@ -214,12 +221,12 @@
           </div>
           {% endfor %}
         </div>
-        {# il codice, spostato qui (non nel hero) #}
+        {# il codice, per i curiosi: qui ha senso, non nell'hero #}
         <div class="mt-8 overflow-hidden rounded-lg border border-base-300 bg-base-100 font-mono text-[11px] leading-relaxed">
           <div class="border-b border-base-300 bg-base-200 px-4 py-2 text-base-content/50">cosa genera il tuo modulo</div>
           <div class="space-y-1 p-4">
             <div><span class="text-base-content/40">HTML&nbsp;&nbsp;</span><span class="text-error">&lt;h1&gt;</span>{{ preview.name }}<span class="text-error">&lt;/h1&gt;</span></div>
-            <div><span class="text-base-content/40">MD&nbsp;&nbsp;&nbsp;</span><span class="text-success">#</span> {{ preview.name }} · ## {{ preview.faq_q }} → {{ preview.faq_a }}</div>
+            <div><span class="text-base-content/40">Testo&nbsp;</span><span class="text-success">#</span> {{ preview.name }} · ## {{ preview.faq_q }} → {{ preview.faq_a }}</div>
             <div><span class="text-base-content/40">JSON&nbsp;</span>{"@type":"LocalBusiness"} · {"@type":"FAQPage"} · {"@type":"Offer","price":"{{ preview.offer_price }}"}</div>
           </div>
         </div>
@@ -259,14 +266,14 @@
         <div class="collapse-arrow collapse border border-base-300 bg-base-100">
           <input type="radio" name="faq" {{ "checked" if loop.first }} aria-label="Apri o chiudi">
           <div class="collapse-title text-lg font-medium">{{ f.q }}</div>
-          <div class="collapse-content"><p class="text-base-content/80">{{ f.a }}</p></div>
+          <div class="collapse-content"><p class="text-base-content/80">{{ f.a }} <a class="link" href="{{ url_for('main.cos_e_la_geo') }}">Cos'è la GEO →</a></p></div>
         </div>
         {% endfor %}
       </div>
     </div>
   </section>
 
-  {# ---------- CTA finale (unica, non ripete l'hero) ---------- #}
+  {# ---------- CTA finale (unica, stesso verbo, senza badge) ---------- #}
   <section class="py-10 lg:py-16">
     <div class="container flex justify-center">
       <div class="from-error/15 to-secondary/10 w-full max-w-3xl rounded-3xl bg-linear-to-r p-8 text-center lg:p-14">
@@ -274,11 +281,6 @@
         <a class="btn btn-error text-white mt-6" href="{{ url_for('auth.register') }}">
           <span class="iconify size-4" data-icon="lucide:rocket"></span>{{ final_cta_btn }}
         </a>
-        <div class="mt-6 flex justify-center">
-          <a href="{{ solnovo_url }}" target="_blank" rel="noopener" title="{{ brand }} su Solnovo — Marketplace Soluzioni Digitali">
-            <img src="{{ solnovo_badge }}" alt="Presente su Solnovo — {{ brand }}" width="224" height="54" style="border-radius:12px;display:inline-block;">
-          </a>
-        </div>
       </div>
     </div>
   </section>
@@ -289,31 +291,32 @@
       <div class="flex flex-col items-start justify-between gap-8 sm:flex-row">
         <div class="max-w-sm">
           <img src="{{ url_for('static', filename='shared/logo.png') }}" alt="{{ brand }}" class="h-6 w-auto">
-          <p class="text-base-content/70 mt-4 text-sm"><span class="font-semibold">{{ brand }}</span> — {{ footer_note }}</p>
+          <p class="text-base-content/70 mt-4 text-sm"><span class="font-semibold">{{ brand }}</span> è un {{ footer_note }}</p>
           <a class="mt-5 inline-block" href="{{ solnovo_url }}" target="_blank" rel="noopener" title="{{ brand }} su Solnovo — Marketplace Soluzioni Digitali">
-            <img src="{{ solnovo_badge }}" alt="Presente su Solnovo — {{ brand }}" width="224" height="54" style="border-radius:12px;display:inline-block;">
+            <img src="{{ solnovo_badge }}" alt="Presente su Solnovo — {{ brand }}" width="168" height="40" style="border-radius:10px;display:inline-block;">
           </a>
         </div>
         <div class="grid grid-cols-2 gap-10 text-sm">
           <div class="space-y-2">
             <h3 class="font-medium">Prodotto</h3>
-            <a class="block" href="#benefici">Benefici</a>
+            <a class="block" href="{{ url_for('main.esempio') }}">Esempio</a>
             <a class="block" href="#come-funziona">Come funziona</a>
             <a class="block" href="#cosa-ottieni">Cosa ottieni</a>
-            <a class="block" href="{{ base }}/index.md">Markdown</a>
+            <a class="block" href="{{ url_for('main.cos_e_la_geo') }}">Cos'è la GEO</a>
           </div>
           <div class="space-y-2">
             <h3 class="font-medium">Inizia</h3>
             <a class="block" href="{{ url_for('auth.register') }}">Registrati</a>
             <a class="block" href="{{ url_for('auth.login') }}">Accedi</a>
-            <a class="block" href="{{ url_for('main.privacy_policy') }}">Privacy</a>
             <a class="block" href="{{ url_for('main.terms_of_service') }}">Termini</a>
+            <a class="block" href="{{ url_for('main.privacy_policy') }}">Privacy</a>
+            <a class="block" href="{{ url_for('main.cookie_policy') }}">Cookie Policy</a>
           </div>
         </div>
       </div>
       <div class="border-base-300 mt-8 flex flex-col items-center justify-between gap-3 border-t pt-6 text-sm text-base-content/60 sm:flex-row">
         <p>© 2026 {{ brand }} · Tutti i diritti riservati · <a class="link" href="{{ founder_url }}" target="_blank" rel="noopener">Alessio Quagliara</a></p>
-        <p><a class="link" href="{{ url_for('main.terms_of_service') }}">Termini</a> · <a class="link" href="{{ url_for('main.privacy_policy') }}">Privacy</a> · <a class="link" href="{{ url_for('main.cookie_policy') }}">Cookies</a></p>
+        <p><a class="link" href="{{ url_for('main.terms_of_service') }}">Termini</a> · <a class="link" href="{{ url_for('main.privacy_policy') }}">Privacy</a> · <a class="link" href="{{ url_for('main.cookie_policy') }}">Cookie Policy</a></p>
       </div>
     </div>
   </footer>

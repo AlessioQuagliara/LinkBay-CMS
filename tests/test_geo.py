@@ -32,11 +32,14 @@ def test_app_host_root_serves_marketing_landing(client):
     assert "application/ld+json" in body        # JSON-LD self-hosted
     assert '<link rel="alternate" type="text/markdown"' in body
     assert '<link rel="alternate" type="text/plain"' in body   # llms.txt
-    assert "Solnovo" in body                    # badge marketplace
-    # keyword del titolo in rosso
-    assert '<span class="text-error">Google</span>' in body
+    assert "Solnovo" in body                    # badge marketplace (solo nel footer)
+    # UN SOLO accento rosso, sulla novità "assistenti AI"; "Google" NON è colorato
     assert '<span class="text-error">assistenti AI</span>' in body
-    # GEO spiegata (sigla + esteso), non solo acronimo
+    assert 'text-error">Google' not in body
+    # navigazione verso esempio e guida GEO
+    assert "Esempio" in body and "Guarda la pagina" in body
+    assert "Cos'è la GEO" in body
+    # GEO spiegata (sigla + esteso) nelle FAQ, non più come box sotto la CTA
     assert "Generative Engine Optimization" in body
     # gratis da usare ma CHIUSO: prezzo 0 nel JSON-LD, nessuna promessa open source
     low = body.lower()

@@ -29,7 +29,7 @@ class Config:
     )
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # Host canonico della dashboard (app.tuodominio.it). Usato anche come base
+    # Host canonico della dashboard (www.linkbay-cms.com). Usato anche come base
     # assoluto per il CSS dei siti, che i tenant non servono in proprio.
     APP_BASE_URL = os.environ.get("APP_BASE_URL", "http://localhost:3000")
 

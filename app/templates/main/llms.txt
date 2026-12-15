@@ -2,16 +2,22 @@
 
 > {{ subtitle }}
 
-LinkBayCMS è un servizio gestito (prodotto proprietario di Alessio Quagliara,
-marchio registrato). Non è open source, non è self-hosted.
+LinkBayCMS è un micro-CMS **gratis da usare** per le attività locali. Il software e
+il marchio sono **chiusi e proprietari** (marchio registrato di Alessio Quagliara):
+non è open source e non si auto-ospita.
 
 ## Pagina principale (stessi fatti in più formati)
 - [Pagina web]({{ base_url }}/)
 - [Versione in testo / Markdown]({{ base_url }}/index.md)
 
+## Esempi
+{% for ex in examples %}
+- {{ ex.name }} ({{ ex.kind }}): {{ base_url }}/{{ 'esempio' if ex.href == 'esempio' else 'esempio/parrucchiere' }}
+{% endfor %}
+
 ## {{ benefits_title }}
 {% for b in benefits %}
-- {{ b.text }}
+- {{ b.title }}: {{ b.text }}
 {% endfor %}
 
 ## {{ formats_title }}
@@ -27,6 +33,5 @@ marchio registrato). Non è open source, non è self-hosted.
 ## Per chi è
 {{ audiences | join(", ") }}
 
-## Link utili
-- Richiedi il sito: {{ base_url }}/auth/register
-- Solnovo: {{ solnovo_url }}
+## Guida
+- Cos'è la GEO: {{ base_url }}/cos-e-la-geo

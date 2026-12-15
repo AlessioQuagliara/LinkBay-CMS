@@ -2,7 +2,7 @@
 
 Micro-CMS **proprietario e leggerissimo** per landing page e schede informative ottimizzate per la **GEO** (Generative Engine Optimization): dagli stessi dati strutturati di un form si generano HTML, Markdown, JSON-LD Schema.org, `llms.txt`, `robots.txt` e `sitemap.xml`.
 
-Ogni sito è pubblicato su un sottodominio (`cliente.tuodominio.it`) da un unico VPS con Docker Compose + Traefik. Nessun tracking, nessun cookie e nessuna sessione sulle pagine pubbliche.
+Ogni sito è pubblicato su un sottodominio (`cliente.linkbay-cms.com`) da un unico VPS con Docker Compose + Traefik. Nessun tracking, nessun cookie e nessuna sessione sulle pagine pubbliche.
 
 ## Perché
 
@@ -56,14 +56,14 @@ npm install && ./scripts/build_geo_css.sh   # e commita il geo-<hash>.css genera
 ## Produzione
 
 Due file: `compose.prod.yml` (traefik + db + web) e `.env`. Sostituisci
-`tuodominio.it` con il tuo dominio nel compose e in `.env` (`APP_BASE_URL=https://app.tuodominio.it`, `BASE_DOMAIN=tuodominio.it`).
+`linkbay-cms.com` con il tuo dominio nel compose e in `.env` (`APP_BASE_URL=https://www.linkbay-cms.com`, `BASE_DOMAIN=linkbay-cms.com`).
 
 ```bash
 docker compose -f compose.prod.yml build
 docker compose -f compose.prod.yml up -d
 ```
 
-- Il DNS deve avere un record wildcard `*.tuodominio.it` (Cloudflare: record `A` `*` → IP del VPS).
+- Il DNS deve avere un record wildcard `*.linkbay-cms.com` (Cloudflare: record `A` `*` → IP del VPS).
 - Lo schema del DB è applicato all'avvio via Alembic (hook `on_starting` di gunicorn).
 - Sessioni scadute: cron **dell'host** (non serve un container) con
   `docker compose -f compose.prod.yml exec -T web flask cleanup-sessions` una
@@ -107,9 +107,9 @@ negotiation, `Vary`/`ETag`/304, `Set-Cookie` assente sui tenant, JSON-LD
 Dopo il deploy: crea 2–3 siti reali dalla dashboard, poi verifica:
 
 ```bash
-curl -sI https://tuoslug.tuodominio.it/ | grep -E "Vary|ETag|Cache"
-curl -s -H "Accept: text/markdown" https://tuoslug.tuodominio.it/ | head -5
-curl -s https://tuoslug.tuodominio.it/llms.txt
+curl -sI https://tuoslug.linkbay-cms.com/ | grep -E "Vary|ETag|Cache"
+curl -s -H "Accept: text/markdown" https://tuoslug.linkbay-cms.com/ | head -5
+curl -s https://tuoslug.linkbay-cms.com/llms.txt
 ```
 
 ## Licenza

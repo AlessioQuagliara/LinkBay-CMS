@@ -4,13 +4,17 @@
 
 {{ subnote }}
 
-**{{ geo_badge }}** — {{ geo_note }}
-
-**Per chi è:** {{ audiences | join(", ") }}.
+**{{ audience_title }}:** {{ audiences | join(", ") }}.
 
 ## {{ benefits_title }}
+{{ benefits_lead }}
 {% for b in benefits %}
-- {{ b.text }}
+- {{ b.title }}: {{ b.text }}
+{% endfor %}
+
+## {{ examples_title }}
+{% for ex in examples %}
+- {{ ex.name }} ({{ ex.kind }}) — {{ base_url }}/{{ 'esempio' if ex.href == 'esempio' else 'esempio/parrucchiere' }}
 {% endfor %}
 
 ## {{ how_title }}
@@ -33,9 +37,9 @@
 {{ solnovo_url }}
 
 ---
-- Richiedi il sito: {{ base_url }}/auth/register
-- Accedi: {{ base_url }}/auth/login
+- Crea la tua pagina: {{ base_url }}/auth/register
+- Esempio reale: {{ base_url }}/esempio
+- Cos'è la GEO: {{ base_url }}/cos-e-la-geo
 - Pagina web: {{ base_url }}/
-- Indice per AI: {{ base_url }}/llms.txt
 
 © 2026 {{ brand }} — {{ footer_note }}
