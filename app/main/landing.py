@@ -30,6 +30,11 @@ CTX = {
     "date_modified": "2026-12-15",
     # --- hero ---
     "eyebrow": "Gratis · Per attività locali",
+    # H1 spezzato per colorare di rosso le keyword "Google" e "assistenti AI".
+    "h1_lead": "La pagina della tua attività, leggibile da ",
+    "h1_kw1": "Google",
+    "h1_mid": " e dagli ",
+    "h1_kw2": "assistenti AI",
     "h1": "La pagina della tua attività, leggibile da Google e dagli assistenti AI",
     "subtitle": (
         "Compili un modulo con servizi, prezzi e domande frequenti. In pochi minuti "
@@ -39,6 +44,12 @@ CTX = {
     "cta_primary": "Crea la tua pagina gratis",
     "cta_secondary": "Come funziona",
     "subnote": "Gratis. Nessuna carta. Nessun codice da scrivere.",
+    # --- GEO, spiegato in chiaro (è il nome del problema che risolviamo) ---
+    "geo_badge": "GEO · Generative Engine Optimization",
+    "geo_note": (
+        "Si chiama GEO: far capire la tua pagina anche all'intelligenza artificiale "
+        "— non solo a Google."
+    ),
     # --- "per chi è" ---
     "audience_title": "Fatto su misura per la tua attività",
     "audiences": ["Ristoranti", "Parrucchieri", "Studi professionali", "Palestre", "Artigiani", "Hotel"],
@@ -81,6 +92,7 @@ CTX = {
     # --- FAQ ---
     "faq_title": "Domande frequenti",
     "faqs": [
+        {"q": "Cos'è la GEO?", "a": "GEO sta per Generative Engine Optimization: preparare la pagina perché anche i motori con intelligenza artificiale — ChatGPT, Perplexity, la ricerca di Google con AI — la leggano e consiglino. Con LinkBayCMS la pagina nasce già così."},
         {"q": "È davvero gratis? Qual è il limite?", "a": "Sì, gratis, senza carta di credito. Ogni account pubblica fino a 3 pagine. Se ti serve di più, scrivici e vediamo come aiutarti."},
         {"q": "È open source? Posso installarlo sul mio server?", "a": "No. Il servizio è gratuito da usare, ma il software e il marchio LinkBayCMS sono proprietari e registrati a nome di Alessio Quagliara: non è open source e non si installa su server propri."},
         {"q": "Dove esce la mia pagina?", "a": "Su un indirizzo tutto tuo, del tipo nome-attivita.tuodominio, pronto da condividere e mettere in vetrina. Il dominio personalizzato è in arrivo."},

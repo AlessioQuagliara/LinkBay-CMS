@@ -4,6 +4,8 @@
 
 {{ subnote }}
 
+**{{ geo_badge }}** — {{ geo_note }}
+
 **Per chi è:** {{ audiences | join(", ") }}.
 
 ## {{ benefits_title }}

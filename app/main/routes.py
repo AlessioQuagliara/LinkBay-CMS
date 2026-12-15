@@ -1,12 +1,11 @@
-"""Pagine dell'host app oltre a dashboard/auth: le informative legali e
-l'interruttore di lingua.
+"""Pagine dell'host app oltre a dashboard/auth: landing (vedi app/main/landing.py),
+informative legali e utility (healthz, switch lingua).
 
-La pagina pubblica "/" non esiste sull'host app: il dispatcher in
-app/__init__.py la usa come redirect verso la dashboard, e il root "/"
-reale appartiene ai sottodomini tenant (app/geo/public.py). Il dominio
-nudo e l'host app sono la stessa app; un marketing site separato è un
-"Dopo l'MVP" (PLAN.md).
+Le legali sono file Markdown in ``app/content/legal/`` resi HTML all'avvio e
+messi in cache: editarli non richiede toccare il codice.
 """
+from pathlib import Path
+
 from flask import Blueprint, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
@@ -14,9 +13,24 @@ from app.i18n import SUPPORTED_LOCALES
 
 main_bp = Blueprint("main", __name__)
 
-LEGAL_OPERATOR = "LinkBayCMS (Alessio Quagliara)"
-LEGAL_CONTACT_EMAIL = "quagliara.alessio@gmail.com"
-LEGAL_LAST_UPDATED = "December 15, 2026"
+_LEGAL_DIR = Path(__file__).resolve().parent.parent / "content" / "legal"
+# Estensioni: "extra" copre tabelle, liste ordinate, "defhint"; niente raw HTML.
+_MD_EXTENSIONS = ["extra", "sane_lists", "toc"]
+_legal_cache: dict[str, str] = {}
+
+
+def _legal_html(fname: str) -> str:
+    """Converte un file Markdown legale in HTML (con cache in-process)."""
+    if fname not in _legal_cache:
+        import markdown
+
+        text = (_LEGAL_DIR / fname).read_text(encoding="utf-8")
+        _legal_cache[fname] = markdown.markdown(text, extensions=_MD_EXTENSIONS)
+    return _legal_cache[fname]
+
+
+def _legal_page(fname: str, title: str):
+    return render_template("main/legal_doc.html", doc_html=_legal_html(fname), page_title=title)
 
 
 @main_bp.route("/healthz")
@@ -41,34 +55,16 @@ def set_locale(code):
     return redirect(request.referrer or url_for("dashboard.sites"))
 
 
-_LEGAL_INTROS = {
-    "Terms of Service": "The terms that govern your use of this LinkBayCMS instance.",
-    "Privacy Policy": (
-        "What this service stores and how it is protected. In short: an email "
-        "address, a password hash, and the content you publish."
-    ),
-    "Cookie Policy": (
-        "This app sets exactly one cookie: the signed session cookie that keeps "
-        "you logged in to the dashboard. Public pages served on tenant "
-        "subdomains set no cookies at all."
-    ),
-}
-
-
-def _legal(title):
-    return render_template("main/legal.html", page_title=title, intro=_LEGAL_INTROS[title])
-
-
 @main_bp.route("/terms-of-service")
 def terms_of_service():
-    return _legal("Terms of Service")
+    return _legal_page("terms.md", "Termini di servizio")
 
 
 @main_bp.route("/privacy-policy")
 def privacy_policy():
-    return _legal("Privacy Policy")
+    return _legal_page("privacy.md", "Informativa sulla privacy")
 
 
 @main_bp.route("/cookie-policy")
 def cookie_policy():
-    return _legal("Cookie Policy")
+    return _legal_page("cookies.md", "Cookie Policy")

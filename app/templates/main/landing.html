@@ -119,7 +119,7 @@
       <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
         <div>
           <p class="text-error mb-4 text-sm font-semibold uppercase tracking-wide">{{ eyebrow }}</p>
-          <h1 class="text-4xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">{{ h1 }}</h1>
+          <h1 class="text-4xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">{{ h1_lead }}<span class="text-error">{{ h1_kw1 }}</span>{{ h1_mid }}<span class="text-error">{{ h1_kw2 }}</span></h1>
           <p class="text-base-content/80 mt-6 sm:text-lg">{{ subtitle }}</p>
           <div class="mt-8 inline-flex flex-wrap gap-3">
             <a class="btn btn-error text-white" href="{{ url_for('auth.register') }}">
@@ -128,6 +128,11 @@
             <a class="btn btn-ghost" href="#come-funziona">{{ cta_secondary }}</a>
           </div>
           <p class="text-base-content/50 mt-4 text-sm">{{ subnote }}</p>
+          {# Spieghiamo la sigla GEO, altrimenti per un non-addetto non vuol dire nulla #}
+          <div class="mt-5 flex items-start gap-2 rounded-xl bg-error/5 border border-error/20 p-3">
+            <span class="badge badge-error badge-sm text-white mt-0.5">{{ geo_badge }}</span>
+            <p class="text-sm text-base-content/70">{{ geo_note }}</p>
+          </div>
         </div>
 
         {# Anteprima della pagina generata: scheda attività + "Versione per l'AI".

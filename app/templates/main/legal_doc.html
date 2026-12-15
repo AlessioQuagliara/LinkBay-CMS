@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }} — LinkBayCMS{% endblock %}
+{% block head %}
+<style>
+  .legal h1 { font-size: 1.9rem; font-weight: 800; margin: 0 0 1rem; }
+  .legal h2 { font-size: 1.25rem; font-weight: 700; margin: 1.8rem 0 0.5rem; }
+  .legal p { margin: 0.6rem 0; }
+  .legal ul, .legal ol { margin: 0.6rem 0; padding-left: 1.4rem; list-style: disc; }
+  .legal ol { list-style: decimal; }
+  .legal li { margin: 0.25rem 0; }
+  .legal a { color: #ff5758; text-decoration: underline; text-underline-offset: 2px; }
+  .legal code { font-family: ui-monospace, monospace; font-size: 0.85em; background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 5px; }
+  .legal hr { border: 0; border-top: 1px solid rgba(0,0,0,.1); margin: 1.5rem 0; }
+  .legal table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; display: block; overflow-x: auto; }
+  .legal th, .legal td { border: 1px solid rgba(0,0,0,.15); padding: 8px 10px; text-align: left; vertical-align: top; }
+  .legal th { background: rgba(0,0,0,.04); font-weight: 600; }
+</style>
+{% endblock %}
+{% block content %}
+<main class="mx-auto w-full max-w-3xl px-4 py-10 sm:py-14">
+  <a class="link link-hover text-sm text-base-content/60" href="{{ url_for('dashboard.sites') if current_user.is_authenticated else '/' }}">&larr; {{ _("Back") }}</a>
+  <article class="card bg-base-100 border border-base-300 shadow-sm mt-4">
+    <div class="card-body legal">
+      {{ doc_html | safe }}
+    </div>
+  </article>
+  <div class="mt-6 flex flex-wrap gap-3 text-sm">
+    {% if page_title != "Termini di servizio" %}<a class="btn btn-outline btn-sm" href="{{ url_for('main.terms_of_service') }}">{{ _("Terms") }}</a>{% endif %}
+    {% if page_title != "Informativa sulla privacy" %}<a class="btn btn-outline btn-sm" href="{{ url_for('main.privacy_policy') }}">{{ _("Privacy") }}</a>{% endif %}
+    {% if page_title != "Cookie Policy" %}<a class="btn btn-outline btn-sm" href="{{ url_for('main.cookie_policy') }}">Cookie</a>{% endif %}
+  </div>
+</main>
+{% endblock %}
