@@ -42,6 +42,13 @@ services:
       POSTGRES_DB: linkbay_geo
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # web attende che Postgres accetti connessioni prima di lanciare gunicorn
+      # (che in on_starting applica le migrazioni Alembic): niente race all'avvio.
+      test: ["CMD-SHELL", "pg_isready -U linkbay -d linkbay_geo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
   web:
     build: .
@@ -50,7 +57,8 @@ services:
     environment:
       DATABASE_URL: postgresql://linkbay:${POSTGRES_PASSWORD}@db:5432/linkbay_geo
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     labels:
       - "traefik.enable=true"
       - "traefik.http.services.geo.loadbalancer.server.port=3000"

@@ -1,0 +1,27 @@
+# Non finisce nell'immagine docker (contesto di build ridotto + niente segreti).
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+node_modules/
+package.json
+package-lock.json
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+instance/
+.pytest_cache/
+.ruff_cache/
+app/static/css/.geo.build.css
+logs/
+*.log
+html-dashboard@2/
+saas-landingpage-html@2/
+docs/
+# Stessa roba che il repo tiene fuori: il codice vive nell'immagine (COPY . .).
+compose.yml
+compose.prod.yml

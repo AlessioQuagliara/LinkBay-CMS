@@ -1,6 +1,11 @@
 # Sviluppo locale. Tipicamente avvii solo il db (`docker compose up -d db`)
 # e lanci `python run.py` in locale; "web" serve a provare l'immagine così
-# com'è in produzione (con i bind mount riattivati per il hot reload).
+# com'è in produzione (con il bind mount del sorgente per il hot reload).
+#
+# NB: qui il db NON pubblica la porta sull'host (resta raggiungibile solo sulla
+# rete interna Docker come `db:5432`), così non entra in conflitto con un
+# Postgres già in ascolto su localhost:5432. Per un `psql` dal tuo host usa
+#   docker compose exec db psql -U linkbay -d linkbay_geo
 services:
   db:
     image: postgres:16
@@ -9,22 +14,34 @@ services:
       POSTGRES_USER: linkbay
       POSTGRES_PASSWORD: linkbay
       POSTGRES_DB: linkbay_geo
-    ports:
-      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # web attende che Postgres accetti connessioni prima di lanciare gunicorn
+      # (che in on_starting applica le migrazioni Alembic): niente race all'avvio.
+      test: ["CMD-SHELL", "pg_isready -U linkbay -d linkbay_geo"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
 
-  # Opzionale: l'app dentro Docker, hot-reload con il mount del sorgente.
+  # L'app dentro Docker: build dell'immagine + hot-reload via bind mount.
   web:
     build: .
     restart: unless-stopped
     env_file: .env
     environment:
       DATABASE_URL: postgresql://linkbay:linkbay@db:5432/linkbay_geo
+      # In dev attiva i sottodomini dei tenant su *.localhost (risolti da
+      # Chrome/macOS su 127.0.0.1) così puoi provare {slug}.localhost:3000.
+      # In produzione BASE_DOMAIN viene dal tuo .env (compose.prod.yml).
+      BASE_DOMAIN: ${BASE_DOMAIN:-localhost}
+      APP_HOST: ${APP_HOST:-localhost}
+      ALLOW_UNKNOWN_HOSTS: "1"   # comodo in dev; in prod è 0 (default config)
     ports:
       - "3000:3000"
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     volumes:
       - .:/app
 
