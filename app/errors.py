@@ -33,4 +33,10 @@ def register_error_handlers(app):
         if code >= 500:
             app.logger.error("HTTP %s at %s", code, getattr(e, "description", ""))
         message = FRIENDLY.get(code, e.description)
+        # Sugli host dei tenant niente stack dashboard (CDN, daisyUI): pagina
+        # di errore minimale, coerente con le pagine pubbliche.
+        from flask import g
+
+        if getattr(g, "tenant_slug", None):
+            return render_template("errors/tenant.html", code=code, name=e.name), code
         return render_template("errors/error.html", code=code, name=e.name, message=message), code

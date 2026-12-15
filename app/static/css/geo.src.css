@@ -1,0 +1,5 @@
+/* Sorgente del CSS precompilato dei siti pubblici (Tailwind v4, solo le
+   utility usate da app/geo/templates/page.html.j2). Non è servito: viene
+   compilato da scripts/build_geo_css.sh in app/static/css/geo-<hash>.css,
+   che è il file pubblicato (nome con digest, Cache-Control: immutable). */
+@import "tailwindcss";

@@ -1,3 +1,6 @@
+# Sviluppo locale. Tipicamente avvii solo il db (`docker compose up -d db`)
+# e lanci `python run.py` in locale; "web" serve a provare l'immagine così
+# com'è in produzione (con i bind mount riattivati per il hot reload).
 services:
   db:
     image: postgres:16
@@ -5,74 +8,25 @@ services:
     environment:
       POSTGRES_USER: linkbay
       POSTGRES_PASSWORD: linkbay
-      POSTGRES_DB: linkbay_cms
+      POSTGRES_DB: linkbay_geo
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
 
-  # Opzionale: l'app dentro Docker. Per lo sviluppo quotidiano è più comodo
-  # avviare solo `db` qui e lanciare `python run.py` in locale (vedi README).
+  # Opzionale: l'app dentro Docker, hot-reload con il mount del sorgente.
   web:
     build: .
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://linkbay:linkbay@db:5432/linkbay_cms
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql://linkbay:linkbay@db:5432/linkbay_geo
     ports:
       - "3000:3000"
     depends_on:
       - db
-      - redis
     volumes:
       - .:/app
-
-  # Job ricorrenti (vedi ./crontab). In dev serve soprattutto per test manuali
-  # una tantum: `docker compose run --rm cron flask <comando>`.
-  cron:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql://linkbay:linkbay@db:5432/linkbay_cms
-      REDIS_URL: redis://redis:6379/0
-    depends_on:
-      - db
-      - redis
-    volumes:
-      - .:/app
-    command: ["supercronic", "/app/crontab"]
-
-  # Broker per la coda RQ (app/jobs/) — scan GSC on-demand e run AI Analyzer
-  # eseguiti in background invece che dentro la request. Vedi app/jobs/queue.py.
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    ports:
-      - "6379:6379"
-    volumes:
-      - redisdata:/data
-
-  # Consuma le code RQ in ordine di priorità (high > default > low, vedi
-  # PlanLimits.queue_priority). Stessa immagine di "web"/"cron", cambia solo
-  # il comando. In dev: `docker compose run --rm worker rq worker --burst
-  # high default low` per processare i job in coda una tantum senza tenere
-  # il worker sempre acceso.
-  worker:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql://linkbay:linkbay@db:5432/linkbay_cms
-      REDIS_URL: redis://redis:6379/0
-    depends_on:
-      - db
-      - redis
-    volumes:
-      - .:/app
-    command: ["rq", "worker", "high", "default", "low", "--url", "redis://redis:6379/0"]
 
 volumes:
   pgdata:
-  redisdata:

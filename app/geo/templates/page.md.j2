@@ -1,0 +1,57 @@
+# {{ ctx.name }}
+{% if ctx.tagline %}
+
+> {{ ctx.tagline }}
+{% endif %}
+{% if ctx.description %}
+
+{{ ctx.description }}
+{% endif %}
+{% if ctx.offers %}
+
+## Offerte e prezzi
+{% for o in ctx.offers %}
+
+### {{ o.name }}{% if o.price %} — {{ o.price }}{% endif %}
+{% if o.description %}
+{{ o.description }}
+{% endif %}
+{% if o.url %}
+Dettagli: {{ o.url }}
+{% endif %}
+{% endfor %}
+{% endif %}
+{% if ctx.faqs %}
+
+## Domande frequenti
+{% for f in ctx.faqs %}
+
+**{{ f.q }}**
+
+{{ f.a }}
+{% endfor %}
+{% endif %}
+
+## Contatti
+{% if ctx.address_lines %}
+- Indirizzo: {{ ctx.address_lines | join(', ') }}
+{% endif %}
+{% if ctx.phone %}
+- Telefono: {{ ctx.phone }}
+{% endif %}
+{% if ctx.email %}
+- Email: {{ ctx.email }}
+{% endif %}
+{% if ctx.price_range %}
+- Fascia di prezzo: {{ ctx.price_range }}
+{% endif %}
+{% for h in ctx.hours_lines %}
+- Orari — {{ h }}
+{% endfor %}
+{% if ctx.links %}
+{% for l in ctx.links %}
+- {{ l.label }}: {{ l.url }}
+{% endfor %}
+{% endif %}
+
+Pagina: {{ ctx.url }}/ · Versione Markdown: {{ ctx.url }}/index.md · Indice: {{ ctx.url }}/llms.txt

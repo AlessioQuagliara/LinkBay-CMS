@@ -1,0 +1,26 @@
+# {{ ctx.name }}
+{% if ctx.tagline %}
+> {{ ctx.tagline }}
+{% endif %}
+{% if ctx.description %}
+
+{{ ctx.description[:400] }}
+{% endif %}
+
+Questa pagina è servita identica in HTML e Markdown (stessi fatti, JSON-LD
+Schema.org incluso nell'HTML).
+
+## Pagina principale
+- [Versione Markdown]({{ ctx.url }}/index.md): testi, offerte e FAQ in Markdown pulito
+- [HTML]({{ ctx.url }}/)
+
+## Contenuti
+{% if ctx.offers %}
+- Offerte ({% for o in ctx.offers %}{{ o.name }}{% if not loop.last %}, {% endif %}{% endfor %})
+{% endif %}
+{% if ctx.faqs %}
+- {{ ctx.faqs | length }} domande frequenti
+{% endif %}
+{% if ctx.phone or ctx.email %}
+- Contatti: {% if ctx.phone %}tel {{ ctx.phone }}{% endif %}{% if ctx.phone and ctx.email %} · {% endif %}{% if ctx.email %}email {{ ctx.email }}{% endif %}
+{% endif %}

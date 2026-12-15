@@ -15,3 +15,6 @@ saas-landingpage-html@2/
 # codice (app/gsc/gsc.py legge GOOGLE_CLIENT_ID/SECRET da .env), ma se la
 # tieni in locale non deve mai finire in un commit.
 client_secret*.json
+.pytest_cache/
+.ruff_cache/
+app/static/css/.geo.build.css

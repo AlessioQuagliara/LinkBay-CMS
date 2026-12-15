@@ -1,0 +1,193 @@
+"""Modello Pydantic dei dati di un sito GEO (il JSON in ``sites.data``).
+
+Unica sorgente di verità per il form, la validazione e — tramite i campi —
+i template HTML/Markdown/JSON-LD (vedi render.py). Regole:
+
+- tutti i testi sono plain text: i tag ``<``/``>`` vengono rimossi in
+  validazione (la pagina HTML usa comunque l'autoescape di Jinja — è una
+  seconda linea di difesa, e protegge l'output Markdown);
+- gli URL dei link sono solo http/https;
+- dimensioni massime strette (anti-abuso su un servizio gratuito).
+"""
+import re
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+SCHEMA_VERSION = 1
+
+SLUG_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])$")
+_TIME_RE = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
+_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+MAX_OFFERS = 10
+MAX_FAQS = 20
+MAX_LINKS = 10
+MAX_HOURS = 7
+
+
+def _clean_text(value: str) -> str:
+    """Plain text: niente tag, niente caratteri di controllo."""
+    value = re.sub(r"<[^>]*>", "", value)
+    value = value.replace("<", "").replace(">", "")
+    return re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]", "", value).strip()
+
+
+def _check_http_url(value: str) -> str:
+    if not re.match(r"^https?://[^\s/]+\.[^\s]+$", value):
+        raise ValueError("only http(s) URLs are allowed")
+    if len(value) > 500:
+        raise ValueError("URL too long")
+    return value
+
+
+class _Clean(BaseModel):
+    """Condivide la pulizia dei campi stringa e il config rigoroso."""
+
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class Address(_Clean):
+    street: str = Field(default="", max_length=120)
+    locality: str = Field(default="", max_length=80)
+    region: str = Field(default="", max_length=80)
+    postal_code: str = Field(default="", max_length=20)
+    country: str = Field(default="", max_length=60)
+
+    @field_validator("*")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return _clean_text(v)
+
+
+class GeoPoint(_Clean):
+    lat: float = Field(ge=-90, le=90)
+    lng: float = Field(ge=-180, le=180)
+
+
+class Offer(_Clean):
+    name: str = Field(min_length=1, max_length=160)
+    description: str = Field(default="", max_length=500)
+    # `price` è il testo mostrato ("da 49€"); price_value/price_currency
+    # popolano il JSON-LD (Offer.price/priceCurrency) solo se entrambi presenti.
+    price: str = Field(default="", max_length=40)
+    price_value: float | None = Field(default=None, ge=0, le=1_000_000)
+    price_currency: str | None = Field(default=None, min_length=3, max_length=3)
+    url: str = Field(default="", max_length=500)
+
+    @field_validator("name", "description", "price")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return _clean_text(v)
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, v: str) -> str:
+        return _check_http_url(v) if v else ""
+
+    @field_validator("price_currency")
+    @classmethod
+    def _upper(cls, v: str | None) -> str | None:
+        return v.upper() if v else None
+
+
+class Faq(_Clean):
+    question: str = Field(min_length=1, max_length=500)
+    answer: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("question", "answer")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return _clean_text(v)
+
+
+class Link(_Clean):
+    label: str = Field(min_length=1, max_length=60)
+    url: str = Field(min_length=8, max_length=500)
+
+    @field_validator("label")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return _clean_text(v)
+
+    @field_validator("url")
+    @classmethod
+    def _url(cls, v: str) -> str:
+        return _check_http_url(v)
+
+
+class OpeningHours(_Clean):
+    days: list[Literal[
+        "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
+    ]] = Field(min_length=1, max_length=7)
+    opens: str = Field(default="")   # "HH:MM"
+    closes: str = Field(default="")  # "HH:MM"
+
+    @field_validator("opens", "closes")
+    @classmethod
+    def _time(cls, v: str) -> str:
+        if v and not _TIME_RE.match(v):
+            raise ValueError("time must be HH:MM")
+        return v
+
+    @field_validator("days")
+    @classmethod
+    def _unique_days(cls, v: list[str]) -> list[str]:
+        return sorted(set(v), key=_DAYS.index)
+
+
+class SiteData(_Clean):
+    name: str = Field(min_length=1, max_length=120)
+    tagline: str = Field(default="", max_length=200)
+    description: str = Field(default="", max_length=3000)
+    # Tipo Schema.org del soggetto: attività locale (con indirizzo), attività
+    # online senza sede, o organizzazione generica.
+    business_type: Literal["local", "online", "organization"] = "local"
+
+    phone: str = Field(default="", max_length=40)
+    email: str = Field(default="", max_length=255)
+    price_range: str = Field(default="", max_length=32)
+
+    address: Address | None = None
+    geo: GeoPoint | None = None
+    opening_hours: list[OpeningHours] = Field(default_factory=list, max_length=MAX_HOURS)
+    offers: list[Offer] = Field(default_factory=list, max_length=MAX_OFFERS)
+    faqs: list[Faq] = Field(default_factory=list, max_length=MAX_FAQS)
+    links: list[Link] = Field(default_factory=list, max_length=MAX_LINKS)
+
+    @field_validator("name", "tagline", "description", "phone", "email", "price_range")
+    @classmethod
+    def _clean(cls, v: str) -> str:
+        return _clean_text(v)
+
+    @field_validator("email")
+    @classmethod
+    def _email(cls, v: str) -> str:
+        if v and "@" not in v:
+            raise ValueError("invalid email")
+        return v
+
+    @field_validator("phone")
+    @classmethod
+    def _phone(cls, v: str) -> str:
+        if v and not re.match(r"^[+0-9() ./-]+$", v):
+            raise ValueError("phone: only digits and + ( ) . / - and spaces")
+        return v
+
+
+def validate_site_data(raw: dict) -> SiteData:
+    """Valida il JSON del form. Solleva pydantic.ValidationError (gestita dal
+    chiamante con messaggi amichevoli)."""
+    return SiteData.model_validate(raw)
+
+
+def validate_slug(slug: str) -> str:
+    """Normalizza e valida uno slug. Solleva ValueError con messaggio
+    leggibile in italiano."""
+    slug = (slug or "").strip().lower()
+    if not SLUG_RE.match(slug):
+        raise ValueError(
+            "Lo slug deve essere 2–63 caratteri: lettere minuscole, numeri e "
+            "trattini (non all'inizio o alla fine)."
+        )
+    return slug

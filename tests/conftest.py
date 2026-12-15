@@ -1,18 +1,14 @@
-"""Fixture harness Flask/DB — il primo di questo repo (test_rules.py testa
-app/rules/engine.py in isolamento puro, senza Flask/DB).
+"""Fixture harness Flask/DB.
 
 Gotcha da rispettare: `create_app()` registra le view di Flask-Admin sul
 singleton globale `app.extensions.admin` (via app/admin/__init__.py::init_admin).
 Chiamarlo due volte nello stesso processo fa esplodere Flask-Admin con "view
-already registered" — lo stesso problema già documentato nel commento di
-`init_db_schema()` in app/__init__.py. Per questo `app` è una fixture
-session-scoped: create_app() gira esattamente una volta per l'intera sessione
-di test, mai per singolo test.
+already registered" — per questo `app` è una fixture session-scoped:
+create_app() gira esattamente una volta per l'intera sessione di test.
 """
 import secrets
 
 import pytest
-from cryptography.fernet import Fernet
 from sqlalchemy.pool import StaticPool
 
 from app import create_app
@@ -26,44 +22,24 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     # StaticPool: una singola connessione condivisa per tutto il processo,
     # altrimenti ogni nuova connessione a "sqlite:///:memory:" vedrebbe un DB
-    # vuoto diverso (SQLite in-memory non è condiviso tra connessioni per
-    # default).
+    # vuoto diverso (SQLite in-memory non è condiviso tra connessioni).
     SQLALCHEMY_ENGINE_OPTIONS = {
         "poolclass": StaticPool,
         "connect_args": {"check_same_thread": False},
     }
     SECRET_KEY = "test-secret-key"
-    TOKEN_ENCRYPTION_KEY = Fernet.generate_key().decode()
     APP_BASE_URL = "http://localhost:3000"
-    # Flask-Limiter usa Redis in dev/prod (vedi RATELIMIT_STORAGE_URI in
-    # config.py) — nei test non c'è un Redis reale, e testare l'enforcement
-    # del rate limit non è lo scopo di questa suite (la scelta del limite
-    # per piano, _rate_limit_value, si testa come funzione pura). Disabilitato
-    # invece di puntare a un fake storage: più semplice e altrettanto onesto.
+    # Sottodomini tenant testabili via base_url (app/geo/hosts.py ammette
+    # *.localhost sempre, e BASE_DOMAIN per gli host "veri" nei test).
+    BASE_DOMAIN = "example.test"
+    APP_HOST = "app.example.test"
+    # Gli host non configurati devono rispondere 404 (test esplicito).
+    ALLOW_UNKNOWN_HOSTS = False
     RATELIMIT_ENABLED = False
-    # Provider esterni non configurati nei test: il codice applicativo gestisce
-    # già "non configurato" senza eccezioni (vedi dev_fallback_enabled in
-    # app/auth/otp.py, resend_configured in app/emails/__init__.py, ecc.).
     RESEND_API = None
-    DEEPSEEK_API = None
-
-    # Paddle Billing — credenziali/price ID fittizi, mai usati per una vera
-    # chiamata di rete: ogni test che arriva fino all'API monkeypatcha
-    # requests.request (vedi tests/test_paddle_checkout.py e
-    # tests/test_paddle_webhooks.py). Bastano perché il codice applicativo
-    # non tratta questi valori come segreti da validare, solo da inoltrare.
-    PADDLE_ENVIRONMENT = "sandbox"
-    PADDLE_API_KEY = "test-paddle-api-key"
-    PADDLE_WEBHOOK_SECRET = "test-paddle-webhook-secret"
-    PADDLE_SANDBOX_PRICE_ID_1M = "pri_test_1m"
-    PADDLE_SANDBOX_PRICE_ID_3M = "pri_test_3m"
-    PADDLE_SANDBOX_PRICE_ID_12M = "pri_test_12m"
-    PADDLE_SANDBOX_PRICE_ID_AI_TOPUP_STARTER = "pri_test_topup_starter"
-    PADDLE_SANDBOX_PRICE_ID_AI_TOPUP_GROWTH = "pri_test_topup_growth"
-    PADDLE_SANDBOX_PRICE_ID_AI_TOPUP_SCALE = "pri_test_topup_scale"
-    # Production intenzionalmente NON configurato nei test — nessun test deve
-    # mai risolvere un price_id production per errore (vedi
-    # tests/test_paddle_config.py).
+    TURNSTILE_SITE_KEY = None
+    TURNSTILE_SECRET_KEY = None
+    MAX_SITES_PER_USER = 3
 
 
 @pytest.fixture(scope="session")
@@ -78,17 +54,8 @@ def app():
 @pytest.fixture()
 def db_session(app):
     """Isolamento per-test: ogni test parte da schema pulito senza mai
-    richiamare create_app() più di una volta (vedi docstring del modulo).
-
-    Nota: il pattern SQLAlchemy "join a session into an external transaction"
-    (SAVEPOINT + rollback) è quello da manuale, ma con la scoped_session di
-    Flask-SQLAlchemy 3.x e SQLite in-memory è risultato fragile in pratica
-    (ResourceClosedError non appena il codice applicativo, che chiama
-    db.session.commit() liberamente, chiude la transazione esterna). Più
-    semplice e altrettanto corretto per lo schema di questa app: svuotare
-    tutte le tabelle dopo ogni test invece di fare rollback di una
-    transazione. Più lento di un vero SAVEPOINT ma trascurabile per le
-    dimensioni di questo DB di test."""
+    richiamare create_app() più di una volta. Più lento di un vero
+    SAVEPOINT/rollback ma robusto con la scoped_session di Flask-SQLAlchemy."""
     with app.app_context():
         yield _db.session
         _db.session.remove()
@@ -106,19 +73,38 @@ def client(app):
 def make_user(db_session):
     from app.models import User
 
-    def _make(email=None, plan_type="trial", subscription_status="trialing", **kwargs):
+    def _make(email=None, password="testpass123", is_admin=False, **kwargs):
         email = email or f"user-{secrets.token_hex(4)}@example.com"
-        user = User(
-            name=kwargs.pop("name", "Test User"),
-            email=email,
-            plan_type=plan_type,
-            subscription_status=subscription_status,
-            email_verified=True,
-            **kwargs,
-        )
-        user.set_password("testpass123")
+        user = User(email=email, email_verified=True, is_admin=is_admin, **kwargs)
+        user.set_password(password)
         db_session.add(user)
         db_session.commit()
         return user
 
     return _make
+
+
+@pytest.fixture()
+def login(client, monkeypatch):
+    """Login completo (password + OTP) con codice deterministico, come nella
+    vecchia suite di sicurezza: monkeypatch del generatore, niente rete."""
+    monkeypatch.setattr("app.auth.otp._generate_code", lambda: "123456")
+
+    def _login(user, password="testpass123"):
+        # Se il client ha già una sessione, /auth/login e /auth/verify
+        # rimandano alla dashboard SENZA cambiare utente: disconnettere prima
+        # rende il fixture affidabile anche per login multipli nello stesso test.
+        client.get("/auth/logout")
+        r = client.post("/auth/login", data={"email": user.email, "password": password})
+        assert r.status_code == 302
+        r = client.post("/auth/verify", data={"code": "123456"})
+        assert r.status_code == 302
+        return r
+
+    return _login
+
+
+@pytest.fixture()
+def authed_client(client, make_user, login):
+    login(make_user())
+    return client

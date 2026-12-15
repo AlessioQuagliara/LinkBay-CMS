@@ -15,10 +15,9 @@
 #   ./deploy.sh --pull       # fa prima 'git pull origin main', poi build + restart
 #   ./deploy.sh --no-build   # solo restart, senza rebuild dell'immagine
 #
-# Nota: compose.prod.yml monta il codice come bind-mount (.:/app), quindi le
-# modifiche al codice Python sono gia' nel container; il rebuild serve quando
-# cambiano requirements.txt o Dockerfile. Il restart e' comunque necessario per
-# far ripartire gunicorn e caricare il nuovo codice.
+# Nota: in produzione NON c'e' nessun bind-mount del codice: tutto vive
+# nell'immagine docker. Dopo un 'git pull' il rebuild e' SEMPRE necessario
+# (--pull lo include gia'); --no-build ha senso solo per un riavvio puro.
 
 set -euo pipefail
 
@@ -75,7 +74,7 @@ echo "==> Attendo che gunicorn risponda sulla porta 3000 dentro al container web
 OK=0
 for i in $(seq 1 30); do
   if "${COMPOSE[@]}" exec -T web python -c \
-    "import urllib.request,sys; urllib.request.urlopen('http://127.0.0.1:3000/', timeout=3); " \
+    "import urllib.request; urllib.request.urlopen('http://127.0.0.1:3000/healthz', timeout=3); " \
     >/dev/null 2>&1; then
     OK=1
     break

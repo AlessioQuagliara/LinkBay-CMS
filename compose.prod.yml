@@ -1,3 +1,9 @@
+# Produzione: un solo VPS, tre servizi. Sostituite tuodominio.it (e
+# quagliara.alessio@gmail.com) con il vostro dominio prima del deploy.
+#
+# Nota: i bind mount del codice NON ci sono — il codice vive nell'immagine
+# (docker compose build) così un `git pull` sul server non può mai rompere
+# un container in esecuzione.
 services:
   traefik:
     image: traefik:v3.7
@@ -11,16 +17,12 @@ services:
       - --entrypoints.websecure.address=:443
       - --entrypoints.web.http.redirections.entrypoint.to=websecure
       - --entrypoints.web.http.redirections.entrypoint.scheme=https
+      # DNS challenge Cloudflare: serve il token CF_DNS_API_TOKEN in .env.
+      # È l'unico modo di emitte il certificato wildcard *.tuodominio.it.
       - --certificatesresolvers.le.acme.dnschallenge=true
       - --certificatesresolvers.le.acme.dnschallenge.provider=cloudflare
       - --certificatesresolvers.le.acme.email=quagliara.alessio@gmail.com
       - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
-      # Resolver aggiuntivo via HTTP-challenge, per domini non gestiti su
-      # Cloudflare (es. fightclub.yoursite-linkbay-cms.com, DNS GoDaddy).
-      - --certificatesresolvers.le-http.acme.httpchallenge=true
-      - --certificatesresolvers.le-http.acme.httpchallenge.entrypoint=web
-      - --certificatesresolvers.le-http.acme.email=quagliara.alessio@gmail.com
-      - --certificatesresolvers.le-http.acme.storage=/letsencrypt/acme-http.json
     ports:
       - "80:80"
       - "443:443"
@@ -35,9 +37,9 @@ services:
       POSTGRES_USER: linkbay
       # Da .env, mai nel repo. Nessuna porta pubblicata: l'app raggiunge il DB
       # sulla rete Docker interna (db:5432); per psql usa
-      # `docker compose -f compose.prod.yml exec db psql -U linkbay linkbay_cms`.
+      # `docker compose -f compose.prod.yml exec db psql -U linkbay linkbay_geo`.
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD mancante in .env}
-      POSTGRES_DB: linkbay_cms
+      POSTGRES_DB: linkbay_geo
     volumes:
       - pgdata:/var/lib/postgresql/data
 
@@ -46,75 +48,28 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
-      DATABASE_URL: postgresql://linkbay:${POSTGRES_PASSWORD}@db:5432/linkbay_cms
-      REDIS_URL: redis://redis:6379/0
+      DATABASE_URL: postgresql://linkbay:${POSTGRES_PASSWORD}@db:5432/linkbay_geo
     depends_on:
       - db
-      - redis
-    volumes:
-      - .:/app
     labels:
       - "traefik.enable=true"
-      - "traefik.http.services.linkbay.loadbalancer.server.port=3000"
-      # www.linkbay-cms.com -> app
-      - "traefik.http.routers.linkbay.rule=Host(`www.linkbay-cms.com`)"
-      - "traefik.http.routers.linkbay.entrypoints=websecure"
-      - "traefik.http.routers.linkbay.tls.certresolver=le"
-      - "traefik.http.routers.linkbay.service=linkbay"
-      # linkbay-cms.com -> redirect 301 su www.linkbay-cms.com
-      - "traefik.http.routers.linkbay-apex.rule=Host(`linkbay-cms.com`)"
-      - "traefik.http.routers.linkbay-apex.entrypoints=websecure"
-      - "traefik.http.routers.linkbay-apex.tls.certresolver=le"
-      - "traefik.http.routers.linkbay-apex.tls.domains[0].main=linkbay-cms.com"
-      - "traefik.http.routers.linkbay-apex.tls.domains[0].sans=*.linkbay-cms.com"
-      - "traefik.http.routers.linkbay-apex.service=linkbay"
-      - "traefik.http.routers.linkbay-apex.middlewares=redirect-to-www"
-      - "traefik.http.middlewares.redirect-to-www.redirectregex.regex=^https://linkbay-cms\\.com/(.*)"
-      - "traefik.http.middlewares.redirect-to-www.redirectregex.replacement=https://www.linkbay-cms.com/$${1}"
-      - "traefik.http.middlewares.redirect-to-www.redirectregex.permanent=true"
-
-  # Job ricorrenti (storico, digest email, recovery check — vedi ./crontab).
-  # Stessa immagine di "web", ma esegue supercronic invece di gunicorn: nessun
-  # servizio esterno o crontab di sistema da configurare a mano sul server.
-  cron:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql://linkbay:${POSTGRES_PASSWORD}@db:5432/linkbay_cms
-      REDIS_URL: redis://redis:6379/0
-    depends_on:
-      - db
-      - redis
-    volumes:
-      - .:/app
-    command: ["supercronic", "/app/crontab"]
-
-  # Broker per la coda RQ (app/jobs/) — scan GSC on-demand e run AI Analyzer
-  # eseguiti in background invece che dentro la request. Vedi app/jobs/queue.py.
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    volumes:
-      - redisdata:/data
-
-  # Consuma le code RQ in ordine di priorità (high > default > low, vedi
-  # PlanLimits.queue_priority). Stessa immagine di "web"/"cron".
-  worker:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    environment:
-      DATABASE_URL: postgresql://linkbay:${POSTGRES_PASSWORD}@db:5432/linkbay_cms
-      REDIS_URL: redis://redis:6379/0
-    depends_on:
-      - db
-      - redis
-    volumes:
-      - .:/app
-    command: ["rq", "worker", "high", "default", "low", "--url", "redis://redis:6379/0"]
+      - "traefik.http.services.geo.loadbalancer.server.port=3000"
+      # Dashboard + auth: host esplicito, priorità alta.
+      - "traefik.http.routers.geo-app.rule=Host(`app.tuodominio.it`) || Host(`tuodominio.it`) || Host(`www.tuodominio.it`)"
+      - "traefik.http.routers.geo-app.priority=100"
+      - "traefik.http.routers.geo-app.entrypoints=websecure"
+      - "traefik.http.routers.geo-app.tls.certresolver=le"
+      - "traefik.http.routers.geo-app.service=geo"
+      # Siti dei tenant: qualunque sottodominio di primo livello, priorità bassa.
+      - "traefik.http.routers.geo-sites.rule=HostRegexp(`^[a-z0-9][a-z0-9-]{0,62}\\.tuodominio\\.it$$`)"
+      - "traefik.http.routers.geo-sites.priority=10"
+      - "traefik.http.routers.geo-sites.entrypoints=websecure"
+      - "traefik.http.routers.geo-sites.tls.certresolver=le"
+      # Un solo certificato wildcard richiesto dal router "app" + SAN qui.
+      - "traefik.http.routers.geo-sites.tls.domains[0].main=tuodominio.it"
+      - "traefik.http.routers.geo-sites.tls.domains[0].sans=*.tuodominio.it"
+      - "traefik.http.routers.geo-sites.service=geo"
 
 volumes:
   pgdata:
   traefik-certs:
-  redisdata:

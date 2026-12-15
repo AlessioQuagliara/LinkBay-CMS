@@ -5,7 +5,6 @@ from wtforms.validators import DataRequired, Email, EqualTo, Length, Regexp
 
 
 class RegisterForm(FlaskForm):
-    name = StringField(_l("Name"), validators=[DataRequired(), Length(max=120)])
     email = StringField(_l("Email"), validators=[DataRequired(), Email(), Length(max=255)])
     password = PasswordField(
         _l("Password"), validators=[DataRequired(), Length(min=8, message=_l("Minimum 8 characters."))]

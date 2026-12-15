@@ -18,9 +18,9 @@ db = SQLAlchemy()
 login_manager = LoginManager()
 csrf = CSRFProtect()
 babel = Babel()
-# key_func di default (usato per le route non decorate esplicitamente);
-# i blueprint gated (app/billing/access.py::init_rate_limits) sovrascrivono
-# sia la chiave (per utente, non per IP) sia il limite (dinamico per piano).
+# key_func di default (usato per le route non decorate esplicitamente); i
+# limiti anti-abuso (registrazione, login, OTP) sono decorazioni @limiter.limit
+# per-rotta su app/auth/routes.py. Storage in-memory (un solo container).
 limiter = Limiter(key_func=get_remote_address)
 
 
@@ -42,7 +42,7 @@ class SecureAdminIndexView(AdminAuthMixin, AdminIndexView):
 
 
 admin = Admin(
-    name="LinkBayCMS",
+    name="LinkBay GEO",
     theme=Bootstrap4Theme(swatch="flatly"),
     index_view=SecureAdminIndexView(),
 )

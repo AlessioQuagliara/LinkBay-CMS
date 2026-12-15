@@ -1,5 +1,3 @@
-from datetime import datetime, timedelta, timezone
-
 from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_babel import gettext as _
 from flask_login import current_user, login_required, login_user, logout_user
@@ -8,7 +6,6 @@ from app.auth import captcha as captcha_service
 from app.auth import otp as otp_service
 from app.auth import password_reset as password_reset_service
 from app.auth.forms import ForgotPasswordForm, LoginForm, OtpForm, RegisterForm, ResetPasswordForm
-from app.entitlements.limits import TRIAL_DAYS
 from app.extensions import db, limiter
 from app.models import User
 
@@ -56,7 +53,7 @@ def _flash_code_status(sent, code):
 @limiter.limit("5 per minute;20 per hour")
 def register():
     if current_user.is_authenticated:
-        return redirect(url_for("dashboard.overview"))
+        return redirect(url_for("dashboard.sites"))
 
     form = RegisterForm()
     if form.validate_on_submit():
@@ -68,10 +65,8 @@ def register():
             if User.query.filter_by(email=email).first():
                 flash(_("There is already an account with this email address."), "error")
             else:
-                user = User(name=form.name.data.strip(), email=email)
+                user = User(email=email)
                 user.set_password(form.password.data)
-                user.trial_ends_at = datetime.now(timezone.utc) + timedelta(days=TRIAL_DAYS)
-                user.plan_type = "trial"
                 db.session.add(user)
                 db.session.commit()
                 # Niente login immediato: prima l'utente conferma l'email con l'OTP.
@@ -86,7 +81,7 @@ def register():
 @limiter.limit("10 per minute;50 per hour", methods=["POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("dashboard.overview"))
+        return redirect(url_for("dashboard.sites"))
 
     form = LoginForm()
     if form.validate_on_submit():
@@ -104,7 +99,7 @@ def login():
 @limiter.limit("5 per minute;20 per hour", methods=["POST"])
 def forgot_password():
     if current_user.is_authenticated:
-        return redirect(url_for("dashboard.overview"))
+        return redirect(url_for("dashboard.sites"))
 
     form = ForgotPasswordForm()
     if form.validate_on_submit():
@@ -132,7 +127,7 @@ def forgot_password():
 @auth_bp.route("/reset-password/<token>", methods=["GET", "POST"])
 def reset_password(token):
     if current_user.is_authenticated:
-        return redirect(url_for("dashboard.overview"))
+        return redirect(url_for("dashboard.sites"))
 
     record = password_reset_service.find_valid_token(token)
     if record is None:
@@ -152,7 +147,7 @@ def reset_password(token):
 @limiter.limit("10 per minute;60 per hour", methods=["POST"])
 def verify():
     if current_user.is_authenticated:
-        return redirect(url_for("dashboard.overview"))
+        return redirect(url_for("dashboard.sites"))
 
     user_id = session.get(_PENDING_USER)
     purpose = session.get(_PENDING_PURPOSE)
@@ -174,8 +169,8 @@ def verify():
                 db.session.commit()
             login_user(user)
             _clear_pending()
-            flash(_("Welcome, %(name)s.", name=user.name), "success")
-            return redirect(url_for("dashboard.overview"))
+            flash(_("Welcome."), "success")
+            return redirect(url_for("dashboard.sites"))
         flash(error, "error")
 
     _can_resend, cooldown_left = otp_service.can_resend(user_id, purpose)

@@ -6,19 +6,10 @@
 {% endif %}
 {% endblock %}
 {% block auth_title %}{{ _("Create account") }}{% endblock %}
-{% block auth_subtitle %}{{ _("Find the pages losing Google traffic, in a few minutes.") }}{% endblock %}
+{% block auth_subtitle %}{{ _("Free pages for AI search engines: structured data, Markdown, JSON-LD — in a few minutes.") }}{% endblock %}
 {% block auth_body %}
 <form method="post" novalidate>
   {{ form.hidden_tag() }}
-
-  <fieldset class="fieldset">
-    <legend class="fieldset-legend">{{ form.name.label.text }}</legend>
-    <label class="input w-full focus-within:outline-0">
-      <span class="iconify text-base-content/60 size-5" data-icon="lucide:user"></span>
-      {{ form.name(class_="grow focus:outline-0", placeholder="Mario Rossi") }}
-    </label>
-    {% for error in form.name.errors %}<p class="text-error text-sm mt-1">{{ error }}</p>{% endfor %}
-  </fieldset>
 
   <fieldset class="fieldset">
     <legend class="fieldset-legend">{{ form.email.label.text }}</legend>

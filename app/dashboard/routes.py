@@ -1,70 +1,300 @@
-from flask import Blueprint, render_template
-from flask_login import current_user, login_required
+"""Dashboard: elenco siti, editor a form (con anteprime HTML / Markdown /
+JSON-LD) e statistiche bot.
 
-from app.entitlements.service import (
-    get_ai_credit_overview,
-    get_plan_limits,
-    get_usage_summary,
-    levels_from_usage,
+L'editor è un form HTML server-side senza JavaScript: ogni collezione
+(offerte, FAQ, link, orari) è resa come N+4 slot, compilati dai dati
+esistenti; una riga vuota = riga eliminata. La validazione è la stessa
+Pydantic del rendering (app/geo/schema.py): il form non può salvare dati
+che il motore non sa renderizzare.
+"""
+from datetime import datetime, timedelta, timezone
+
+from flask import (
+    Blueprint,
+    abort,
+    current_app,
+    flash,
+    redirect,
+    render_template,
+    request,
+    url_for,
 )
-from app.models import AuditPresentation
+from flask_babel import gettext as _
+from flask_login import current_user, login_required
+from pydantic import ValidationError
+
+from app.extensions import db
+from app.geo.hosts import site_url_for
+from app.geo.render import build_jsonld, invalidate_cache, render_page
+from app.geo.schema import SCHEMA_VERSION, validate_site_data, validate_slug
+from app.models import BotHitDaily, ReservedSlug, Site
+from app.models.reserved_slug import DEFAULT_RESERVED
 
 dashboard_bp = Blueprint("dashboard", __name__, url_prefix="/dashboard")
+
+# Slot minimi mostrati per ogni collezione anche se vuota.
+_MIN_ROWS = 4
+
+
+@dashboard_bp.app_context_processor
+def inject_tenant_helpers():
+    """tenant_url(site) e public_domain per i template della dashboard."""
+    return {
+        "tenant_url": lambda site: site_url_for(site.slug),
+        "public_domain": current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
+    }
+
+
+def _owned_site_or_404(site_id: int) -> Site:
+    site = db.session.get(Site, site_id)
+    # 404 (non 403): l'esistenza di id altrui non va rivelata.
+    if site is None or site.user_id != current_user.id:
+        abort(404)
+    return site
 
 
 @dashboard_bp.route("/")
 @login_required
-def overview():
-    # Una sola query batch (get_usage_summary) invece di quattro: i livelli
-    # di avviso si derivano dagli stessi numeri già calcolati, non da
-    # check_site_limit/check_export_limit (che rifarebbero
-    # da capo le stesse query — corretto per un singolo controllo isolato,
-    # ridondante quando servono tutte e tre le dimensioni insieme).
-    usage = get_usage_summary(current_user)
-    usage_levels = levels_from_usage(usage)
-    connection = current_user.gsc_connection
-    # Percorso guidato A→Z (partials/onboarding_steps.html): ogni passo è
-    # "fatto" in base a dati reali, non a click registrati.
-    onboarding = {
-        "connected": connection is not None,
-        "has_sites": usage.sites_used > 0,
-        "has_audit": AuditPresentation.query.filter_by(user_id=current_user.id).first() is not None,
-    }
-    return render_template(
-        "dashboard/overview.html",
-        connection=connection,
-        onboarding=onboarding,
-        usage=usage,
-        usage_levels=usage_levels,
-        plan_name=get_plan_limits(current_user).name,
-        ai_credits=get_ai_credit_overview(current_user),
-    )
-
-
-@dashboard_bp.route("/sites")
-@login_required
 def sites():
-    limits = get_plan_limits(current_user)
+    sites = (
+        Site.query.filter_by(user_id=current_user.id)
+        .order_by(Site.updated_at.desc())
+        .all()
+    )
     return render_template(
         "dashboard/sites.html",
-        connection=current_user.gsc_connection,
-        site_limit=limits.site_limit,
+        sites=sites,
+        site_limit=current_app.config["MAX_SITES_PER_USER"],
+        can_create=len(sites) < current_app.config["MAX_SITES_PER_USER"],
     )
 
 
-@dashboard_bp.route("/insights")
+@dashboard_bp.route("/sites/new", methods=["GET", "POST"])
 @login_required
-def insights():
-    return render_template("dashboard/insights.html", connection=current_user.gsc_connection)
+def site_new():
+    count = Site.query.filter_by(user_id=current_user.id).count()
+    if count >= current_app.config["MAX_SITES_PER_USER"]:
+        flash(_("You've reached the maximum number of sites for your account."), "error")
+        return redirect(url_for("dashboard.sites"))
+
+    data = {}
+    slug = ""
+    if request.method == "POST":
+        slug = (request.form.get("slug") or "").strip().lower()
+        data = _collect_form(request.form)
+        errors = []
+        try:
+            slug = validate_slug(slug)
+        except ValueError as exc:
+            errors.append(str(exc))
+        if slug in DEFAULT_RESERVED or ReservedSlug.query.filter_by(slug=slug).first():
+            errors.append(_("That subdomain is reserved, choose another one."))
+        if Site.query.filter_by(slug=slug).first():
+            errors.append(_("That subdomain is already taken."))
+        errors += _validate_data(data)
+        if not errors:
+            site = Site(user_id=current_user.id, slug=slug, data=data, schema_version=SCHEMA_VERSION)
+            db.session.add(site)
+            db.session.commit()
+            invalidate_cache(site.id)
+            flash(_("Site created."), "success")
+            return redirect(url_for("dashboard.site_edit", site_id=site.id))
+        for err in errors:
+            flash(err, "error")
+
+    return render_template(
+        "dashboard/edit.html",
+        site=None,
+        slug=slug,
+        ctx_data=data,
+        action=url_for("dashboard.site_new"),
+        public_base=current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
+        **_pad_collection_rows(data),
+    )
 
 
-@dashboard_bp.route("/declining")
+@dashboard_bp.route("/sites/<int:site_id>", methods=["GET", "POST"])
 @login_required
-def declining():
-    return render_template("dashboard/declining.html", connection=current_user.gsc_connection)
+def site_edit(site_id: int):
+    site = _owned_site_or_404(site_id)
+    data = dict(site.data or {})
+    if request.method == "POST":
+        data = _collect_form(request.form)
+        errors = _validate_data(data)
+        if not errors:
+            site.data = data
+            site.schema_version = SCHEMA_VERSION
+            # L'onupdate aggiorna updated_at, che è parte della chiave di
+            # cache: il prossimo render ricalcola da solo. invalidate_cache()
+            # è una belt-and-suspenders esplicita.
+            db.session.commit()
+            invalidate_cache(site.id)
+            flash(_("Site saved."), "success")
+            return redirect(url_for("dashboard.site_edit", site_id=site.id))
+        for err in errors:
+            flash(err, "error")
+
+    return render_template(
+        "dashboard/edit.html",
+        site=site,
+        slug=site.slug,
+        ctx_data=data,
+        action=url_for("dashboard.site_edit", site_id=site.id),
+        public_base=current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
+        **_pad_collection_rows(data),
+    )
 
 
-@dashboard_bp.route("/connect")
+def _pad_collection_rows(data: dict) -> dict:
+    """Prepara le righe del form: elementi esistenti + _MIN_ROWS slot vuoti,
+    con indici stabili per il re-POST."""
+    return {
+        "offer_rows": list(data.get("offers") or []) + [{}] * _MIN_ROWS,
+        "faq_rows": list(data.get("faqs") or []) + [{}] * _MIN_ROWS,
+        "link_rows": list(data.get("links") or []) + [{}] * _MIN_ROWS,
+        "hour_rows": list(data.get("opening_hours") or []) + [{}] * _MIN_ROWS,
+    }
+
+
+@dashboard_bp.route("/sites/<int:site_id>/delete", methods=["POST"])
 @login_required
-def connect():
-    return render_template("dashboard/connect.html", connection=current_user.gsc_connection)
+def site_delete(site_id: int):
+    site = _owned_site_or_404(site_id)
+    db.session.delete(site)
+    db.session.commit()
+    invalidate_cache(site_id)
+    flash(_("Site deleted."), "success")
+    return redirect(url_for("dashboard.sites"))
+
+
+@dashboard_bp.route("/sites/<int:site_id>/preview")
+@login_required
+def site_preview(site_id: int):
+    """Anteprima: html (iframe), markdown, jsonld. Niente SEO qui: è una
+    vista autenticata, non il pubblico."""
+    site = _owned_site_or_404(site_id)
+    fmt = request.args.get("fmt", "html")
+    url = site_url_for(site.slug)
+    rendered = render_page(site, url)
+    if fmt == "markdown":
+        return render_template(
+            "dashboard/preview.html", site=site, fmt="markdown", content=rendered.md
+        )
+    if fmt == "jsonld":
+        import json
+
+        pretty = json.dumps(build_jsonld(site, url), indent=2, ensure_ascii=False)
+        return render_template(
+            "dashboard/preview.html", site=site, fmt="jsonld", content=pretty
+        )
+    # html: re-indirizzato verso il pubblico reale
+    return redirect(url + "/")
+
+
+@dashboard_bp.route("/sites/<int:site_id>/stats")
+@login_required
+def site_stats(site_id: int):
+    site = _owned_site_or_404(site_id)
+    since = datetime.now(timezone.utc).date() - timedelta(days=13)
+    rows = (
+        BotHitDaily.query.filter(BotHitDaily.site_id == site.id, BotHitDaily.day >= since)
+        .order_by(BotHitDaily.day.desc(), BotHitDaily.bot)
+        .all()
+    )
+    totals: dict[str, dict] = {}
+    for r in rows:
+        t = totals.setdefault(r.bot, {"html": 0, "markdown": 0, "total": 0})
+        t[r.format] = t.get(r.format, 0) + r.hits
+        t["total"] += r.hits
+    days = sorted({r.day.isoformat() for r in rows}, reverse=True)
+    return render_template(
+        "dashboard/stats.html",
+        site=site,
+        rows=rows,
+        totals=sorted(totals.items(), key=lambda kv: -kv[1]["total"]),
+        days=days,
+    )
+
+
+# ---------------------------------------------------------------- form → data
+
+_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+
+
+def _collect_form(form) -> dict:
+    """Costruisce il JSON del sito dai campi flat del form (nome campo
+    ``<prefix>_<indice>_<campo>``). Righe completamente vuote vengono saltate;
+    l'indice del form determina gli extra della riga, non la posizione nella
+    lista compattata (righe vuote in mezzo NON spostano gli indici)."""
+
+    def g(name, default=""):
+        return (form.get(name) or default).strip()
+
+    def rows(prefix: str, fields: list[str]):
+        """Yields (i, {campo: valore}) per ogni riga non vuota."""
+        i = 0
+        while f"{prefix}_{i}_{fields[0]}" in form:
+            row = {f: g(f"{prefix}_{i}_{f}") for f in fields}
+            if any(row.values()):
+                yield i, row
+            i += 1
+
+    data = {
+        "name": g("name"),
+        "tagline": g("tagline"),
+        "description": g("description"),
+        "business_type": g("business_type", "local"),
+        "phone": g("phone"),
+        "email": g("email"),
+        "price_range": g("price_range"),
+    }
+
+    address = {k: g(f"address_{k}") for k in ("street", "locality", "region", "postal_code", "country")}
+    if any(address.values()):
+        data["address"] = address
+
+    lat, lng = g("geo_lat"), g("geo_lng")
+    if lat and lng:
+        data["geo"] = {"lat": lat, "lng": lng}  # float-coercition via Pydantic
+
+    hours = []
+    for i, row in rows("hour", ["opens", "closes"]):
+        days = [d for d in form.getlist(f"hour_{i}_days") if d in _WEEKDAYS]
+        if days:
+            row["days"] = days
+            hours.append(row)
+    if hours:
+        data["opening_hours"] = hours
+
+    offers = []
+    for i, row in rows("offer", ["name", "description", "price", "url"]):
+        val, cur = g(f"offer_{i}_price_value"), g(f"offer_{i}_price_currency")
+        if val:
+            row["price_value"] = val
+        if cur:
+            row["price_currency"] = cur
+        offers.append(row)
+    if offers:
+        data["offers"] = offers
+
+    faqs = [row for _, row in rows("faq", ["question", "answer"])]
+    if faqs:
+        data["faqs"] = faqs
+
+    links = [row for _, row in rows("link", ["label", "url"])]
+    if links:
+        data["links"] = links
+
+    return data
+
+
+def _validate_data(data: dict) -> list[str]:
+    """Valida il JSON raccolto con lo stesso schema Pydantic del rendering.
+    Ritorna una lista di messaggi "percorso: errore" (vuota se ok)."""
+    try:
+        validate_site_data(data)
+    except ValidationError as exc:
+        return [" → ".join(str(p) for p in err["loc"]) + f": {err['msg']}" for err in exc.errors()]
+    except Exception as exc:  # noqa: BLE001 — dati malformati in modi inesperati
+        return [f"Validation error: {exc}"]
+    return []

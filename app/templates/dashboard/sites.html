@@ -1,59 +1,63 @@
 {% extends "dashboard/layout.html" %}
-{% block title %}{{ _("Sites") }}{% endblock %}
-{% block head %}<meta name="csrf-token" content="{{ csrf_token() }}">{% endblock %}
+{% block title %}{{ _("Sites") }} — LinkBay GEO{% endblock %}
 {% block dashboard_content %}
-{% from "partials/ui.html" import page_header %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold">{{ _("My sites") }}</h1>
+    <p class="text-sm text-base-content/60">
+      {{ sites | length }} / {{ site_limit }} {{ _("sites on this account") }}
+    </p>
+  </div>
+  {% if can_create %}
+  <a class="btn btn-primary btn-sm" href="{{ url_for('dashboard.site_new') }}">
+    <span class="iconify" data-icon="lucide:plus"></span>{{ _("New site") }}
+  </a>
+  {% endif %}
+</div>
 
-{% call page_header(_("Sites"), _("Choose which Search Console properties to monitor.")) %}
-  <span class="badge badge-soft badge-primary hidden" id="sites-count-badge"></span>
-{% endcall %}
-
-{% if not connection %}
-  {% include "partials/connect_required.html" %}
+{% if sites %}
+<div class="mt-6 grid gap-4 sm:grid-cols-2">
+  {% for site in sites %}
+  <div class="card bg-base-100 border border-base-300 shadow-sm">
+    <div class="card-body gap-3">
+      <div class="flex items-start justify-between gap-2">
+        <h2 class="card-title text-lg break-all">
+          <span class="iconify text-base-content/50" data-icon="lucide:globe"></span>
+          {{ site.data.get('name', site.slug) }}
+        </h2>
+        {% if site.status != 'active' %}
+        <span class="badge badge-warning badge-outline">{{ _("suspended") }}</span>
+        {% endif %}
+      </div>
+      <p class="text-xs text-base-content/60 font-mono break-all">{{ site.slug }}.{{ public_domain }}</p>
+      <p class="text-xs text-base-content/50">{{ _("Updated") }} {{ site.updated_at.strftime('%d %b %Y, %H:%M') }}</p>
+      <div class="card-actions justify-end mt-1">
+        <a class="btn btn-sm" href="{{ url_for('dashboard.site_edit', site_id=site.id) }}">
+          <span class="iconify" data-icon="lucide:pencil"></span>{{ _("Edit") }}
+        </a>
+        <a class="btn btn-sm btn-outline" href="{{ url_for('dashboard.site_stats', site_id=site.id) }}">
+          <span class="iconify" data-icon="lucide:bar-chart-3"></span>{{ _("Bot stats") }}
+        </a>
+        {% if site.status == 'active' %}
+        <a class="btn btn-sm btn-outline" href="{{ tenant_url(site) }}" target="_blank" rel="noopener">
+          <span class="iconify" data-icon="lucide:external-link"></span>{{ _("View") }}
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
 {% else %}
-
-  <div id="sites-loading" class="skeleton h-40 w-full max-w-xl"></div>
-  <div id="sites-error" class="alert alert-error alert-soft hidden max-w-xl">
-    <span>{{ _("Something went wrong loading your data.") }}</span>
+<div class="mt-10 text-center card bg-base-100 border border-base-300">
+  <div class="card-body items-center py-16">
+    <span class="iconify size-10 text-base-content/30" data-icon="lucide:file-plus-2"></span>
+    <p class="font-medium">{{ _("No sites yet") }}</p>
+    <p class="max-w-sm text-sm text-base-content/60">{{ _("Create your first site: a structured page with identity, offers, FAQ and contacts — published as HTML, Markdown, JSON-LD and llms.txt.") }}</p>
+    {% if can_create %}
+    <a class="btn btn-primary mt-4" href="{{ url_for('dashboard.site_new') }}">{{ _("Create a site") }}</a>
+    {% endif %}
   </div>
-
-  <div id="sites-content" class="hidden grid gap-6 max-w-xl">
-    <div class="card card-border bg-base-100 shadow-xs">
-      <div class="card-body">
-        <h2 class="card-title text-base">{{ _("Monitored sites") }}</h2>
-        <div class="flex flex-col divide-y divide-base-200" id="monitored-list"></div>
-        <p class="text-sm text-base-content/60 hidden" id="monitored-empty">
-          {{ _("No sites monitored yet — add one below.") }}
-        </p>
-      </div>
-    </div>
-
-    <div class="card card-border bg-base-100 shadow-xs">
-      <div class="card-body">
-        <h2 class="card-title text-base">{{ _("Available Search Console properties") }}</h2>
-        <div class="flex flex-col divide-y divide-base-200" id="available-list"></div>
-        <p class="text-sm text-base-content/60 hidden" id="available-empty">
-          {{ _("All your verified properties are already monitored.") }}
-        </p>
-        <p class="text-sm text-error hidden" id="site-limit-hint">
-          {{ _("You've reached the site limit for your plan.") }}
-          <a class="link" href="{{ url_for('billing.upgrade') }}">{{ _("Upgrade to add more") }}</a>
-        </p>
-      </div>
-    </div>
-
-    <p class="text-sm hidden" id="sites-feedback"></p>
-  </div>
-
-  <script>window.APP_LOCALE = {{ get_locale()|tojson }};</script>
-  <script src="{{ url_for('static', filename='js/common.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/i18n.js') }}"></script>
-  <script
-    id="sites-script"
-    src="{{ url_for('static', filename='js/sites.js') }}"
-    data-sites-url="{{ url_for('gsc.api_sites') }}"
-    data-add-url="{{ url_for('gsc.api_monitored_site') }}"
-    data-remove-url="{{ url_for('gsc.api_monitored_site_remove') }}"
-    data-site-limit="{{ site_limit }}"></script>
+</div>
 {% endif %}
 {% endblock %}

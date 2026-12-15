@@ -1,0 +1,66 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}{{ _("Bot stats") }} {{ site.slug }} — LinkBay GEO{% endblock %}
+{% block dashboard_content %}
+<h1 class="text-2xl font-bold">{{ _("Bot visits") }} — {{ site.data.get('name', site.slug) }}</h1>
+<p class="mt-1 text-sm text-base-content/60">
+  {{ _("Aggregated daily counts of crawler visits (search and AI bots), per format served. The User-Agent never changes what a visitor sees — humans always get the same HTML or Markdown they asked for.") }}
+</p>
+
+{% if totals %}
+<div class="overflow-x-auto mt-6 rounded-lg border border-base-300">
+  <table class="table table-zebra">
+    <thead>
+      <tr>
+        <th>{{ _("Bot") }}</th>
+        <th class="text-right">{{ _("HTML") }}</th>
+        <th class="text-right">{{ _("Markdown") }}</th>
+        <th class="text-right">{{ _("Total (14 days)") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bot, t in totals %}
+      <tr>
+        <td class="font-mono text-xs">{{ bot }}</td>
+        <td class="text-right">{{ t.get('html', 0) }}</td>
+        <td class="text-right">{{ t.get('markdown', 0) }}</td>
+        <td class="text-right font-semibold">{{ t.total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if rows %}
+<div class="overflow-x-auto mt-6 rounded-lg border border-base-300">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>{{ _("Day") }}</th>
+        <th>{{ _("Bot") }}</th>
+        <th>{{ _("Format") }}</th>
+        <th class="text-right">{{ _("Hits") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="font-mono text-xs">{{ r.day }}</td>
+        <td class="font-mono text-xs">{{ r.bot }}</td>
+        <td class="text-xs">{{ r.format }}</td>
+        <td class="text-right">{{ r.hits }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% else %}
+<div class="mt-8 card bg-base-100 border border-base-300">
+  <div class="card-body items-center py-14 text-center">
+    <span class="iconify size-10 text-base-content/30" data-icon="lucide:bot"></span>
+    <p class="font-medium">{{ _("No bot visits recorded yet") }}</p>
+    <p class="max-w-md text-sm text-base-content/60">{{ _("Once search engines and AI crawlers reach your public page, they'll show up here.") }}</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -70,12 +70,12 @@ def request_reset(user):
 def _send_reset_email(user, token, ttl):
     link = url_for("auth.reset_password", token=token, _external=True)
     minutes = max(ttl // 60, 1)
-    subject = "Reset your LinkBayCMS password"
+    subject = "Reset your LinkBay GEO password"
     html = render_template(
-        "emails/password_reset.html", name=user.name, link=link, minutes=minutes
+        "emails/password_reset.html", name=user.email, link=link, minutes=minutes
     )
     text = (
-        f"Reset your LinkBayCMS password: {link}\n"
+        f"Reset your LinkBay GEO password: {link}\n"
         f"This link expires in {minutes} minutes. If you didn't request it, ignore this email."
     )
     return send_email(user.email, subject, html, text=text)

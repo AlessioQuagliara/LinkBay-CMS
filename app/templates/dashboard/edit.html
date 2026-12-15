@@ -1,0 +1,219 @@
+{% extends "dashboard/layout.html" %}
+{% set d = ctx_data %}
+{% block title %}{{ site.slug if site else _("New site") }} — LinkBay GEO{% endblock %}
+{% block dashboard_content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold">{{ _("Edit site") if site else _("New site") }}</h1>
+    <p class="text-sm text-base-content/60 font-mono break-all">
+      {% if site %}{{ tenant_url(site) }}{% else %}<slug>.{{ public_base }}{% endif %}
+    </p>
+  </div>
+  {% if site %}
+  <div class="join">
+    <a class="btn btn-sm btn-outline join-item" href="{{ url_for('dashboard.site_preview', site_id=site.id, fmt='html') }}" target="_blank" rel="noopener">
+      <span class="iconify" data-icon="lucide:eye"></span>{{ _("Preview HTML") }}
+    </a>
+    <a class="btn btn-sm btn-outline join-item" href="{{ url_for('dashboard.site_preview', site_id=site.id, fmt='markdown') }}">
+      <span class="iconify" data-icon="lucide:file-text"></span>{{ _("Markdown") }}
+    </a>
+    <a class="btn btn-sm btn-outline join-item" href="{{ url_for('dashboard.site_preview', site_id=site.id, fmt='jsonld') }}">
+      JSON-LD
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<form method="post" action="{{ action }}" class="mt-6 space-y-6">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  {# ---------- Identity ---------- #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body gap-4">
+      <h2 class="card-title text-lg">{{ _("Identity") }}</h2>
+      {% if not site %}
+      <label class="form-control w-full max-w-md">
+        <span class="label-text font-semibold">{{ _("Subdomain (slug)") }} <span class="text-error">*</span></span>
+        <div class="join">
+          <input class="input input-bordered join-item w-48 font-mono" name="slug" value="{{ slug }}" required maxlength="63" placeholder="mioristorante">
+          <span class="join-item bg-base-200 border border-base-300 rounded-r-lg px-3 text-sm leading-[3rem] font-mono">.{{ public_base }}</span>
+        </div>
+        <span class="label-text-alt">{{ _("Lowercase letters, digits and dashes. Cannot be changed later.") }}</span>
+      </label>
+      {% else %}
+      <input type="hidden" name="slug" value="{{ slug }}">
+      {% endif %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="form-control w-full">
+          <span class="label-text font-semibold">{{ _("Business name") }} <span class="text-error">*</span></span>
+          <input class="input input-bordered" name="name" value="{{ d.get('name', '') }}" required maxlength="120">
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text font-semibold">{{ _("Type") }}</span>
+          <select class="select select-bordered" name="business_type">
+            {% for value, label in [("local", _("Local business")), ("online", _("Online business")), ("organization", _("Organization"))] %}
+            <option value="{{ value }}" {{ "selected" if d.get('business_type', 'local') == value }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
+      <label class="form-control w-full">
+        <span class="label-text font-semibold">{{ _("Tagline") }}</span>
+        <input class="input input-bordered" name="tagline" value="{{ d.get('tagline', '') }}" maxlength="200">
+      </label>
+      <label class="form-control w-full">
+        <span class="label-text font-semibold">{{ _("Description") }}</span>
+        <textarea class="textarea textarea-bordered min-h-28" name="description" maxlength="3000">{{ d.get('description', '') }}</textarea>
+      </label>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <label class="form-control w-full">
+          <span class="label-text font-semibold">{{ _("Phone") }}</span>
+          <input class="input input-bordered" name="phone" value="{{ d.get('phone', '') }}" maxlength="40">
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text font-semibold">{{ _("Email") }}</span>
+          <input class="input input-bordered" type="email" name="email" value="{{ d.get('email', '') }}" maxlength="255">
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text font-semibold">{{ _("Price range") }}</span>
+          <input class="input input-bordered" name="price_range" value="{{ d.get('price_range', '') }}" maxlength="32" placeholder="€€">
+        </label>
+      </div>
+    </div>
+  </div>
+
+  {# ---------- Address & geo ---------- #}
+  {% set addr = d.get('address') or {} %}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body gap-4">
+      <h2 class="card-title text-lg">{{ _("Address") }}</h2>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="form-control w-full">
+          <span class="label-text">{{ _("Street") }}</span>
+          <input class="input input-bordered" name="address_street" value="{{ addr.get('street', '') }}" maxlength="120">
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text">{{ _("City") }}</span>
+          <input class="input input-bordered" name="address_locality" value="{{ addr.get('locality', '') }}" maxlength="80">
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text">{{ _("Region") }}</span>
+          <input class="input input-bordered" name="address_region" value="{{ addr.get('region', '') }}" maxlength="80">
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text">{{ _("Postal code") }}</span>
+          <input class="input input-bordered" name="address_postal_code" value="{{ addr.get('postal_code', '') }}" maxlength="20">
+        </label>
+        <label class="form-control w-full">
+          <span class="label-text">{{ _("Country") }}</span>
+          <input class="input input-bordered" name="address_country" value="{{ addr.get('country', '') }}" maxlength="60">
+        </label>
+        <div class="grid grid-cols-2 gap-2">
+          <label class="form-control w-full">
+            <span class="label-text">{{ _("Latitude") }}</span>
+            <input class="input input-bordered" name="geo_lat" value="{{ (d.get('geo') or {}).get('lat', '') }}">
+          </label>
+          <label class="form-control w-full">
+            <span class="label-text">{{ _("Longitude") }}</span>
+            <input class="input input-bordered" name="geo_lng" value="{{ (d.get('geo') or {}).get('lng', '') }}">
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ---------- Opening hours ---------- #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body gap-4">
+      <h2 class="card-title text-lg">{{ _("Opening hours") }}</h2>
+      {% set day_names = [("Monday", "Mon"), ("Tuesday", "Tue"), ("Wednesday", "Wed"), ("Thursday", "Thu"), ("Friday", "Fri"), ("Saturday", "Sat"), ("Sunday", "Sun")] %}
+      {% for row in hour_rows %}
+      {% set ri = loop.index0 %}
+      {% set selected_days = row.get('days') or [] %}
+      <div class="rounded-lg border border-base-200 p-3">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          {% for full, abbr in day_names %}
+          <label class="cursor-pointer">
+            <input type="checkbox" class="checkbox checkbox-xs" name="hour_{{ ri }}_days" value="{{ full }}"
+                   {{ "checked" if full in selected_days }}>
+            <span class="text-xs">{{ abbr }}</span>
+          </label>
+          {% endfor %}
+        </div>
+        <div class="mt-2 flex gap-3">
+          <input class="input input-bordered input-sm w-32" type="text" pattern="([01]\d|2[0-3]):[0-5]\d" title="HH:MM"
+                 name="hour_{{ ri }}_opens" value="{{ row.get('opens', '') }}" placeholder="{{ _("opens") }}">
+          <input class="input input-bordered input-sm w-32" type="text" pattern="([01]\d|2[0-3]):[0-5]\d" title="HH:MM"
+                 name="hour_{{ ri }}_closes" value="{{ row.get('closes', '') }}" placeholder="{{ _("closes") }}">
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ---------- Offers ---------- #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body gap-4">
+      <h2 class="card-title text-lg">{{ _("Offers & pricing") }}</h2>
+      {% for row in offer_rows %}
+      <div class="rounded-lg border border-base-200 p-3 space-y-2">
+        <div class="grid gap-2 sm:grid-cols-2">
+          <input class="input input-bordered input-sm" name="offer_{{ loop.index0 }}_name" value="{{ row.get('name', '') }}" placeholder="{{ _("Offer name") }}" maxlength="160">
+          <input class="input input-bordered input-sm" name="offer_{{ loop.index0 }}_price" value="{{ row.get('price', '') }}" placeholder="{{ _("Price shown, e.g. “da 49€”") }}" maxlength="40">
+        </div>
+        <textarea class="textarea textarea-bordered textarea-sm w-full" name="offer_{{ loop.index0 }}_description" placeholder="{{ _("Short description") }}" maxlength="500">{{ row.get('description', '') }}</textarea>
+        <div class="grid gap-2 sm:grid-cols-3">
+          <input class="input input-bordered input-sm" name="offer_{{ loop.index0 }}_price_value" value="{{ row.get('price_value', '') }}" placeholder="{{ _("Numeric price (optional)") }}">
+          <input class="input input-bordered input-sm" name="offer_{{ loop.index0 }}_price_currency" value="{{ row.get('price_currency', '') }}" placeholder="{{ _("EUR") }}" maxlength="3">
+          <input class="input input-bordered input-sm" name="offer_{{ loop.index0 }}_url" value="{{ row.get('url', '') }}" placeholder="https://…">
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ---------- FAQ ---------- #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body gap-4">
+      <h2 class="card-title text-lg">{{ _("FAQ") }}</h2>
+      {% for row in faq_rows %}
+      <div class="rounded-lg border border-base-200 p-3 space-y-2">
+        <input class="input input-bordered input-sm w-full" name="faq_{{ loop.index0 }}_question" value="{{ row.get('question', '') }}" placeholder="{{ _("Question") }}" maxlength="500">
+        <textarea class="textarea textarea-bordered textarea-sm w-full" name="faq_{{ loop.index0 }}_answer" placeholder="{{ _("Answer") }}" maxlength="2000">{{ row.get('answer', '') }}</textarea>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ---------- Links ---------- #}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body gap-4">
+      <h2 class="card-title text-lg">{{ _("Links") }}</h2>
+      <p class="text-xs text-base-content/60">{{ _("Social profiles and other pages (go into sameAs in JSON-LD).") }}</p>
+      {% for row in link_rows %}
+      <div class="grid gap-2 sm:grid-cols-3">
+        <input class="input input-bordered input-sm" name="link_{{ loop.index0 }}_label" value="{{ row.get('label', '') }}" placeholder="{{ _("Label, e.g. Instagram") }}" maxlength="60">
+        <input class="input input-bordered input-sm sm:col-span-2" name="link_{{ loop.index0 }}_url" value="{{ row.get('url', '') }}" placeholder="https://…">
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <button type="submit" class="btn btn-primary">
+      <span class="iconify" data-icon="lucide:save"></span>{{ _("Save") }}
+    </button>
+  </div>
+</form>
+
+{% if site %}
+{# Cancellazione: form separato, niente campi dell'editor nel POST. #}
+<form method="post" action="{{ url_for('dashboard.site_delete', site_id=site.id) }}"
+      onsubmit="return confirm('{{ _('Delete this site permanently?') }}')">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <button type="submit" class="btn btn-error btn-outline btn-sm mt-2">
+    <span class="iconify" data-icon="lucide:trash-2"></span>{{ _("Delete site") }}
+  </button>
+</form>
+{% endif %}
+{% endblock %}

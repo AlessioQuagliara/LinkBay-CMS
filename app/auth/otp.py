@@ -75,12 +75,12 @@ def issue_code(user, purpose):
 
 def _send_otp_email(user, code, purpose):
     minutes = max(current_app.config["OTP_TTL_SECONDS"] // 60, 1)
-    subject = f"{code} is your LinkBayCMS verification code"
+    subject = f"{code} is your LinkBay GEO verification code"
     html = render_template(
-        "emails/otp.html", name=user.name, code=code, minutes=minutes, purpose=purpose
+        "emails/otp.html", name=user.email, code=code, minutes=minutes, purpose=purpose
     )
     text = (
-        f"Your LinkBayCMS verification code is {code}. "
+        f"Your LinkBay GEO verification code is {code}. "
         f"It expires in {minutes} minutes. If you didn't request it, ignore this email."
     )
     return send_email(user.email, subject, html, text=text)

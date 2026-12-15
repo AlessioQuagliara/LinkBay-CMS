@@ -9,24 +9,12 @@
       <label for="dashboard-drawer" class="btn btn-square btn-ghost btn-sm" aria-label="{{ _('Open sidebar') }}">
         <span class="iconify size-5" data-icon="lucide:menu"></span>
       </label>
-      <a class="flex items-center" href="{{ url_for('dashboard.overview') }}">
-        <img class="h-5 w-auto" src="{{ url_for('static', filename='shared/logo.png') }}" alt="LinkBayCMS">
+      <a class="flex items-center" href="{{ url_for('dashboard.sites') }}">
+        <img class="h-5 w-auto" src="{{ url_for('static', filename='shared/logo.png') }}" alt="LinkBay GEO">
       </a>
       <span class="grow"></span>
       <span class="truncate text-sm text-base-content/60 max-w-[45%]">{{ current_user.email }}</span>
     </header>
-
-    {% if current_user.subscription_status == "trialing" %}
-      <div class="bg-primary text-primary-content flex flex-wrap items-center justify-center gap-2 px-4 py-2 text-sm">
-        <span class="iconify size-4" data-icon="lucide:sparkles"></span>
-        {% if current_user.trial_days_left > 0 %}
-          {{ ngettext("Trial: %(num)s day left", "Trial: %(num)s days left", current_user.trial_days_left) }}
-        {% else %}
-          {{ _("Your trial has ended") }}
-        {% endif %}
-        <a class="link link-hover font-semibold" href="{{ url_for('billing.upgrade') }}">{{ _("Upgrade to Pro") }}</a>
-      </div>
-    {% endif %}
 
     <main class="min-w-0 flex-1 lg:m-3 lg:ms-0 lg:rounded-3xl lg:border lg:border-base-300 lg:bg-base-100 lg:shadow-xs">
       <div class="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-10">
@@ -38,65 +26,19 @@
   <div class="drawer-side z-30">
     <label for="dashboard-drawer" class="drawer-overlay"></label>
     <aside class="flex min-h-screen w-64 flex-col gap-1 bg-base-200 pt-3 lg:pt-6">
-      <a class="mx-4 mb-4 flex items-center px-1" href="{{ url_for('dashboard.overview') }}">
-        <img class="h-6 w-auto" src="{{ url_for('static', filename='shared/logo.png') }}" alt="LinkBayCMS">
+      <a class="mx-4 mb-4 flex items-center px-1" href="{{ url_for('dashboard.sites') }}">
+        <img class="h-6 w-auto" src="{{ url_for('static', filename='shared/logo.png') }}" alt="LinkBay GEO">
       </a>
 
       <ul class="menu w-full flex-1 gap-0.5 px-3">
-        <li class="menu-title mt-4 first:mt-0">{{ _("Start") }}</li>
-        <li>
-          <a class="{{ 'menu-active' if request.endpoint == 'dashboard.overview' }}" href="{{ url_for('dashboard.overview') }}">
-            <span class="iconify size-4" data-icon="lucide:panels-top-left"></span>
-            {{ _("Overview") }}
-          </a>
-        </li>
-        <li class="menu-title mt-4 first:mt-0">{{ _("Analyze") }}</li>
-        <li>
-          <a class="{{ 'menu-active' if request.endpoint == 'dashboard.declining' }}" href="{{ url_for('dashboard.declining') }}">
-            <span class="iconify size-4" data-icon="lucide:trending-down"></span>
-            {{ _("Declining Pages") }}
-          </a>
-        </li>
-        <li>
-          <a class="{{ 'menu-active' if request.endpoint == 'dashboard.insights' }}" href="{{ url_for('dashboard.insights') }}">
-            <span class="iconify size-4" data-icon="lucide:chart-line"></span>
-            {{ _("Insights") }}
-          </a>
-        </li>
-        <li>
-          <a class="{{ 'menu-active' if request.endpoint and request.endpoint.startswith('audits.') }}" href="{{ url_for('audits.index') }}">
-            <span class="iconify size-4" data-icon="lucide:presentation"></span>
-            {{ _("Audit Presentations") }}
-          </a>
-        </li>
-        <li class="menu-title mt-4 first:mt-0">{{ _("Setup") }}</li>
+        <li class="menu-title mt-4 first:mt-0">{{ _("Manage") }}</li>
         <li>
           <a class="{{ 'menu-active' if request.endpoint == 'dashboard.sites' }}" href="{{ url_for('dashboard.sites') }}">
             <span class="iconify size-4" data-icon="lucide:globe"></span>
             {{ _("Sites") }}
           </a>
         </li>
-        <li>
-          <a class="{{ 'menu-active' if request.endpoint == 'dashboard.connect' }}" href="{{ url_for('dashboard.connect') }}">
-            <span class="iconify size-4" data-icon="lucide:cable"></span>
-            {{ _("Connector") }}
-          </a>
-        </li>
         <li class="menu-title mt-4 first:mt-0">{{ _("Account") }}</li>
-        <li>
-          <a class="{{ 'menu-active' if request.endpoint == 'billing.subscription' }}" href="{{ url_for('billing.subscription') }}">
-            <span class="iconify size-4" data-icon="lucide:credit-card"></span>
-            {{ _("Subscription") }}
-          </a>
-        </li>
-        {% if ai_credit_ledger_visible %}
-        <li>
-          <a class="{{ 'menu-active' if request.endpoint == 'billing.credits' }}" href="{{ url_for('billing.credits') }}">
-            <span class="iconify size-4 text-primary" data-icon="lucide:sparkles"></span>
-            {{ _("AI Credits") }}
-          </a>
-        </li>
-        {% endif %}
         <li>
           <a class="{{ 'menu-active' if request.endpoint == 'settings.index' }}" href="{{ url_for('settings.index') }}">
             <span class="iconify size-4" data-icon="lucide:settings"></span>
@@ -113,16 +55,15 @@
         {% endif %}
       </ul>
 
-      {# Account: avatar con iniziale + popover con lingua/logout/legal. #}
+      {# Account: avatar con iniziale + popover. #}
       <div class="sticky bottom-0 mt-auto border-t border-base-content/10 bg-base-200 p-3">
         <div class="dropdown dropdown-top dropdown-end w-full">
           <button type="button" tabindex="0" class="btn btn-ghost h-auto w-full justify-start gap-3 px-2 py-2" aria-label="{{ _('Open account menu') }}">
             <span class="bg-primary text-primary-content flex size-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold">
-              {{ (current_user.name or current_user.email)[0] | upper }}
+              {{ current_user.email[0] | upper }}
             </span>
             <span class="grid min-w-0 grow text-left">
-              <span class="truncate text-sm font-semibold">{{ current_user.name }}</span>
-              <span class="truncate text-xs text-base-content/60">{{ current_user.email }}</span>
+              <span class="truncate text-sm font-semibold">{{ current_user.email }}</span>
             </span>
             <span class="iconify size-4 text-base-content/60 shrink-0" data-icon="lucide:chevron-up"></span>
           </button>
@@ -131,12 +72,6 @@
               <a href="{{ url_for('settings.index') }}">
                 <span class="iconify size-4" data-icon="lucide:settings"></span>
                 {{ _("Settings") }}
-              </a>
-            </li>
-            <li>
-              <a href="{{ url_for('billing.subscription') }}">
-                <span class="iconify size-4" data-icon="lucide:credit-card"></span>
-                {{ _("Subscription") }}
               </a>
             </li>
             <li>
