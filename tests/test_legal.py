@@ -13,7 +13,7 @@ def test_legal_pages_render(client, path, name):
     body = r.get_data(as_text=True)
     assert name in body
     assert "Alessio Quagliara" in body
-    assert "alessio@linkbay-cms.it" in body
+    assert "alessio@linkbay-cms.com" in body
     assert 'data-theme="linkbay"' in body          # tema brand
 
 

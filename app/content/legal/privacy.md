@@ -1,11 +1,11 @@
 # Informativa sulla privacy
 
 **Titolare del trattamento:** Alessio Quagliara
-**Email di contatto:** alessio@linkbay-cms.it
-**Sede:** [INDIRIZZO COMPLETO] · **P.IVA / C.F.:** [DA INSERIRE]
+**Email di contatto:** alessio@linkbay-cms.com
+**Sede:** Como · **P.IVA:** [DA INSERIRE]
 **Ultimo aggiornamento:** 15 dicembre 2026
 
-Questa informativa, resa ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), descrive come LinkBayCMS ("il Servizio", sito `linkbay-cms.it` e sottodomini) tratta i dati personali.
+Questa informativa, resa ai sensi degli artt. 13 e 14 del Regolamento (UE) 2016/679 (GDPR), descrive come LinkBayCMS ("il Servizio", sito `linkbay-cms.com` e sottodomini) tratta i dati personali.
 
 ## 1. Chi siamo e ruoli
 
@@ -21,7 +21,7 @@ Non è stato nominato un Responsabile della protezione dei dati (DPO), perché n
 | Contenuti del modulo (identità, offerte, prezzi, FAQ, contatti) | Generazione e pubblicazione delle pagine dell'utente | Esecuzione del contratto (art. 6.1.b) |
 | Dati tecnici di navigazione: indirizzo IP, user-agent, data e ora, URL richiesto | Sicurezza, prevenzione abusi, limitazione delle richieste, diagnosi tecnica | Legittimo interesse (art. 6.1.f) |
 | Statistiche aggregate delle visite dei bot AI (nome del bot, giorno, formato, numero di richieste) | Mostrare le statistiche nella dashboard dell'utente | Esecuzione del contratto e legittimo interesse (art. 6.1.b, 6.1.f) |
-| Messaggi inviati a alessio@linkbay-cms.it | Rispondere alle richieste | Legittimo interesse o misure precontrattuali (art. 6.1.f, 6.1.b) |
+| Messaggi inviati a alessio@linkbay-cms.com | Rispondere alle richieste | Legittimo interesse o misure precontrattuali (art. 6.1.f, 6.1.b) |
 | Dati necessari per obblighi di legge | Adempimenti fiscali, contabili e richieste delle autorità | Obbligo legale (art. 6.1.c) |
 
 Il Servizio non usa cookie di profilazione né strumenti di analytics di terze parti, e le pagine pubbliche non impostano cookie. Non sono previste decisioni basate su trattamenti automatizzati che producano effetti giuridici sull'interessato.
@@ -54,7 +54,7 @@ Alcuni fornitori (ad es. Cloudflare, Resend) possono trattare dati anche fuori d
 
 ## 6. Diritti dell'interessato
 
-Puoi esercitare in qualsiasi momento i diritti di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione (artt. 15-22 GDPR), e revocare il consenso ove il trattamento si basi su di esso, scrivendo a **alessio@linkbay-cms.it**. Rispondiamo entro un mese dalla richiesta.
+Puoi esercitare in qualsiasi momento i diritti di accesso, rettifica, cancellazione, limitazione, portabilità e opposizione (artt. 15-22 GDPR), e revocare il consenso ove il trattamento si basi su di esso, scrivendo a **alessio@linkbay-cms.com**. Rispondiamo entro un mese dalla richiesta.
 
 Hai inoltre il diritto di proporre reclamo al Garante per la protezione dei dati personali (www.garanteprivacy.it), o di rivolgerti all'autorità giudiziaria.
 

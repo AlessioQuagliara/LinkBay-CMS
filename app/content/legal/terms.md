@@ -1,8 +1,8 @@
 # Termini di servizio
 
 **Titolare del trattamento:** Alessio Quagliara
-**Email di contatto:** alessio@linkbay-cms.it
-**Sede:** [INDIRIZZO COMPLETO] · **P.IVA / C.F.:** [DA INSERIRE]
+**Email di contatto:** alessio@linkbay-cms.com
+**Sede:** Como · **P.IVA:** [DA INSERIRE]
 **Ultimo aggiornamento:** 15 dicembre 2026
 
 Usando LinkBayCMS (il "Servizio") accetti questi termini. Se non li accetti, non usare il Servizio.
@@ -41,7 +41,7 @@ Puoi cancellare il tuo account in qualsiasi momento. Il Fornitore può sospender
 
 ## 8. Segnalazioni di contenuti illeciti
 
-Per segnalare contenuti che violano la legge o diritti altrui, scrivi a **alessio@linkbay-cms.it** indicando URL, motivo e i tuoi recapiti. Valuteremo la segnalazione con tempestività e potremo rimuovere o disabilitare il contenuto.
+Per segnalare contenuti che violano la legge o diritti altrui, scrivi a **alessio@linkbay-cms.com** indicando URL, motivo e i tuoi recapiti. Valuteremo la segnalazione con tempestività e potremo rimuovere o disabilitare il contenuto.
 
 ## 9. Proprietà intellettuale
 
@@ -69,4 +69,4 @@ Se agisci come professionista, dichiari di aver letto e di approvare specificame
 
 ## 15. Contatti
 
-Alessio Quagliara · alessio@linkbay-cms.it
+Alessio Quagliara · alessio@linkbay-cms.com

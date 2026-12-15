@@ -1,8 +1,8 @@
 # Cookie Policy
 
 **Titolare del trattamento:** Alessio Quagliara
-**Email di contatto:** alessio@linkbay-cms.it
-**Sede:** [INDIRIZZO COMPLETO] · **P.IVA / C.F.:** [DA INSERIRE]
+**Email di contatto:** alessio@linkbay-cms.com
+**Sede:** Como · **P.IVA:** [DA INSERIRE]
 **Ultimo aggiornamento:** 15 dicembre 2026
 
 Questa pagina spiega quali cookie e strumenti simili usa LinkBayCMS. Va letta insieme all'[Informativa sulla privacy](/privacy-policy).
@@ -20,7 +20,7 @@ LinkBayCMS usa **solo cookie tecnici**, necessari per fornire il servizio richie
 | `session` | Mantiene l'accesso alla dashboard | Sessione, fino a 30 giorni se scegli "ricordami" | Prima parte |
 | `csrf_token` | Protegge i moduli da richieste non autorizzate | Sessione | Prima parte |
 | `locale` | Ricorda la lingua scelta | 12 mesi | Prima parte |
-| Turnstile (se attivo) | Prevenzione di abusi e bot sul form di registrazione | [DA VERIFICARE] | Terza parte (Cloudflare) |
+| Turnstile (se attivo) | Prevenzione di abusi e bot sul form di registrazione | Terza parte (Cloudflare) |
 
 ## 3. Cosa non usiamo
 
@@ -40,4 +40,4 @@ Come ogni server web, registriamo dati tecnici (IP, user-agent, data e ora, URL)
 
 ## 6. Contatti
 
-Per domande: **alessio@linkbay-cms.it**. Reclami: Garante per la protezione dei dati personali (www.garanteprivacy.it).
+Per domande: **alessio@linkbay-cms.com**. Reclami: Garante per la protezione dei dati personali (www.garanteprivacy.it).
