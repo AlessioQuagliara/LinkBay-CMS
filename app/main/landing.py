@@ -25,7 +25,7 @@ CTX = {
     ),
     "date_modified": "2026-12-15",
     # --- hero ---
-    "eyebrow": "Gratis · Per attività locali",
+    "eyebrow": "GEO · Gratis · Per attività locali",
     # Un SOLO accento rosso, sulla novità: "assistenti AI".
     "h1_lead": "La pagina della tua attività, leggibile da Google e dagli ",
     "h1_kw": "assistenti AI",
