@@ -1,6 +1,6 @@
 # LinkBayCMS
 
-Micro-CMS **open source, gratuito e leggerissimo** per landing page e schede informative ottimizzate per la **GEO** (Generative Engine Optimization): dagli stessi dati strutturati di un form si generano HTML, Markdown, JSON-LD Schema.org, `llms.txt`, `robots.txt` e `sitemap.xml`.
+Micro-CMS **proprietario e leggerissimo** per landing page e schede informative ottimizzate per la **GEO** (Generative Engine Optimization): dagli stessi dati strutturati di un form si generano HTML, Markdown, JSON-LD Schema.org, `llms.txt`, `robots.txt` e `sitemap.xml`.
 
 Ogni sito è pubblicato su un sottodominio (`cliente.tuodominio.it`) da un unico VPS con Docker Compose + Traefik. Nessun tracking, nessun cookie e nessuna sessione sulle pagine pubbliche.
 
@@ -112,6 +112,9 @@ curl -s -H "Accept: text/markdown" https://tuoslug.tuodominio.it/ | head -5
 curl -s https://tuoslug.tuodominio.it/llms.txt
 ```
 
-## licenza
+## Licenza
 
-MIT, vedi [LICENSE](LICENSE). Contribuzioni: vedi [CONTRIBUTING.md](CONTRIBUTING.md).
+Prodotto **proprietario** © 2026 Alessio Quagliara — tutti i diritti riservati. Il
+nome "LinkBayCMS" e il logo sono marchi registrati a nome di Alessio Quagliara.
+Dettagli in [LICENSE](LICENSE). Il documento [CONTRIBUTING.md](CONTRIBUTING.md)
+riporta le linee guida tecniche del progetto (uso interno).

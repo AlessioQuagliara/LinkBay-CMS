@@ -1,21 +1,20 @@
-MIT License
+LICENSE — LinkBayCMS
 
-Copyright (c) 2026 Alessio Quagliara
+Copyright (c) 2026 Alessio Quagliara — Tutti i diritti riservati.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+LinkBayCMS è un prodotto PROPRIETARIO di Alessio Quagliara. Il nome "LinkBayCMS"
+e il relativo logo sono MARCHI REGISTRATI a nome di Alessio Quagliara: non possono
+essere usati, riprodotti o imitati senza autorizzazione scritta.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Con la presente licenza NON vengono concessi:
+  - il diritto di copiare, modificare, redistribuire o rivendere il software;
+  - il diritto di eseguirlo su server propri (self-hosting) senza accordo;
+  - alcun uso del nome, del logo o dei marchi.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Il servizio è erogato da Alessio Quagliara a condizioni concordate di volta in
+volta. Per un contratto di utilizzo, una dimostrazione o una partnership:
+https://www.alessioquagliara.com — oppure tramite il marketplace Solnovo:
+https://solnovo.it/solution/linkbaycms-marketing-seo--sol-1788795997242
+
+I componenti open source di terze parti (es. Tailwind CSS, Flask) restano soggetti
+alle rispettive licenze e non sono coperti da questo documento.

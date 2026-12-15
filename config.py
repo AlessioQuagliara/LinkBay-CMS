@@ -56,7 +56,7 @@ class Config:
     # L'istanza `limiter` di Flask-Limiter usa memory:// di default.
     RATELIMIT_STORAGE_URI = "memory://"
 
-    # Anti-abusi del servizio gratuito.
+    # Anti-abusi del servizio.
     MAX_SITES_PER_USER = int(os.environ.get("MAX_SITES_PER_USER", "3"))
 
     # Host sconosciuti (non BASE_DOMAIN/APP_HOST/localhost) → 404. Di default

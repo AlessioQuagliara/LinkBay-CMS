@@ -9,17 +9,6 @@
 - {{ e }}
 {% endfor %}
 
-## Come funziona
-{% for s in steps %}
-### {{ s.n }}. {{ s.title }}
-{{ s.text }}
-{% endfor %}
-
-## Cosa pubblichi
-{% for fm in formats %}
-- {{ fm.name }} — {{ fm.note }}
-{% endfor %}
-
 ## {{ features_title }}
 {% for feat in features %}
 ### {{ feat.title }}
@@ -29,10 +18,15 @@
 {% endfor %}
 {% endfor %}
 
-## {{ plan_label }} — {{ plan_period }}
-€{{ plan_price }}
-{% for b in plan_bullets %}
-- {{ b }}
+## {{ formats_title }}
+{{ formats_lead }}
+{% for fm in formats %}
+- {{ fm.name }} — {{ fm.note }}
+{% endfor %}
+
+## Come funziona
+{% for s in steps %}
+{{ s.n }}. {{ s.title }} — {{ s.text }}
 {% endfor %}
 
 ## {{ faq_title }}
@@ -41,9 +35,12 @@
 {{ f.a }}
 {% endfor %}
 
+## {{ solnovo_title }}
+{{ solnovo_text }} {{ solnovo_url }}
+
 ---
-- Crea il tuo sito: {{ base_url }}/auth/register
+- Richiedi il tuo sito: {{ base_url }}/auth/register
 - Accedi: {{ base_url }}/auth/login
-- Versione HTML: {{ base_url }}/
+- Versione web: {{ base_url }}/
 
 © 2026 {{ brand }} — {{ footer_note }}

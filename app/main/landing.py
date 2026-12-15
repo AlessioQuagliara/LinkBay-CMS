@@ -1,14 +1,17 @@
 """Landing marketing dell'host app / dominio nudo.
 
-Riusa la struttura del template acquistato (saas-landingpage-html@2: topbar +
-hero con card3d + features + formati + prezzo + FAQ + footer) adattata al brand
-LinkBayCMS (tema daisyUI ``linkbay`` = bianco/nero + rosso #FF5758, font Dubai,
-vedi app/static/css/brand-theme.css) e ai contenuti del prodotto GEO-Lite.
+Riusa la struttura del template acquistato (saas-landingpage-html@2: topbar,
+hero con card3d, funzionalità, formati, FAQ, footer) adattata al brand
+LinkBayCMS (tema daisyUI ``linkbay``: bianco/nero + rosso #FF5758, font Dubai,
+vedi app/static/css/brand-theme.css).
+
+LinkBayCMS è un **prodotto proprietario** di Alessio Quagliara, brand registrato:
+il servizio è gestito da noi. La copy non promette self-hosting, open source o
+prezzi, e parla a un pubblico non tecnico.
 
 Coerente col prodotto: la copy vive in UNICA sorgente (``CTX``) da cui derivano
-sia l'HTML (``/``) sia il Markdown (``/index.md``) — stesso principio dei siti
-dei tenant (app/geo/render.py). Il JSON-LD FAQPage nel template è generato
-dallo stesso ``CTX["faqs"]`` mostrato in pagina, così restano allineati.
+sia l'HTML (``/``) sia il Markdown (``/index.md``). Il JSON-LD FAQPage nel
+template è generato dallo stesso ``CTX["faqs"]`` mostrato in pagina.
 """
 from flask import Response, render_template
 
@@ -17,113 +20,107 @@ BRAND = "LinkBayCMS"
 CTX = {
     "brand": BRAND,
     # --- hero (#home) ---
-    "kicker": "Open source · gratuito · self-hosted",
-    "h1_pre": "Pagine web che ",
-    "h1_hi": "i motori generativi",
-    "h1_post": " sanno leggere.",
+    "kicker": "Servizio professionale · brand registrato",
+    "h1_pre": "Fatti trovare anche da ",
+    "h1_hi": "Google e dall'AI",
+    "h1_post": ".",
     "lede": (
-        "LinkBayCMS è un micro-CMS leggero: compili un form (identità, offerte e "
-        "prezzi, FAQ, contatti) e pubblichi una landing ottimizzata per SEO e GEO "
-        "— HTML, Markdown, JSON-LD Schema.org e llms.txt dallo stesso contenuto, "
-        "sul tuo sottodominio."
+        "LinkBayCMS crea e pubblica la pagina della tua attività in una forma che "
+        "sia le persone sia gli assistenti virtuali — ChatGPT, Perplexity, i "
+        "risultati di Google — leggono e consigliano senza fatica. Tu compili un "
+        "modulo, al resto pensiamo noi."
     ),
-    "cta_primary": "Crea il tuo sito gratis",
+    "cta_primary": "Richiedi il tuo sito",
     "cta_secondary": "Come funziona",
-    # --- lettori della pagina (crawler di ricerca e AI) ---
-    "readers_title": "Una pagina, letta sia dai crawler di ricerca sia da quelli AI",
+    # --- lettori della pagina ---
+    "readers_title": "Pensato per come cercano le persone oggi",
     "readers": ["Google", "ChatGPT", "Perplexity", "Claude", "Bing", "Copilot"],
-    # --- features (#features) ---
-    "features_title": "Un solo form. Tutto il resto lo genera.",
-    "features_lead": "Niente tracciamento, niente build step, niente da installare sul sito: compili i dati, LinkBayCMS li pubblica in ogni formato che serve.",
+    # --- funzionalità (#features) ---
+    "features_title": "Un solo modulo, online ovunque serva",
+    "features_lead": (
+        "Nessun gergo tecnico: inserisci i dati della tua attività e la pagina "
+        "viene pubblicata nel formato preferito da ogni motore di ricerca o "
+        "assistente AI."
+    ),
     "features": [
         {
-            "icon": "lucide:file-code-2",
-            "badge": "Un form",
-            "title": "Inserisci i dati una volta sola",
-            "text": "Identità, offerte e prezzi, FAQ, contatti e orari in un'unica scheda, validata.",
+            "icon": "lucide:edit-3",
+            "badge": "Semplice",
+            "title": "Inserisci i dati della tua attività",
+            "text": "Un unico modulo chiaro: chi sei, cosa offri, prezzi, domande frequenti, contatti.",
             "bullets": [
-                "Campi controllati (lunghezze, URL solo https, testi plain)",
-                "Ogni sito sul proprio sottodominio: cliente.tuodominio.it",
-                "Limite di siti per account, anti-abuso",
+                "Niente codice e nessuna grafica da scegliere",
+                "Una pagina veloce sul tuo indirizzo",
+                "Sempre modificabile, quando vuoi",
             ],
         },
         {
-            "icon": "lucide:file-text",
-            "badge": "Stessi fatti",
-            "title": "HTML e Markdown, mai incoerenti",
-            "text": "Dallo stesso JSON derivano HTML e Markdown con gli identici contenuti: un test verifica la parità, fatto per fatto.",
+            "icon": "lucide:files",
+            "badge": "Coerente",
+            "title": "Persone e robot vedono le stesse cose",
+            "text": "La pagina è disponibile sia come sito normale sia come testo semplice per l'AI, con gli stessi contenuti.",
             "bullets": [
-                "Accept: text/markdown sullo stesso URL",
-                "Vary: Accept — nessuna versione nascosta per bot",
-                "llms.txt e /index.md espliciti",
+                "Sito leggibile dai tuoi clienti",
+                "Versione in testo per gli assistenti AI",
+                "Prezzi e informazioni sempre allineati",
             ],
         },
         {
-            "icon": "lucide:braces",
-            "badge": "Machine-readable",
-            "title": "JSON-LD Schema.org completo",
-            "text": "Un unico @graph con l'entità principale, le FAQ e le offerte: i dati strutturati che i motori usano davvero.",
+            "icon": "lucide:badge-check",
+            "badge": "Affidabile",
+            "title": "Informazioni che i motori capiscono",
+            "text": "Includiamo i dati strutturati che aiutano Google e gli assistenti a mostrarti nel modo giusto.",
             "bullets": [
-                "LocalBusiness / OnlineBusiness / Organization",
-                "FAQPage con domande e risposte",
-                "Offer con prezzo e valuta",
+                "Scheda attività con contatti e orari",
+                "Domande e risposte in evidenza",
+                "Offerte e prezzi leggibili",
             ],
         },
     ],
-    # --- formati di output (#integrations) ---
-    "formats_title": "Cosa pubblichi, dai tuoi dati",
-    "formats_lead": "Ogni rappresentazione nasce dallo stesso JSON validato: nessuna delle due può divergere dall'altra.",
+    # --- cosa ottieni (#integrations) ---
+    "formats_title": "Cosa ottieni",
+    "formats_lead": "Un indirizzo tutto tuo, pronto da condividere, con tutto ciò che serve per essere trovato.",
     "formats": [
-        {"icon": "lucide:file-code-2", "name": "HTML", "note": "landing veloce e leggibile"},
-        {"icon": "lucide:file-text", "name": "Markdown", "note": "/index.md, stessi fatti"},
-        {"icon": "lucide:braces", "name": "JSON-LD", "note": "Schema.org in un @graph"},
-        {"icon": "lucide:sparkles", "name": "llms.txt", "note": "indice per i LLM"},
-        {"icon": "lucide:bot", "name": "robots.txt", "note": "crawler-friendly"},
-        {"icon": "lucide:map", "name": "sitemap.xml", "note": "indicizzazione"},
+        {"icon": "lucide:file-code-2", "name": "Pagina web", "note": "quella che vedono i clienti"},
+        {"icon": "lucide:file-text", "name": "Testo semplice", "note": "la versione per l'AI"},
+        {"icon": "lucide:braces", "name": "Dati strutturati", "note": "per Google e i motori"},
+        {"icon": "lucide:sparkles", "name": "Indice per l'AI", "note": "llms.txt"},
+        {"icon": "lucide:bot", "name": "Regole di lettura", "note": "robots.txt"},
+        {"icon": "lucide:map", "name": "Mappa del sito", "note": "per l'indice"},
     ],
-    # --- come funziona (band) ---
+    # --- come funziona ---
     "steps": [
-        {"n": "1", "title": "Compila il form", "text": "Aggiungi identità, offerte/prezzi, FAQ e contatti dalla dashboard."},
-        {"n": "2", "title": "Pubblica", "text": "Il JSON genera HTML, Markdown, JSON-LD, robots.txt e sitemap.xml."},
-        {"n": "3", "title": "Fatti trovare", "text": "Googlebot, GPTBot, ClaudeBot e PerplexityBot leggono la pagina sul tuo sottodominio."},
+        {"n": "1", "title": "Compila il modulo", "text": "Raccontaci la tua attività in pochi campi."},
+        {"n": "2", "title": "La pubblichiamo", "text": "Creiamo la pagina sul tuo indirizzo."},
+        {"n": "3", "title": "Ti trovano", "text": "Chi cerca, anche con l'AI, ti trova."},
     ],
-    # --- prezzo (band #pricing) ---
-    "plan_label": "Tutto incluso",
-    "plan_price": "0",
-    "plan_period": "gratuito, per sempre",
-    "plan_bullets": [
-        "Nessun costo né abbonamento",
-        "Open source, licenza MIT",
-        "Self-host su un VPS con Docker",
-        "Nessun cookie né tracker sulle pagine pubbliche",
-    ],
-    "plan_cta": "Inizia gratis",
     # --- FAQ (#faq) ---
     "faq_title": "Domande frequenti",
-    "faq_lead": "Le cose che chiedi nei primi due minuti.",
+    "faq_lead": "Risposte brevi, senza tecnicismi.",
     "faqs": [
         {
-            "q": "Cos'è la GEO e perché mi serve?",
-            "a": "La Generative Engine Optimization è l'equivalente della SEO per i motori generativi (ChatGPT, Perplexity, Copilot…): significa pubblicare la stessa pagina in forme che anche un LLM sa leggere — Markdown pulito e JSON-LD completo, oltre all'HTML. LinkBayCMS lo fa automaticamente dai dati del tuo form.",
+            "q": "Che cos'è, in parole semplici?",
+            "a": "Un servizio che crea e pubblica la pagina della tua attività in una forma che sia le persone sia gli assistenti AI — come ChatGPT o Perplexity — capiscono e consigliano. Tu inserisci i dati, al resto pensiamo noi.",
         },
         {
-            "q": "Devo saper programmare?",
-            "a": "No. Compili un form con i dati della tua attività: il resto (HTML, Markdown, JSON-LD, robots.txt, sitemap) è generato e pubblicato da solo sul tuo sottodominio.",
+            "q": "Devo saper fare qualcosa di tecnico?",
+            "a": "No. Compili un modulo con le informazioni della tua attività; la pagina la creiamo e la mettiamo online noi.",
         },
         {
-            "q": "È davvero gratuito?",
-            "a": "Sì: open source con licenza MIT. Lo puoi usare, copiare e modificare. Il costo è solo l'hosting sul tuo server (un VPS economico basta).",
+            "q": "Dove finisce la mia pagina?",
+            "a": "Su un indirizzo tutto tuo, del tipo nome-attivita.tuodominio: pronto da condividere, mettere sui social o in vetrina.",
         },
         {
-            "q": "Markdown e HTML sono due pagine diverse?",
-            "a": "No: sono la stessa pagina in due formati, generati dallo stesso contenuto. Richiedendo text/markdown ottieni il Markdown; senza, l'HTML. I fatti sono identici e un test automatico lo verifica.",
-        },
-        {
-            "q": "I bot vedono contenuti diversi dagli umani?",
-            "a": "Mai. Lo User-Agent serve solo a contare le visite dei crawler, non a cambiare ciò che viene servito: evitare il cloaking è un requisito, non un optional.",
+            "q": "E se aggiungo un'offerta o cambio i prezzi?",
+            "a": "Modifichi il modulo e la pagina si aggiorna ovunque nello stesso momento, restando sempre coerente.",
         },
     ],
-    "footer_note": "micro-CMS open source per pagine ottimizzate SEO e GEO.",
+    # --- badge Solnovo (marketplace) ---
+    "solnovo_title": "LinkBayCMS è anche su Solnovo",
+    "solnovo_text": "Servizio presente sul marketplace di soluzioni digitali Solnovo.",
+    "solnovo_url": "https://solnovo.it/solution/linkbaycms-marketing-seo--sol-1788795997242?ref=badge",
+    "solnovo_badge": "https://solnovo.it/badges/solnovo-badge-light.svg",
+    "footer_note": "servizio professionale per pagine web che leggono sia le persone sia l'intelligenza artificiale.",
     "founder_url": "https://www.alessioquagliara.com",
 }
 

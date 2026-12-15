@@ -45,8 +45,9 @@ def test_app_host_markdown_landing_parity(client):
     assert md.status_code == 200
     assert md.headers["Content-Type"].startswith("text/markdown")
     md = md.get_data(as_text=True)
-    # gli stessi fatti chiave compaiono in HTML e Markdown (principio GEO #1)
-    for fact in ("LinkBayCMS", "Come funziona", "sottodominio", "JSON-LD"):
+    # gli stessi fatti chiave compaiono in HTML e Markdown (principio GEO #1):
+    # entrambi derivano dall'unica sorgente CTX di app/main/landing.py.
+    for fact in ("LinkBayCMS", "Fatti trovare anche da", "ChatGPT", "Un solo modulo"):
         assert fact in html and fact in md, fact
 
 

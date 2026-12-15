@@ -3,7 +3,7 @@
    fondo e selettore lingua. Le pagine riempiono solo i blocchi auth_*. #}
 {% block content %}
 <div class="min-h-screen flex flex-col items-center justify-center gap-6 p-4 sm:p-6">
-  <a class="flex justify-center" href="{{ url_for('auth.login') }}">
+  <a class="flex justify-center" href="/">
     <img class="h-7 w-auto" src="{{ url_for('static', filename='shared/logo.png') }}" alt="LinkBayCMS">
   </a>
   <div class="card card-border w-full max-w-sm bg-base-100">

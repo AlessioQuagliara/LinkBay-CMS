@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{{ brand }} — {{ h1_hi|capitalize }} per le tue pagine</title>
+<title>{{ brand }} — {{ h1_pre }}{{ h1_hi }}{{ h1_post }}</title>
 <meta name="description" content="{{ lede }}">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="{{ brand }}">
@@ -15,7 +15,7 @@
 <meta property="og:site_name" content="{{ brand }}">
 <meta property="og:url" content="{{ base }}/">
 <meta property="og:title" content="{{ brand }}">
-<meta property="og:description" content="{{ h1_pre }}{{ h1_hi }}{{ h1_post }}">
+<meta property="og:description" content="{{ lede }}">
 <meta name="twitter:card" content="summary">
 {# stack identico al dashboard: daisyUI 5 + Tailwind 4 via CDN, tema brand, iconify, card3d #}
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -34,18 +34,21 @@
   @media (min-width:1024px){ .container{ padding-inline:3rem; } }
   @media (min-width:1280px){ .container{ padding-inline:4rem; } }
 </style>
-{# JSON-LD: SoftwareApplication + Organization + WebSite + FAQPage. Le FAQ sono
-   generate dalla STESSA CTX mostrata in pagina → restano coerenti col visibile. #}
+{# JSON-LD: SoftwareApplication + Organization + WebSite + FAQPage. Nessun
+   prezzo né licenza (prodotto proprietario). Le FAQ escono dalla stessa CTX
+   mostrata in pagina, così restano coerenti col contenuto visibile. #}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
-{"@type":"SoftwareApplication","@id":"{{ base }}/#app","name":{{ brand|tojson }},"url":"{{ base }}/",
- "applicationCategory":"DeveloperApplication","operatingSystem":"Web","description":{{ lede|tojson }},
- "featureList":[{{ formats|map(attribute='name')|map('tojson')|join(',') }}],
- "license":"https://opensource.org/licenses/MIT",
- "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":{{ "Gratuito, open source (MIT)."|tojson }}},
- "publisher":{"@id":"{{ base }}/#org"}},
+{"@type":"Service","@id":"{{ base }}/#service","name":{{ brand|tojson }},"url":"{{ base }}/",
+ "serviceType":"Pagine web ottimizzate per ricerca e AI","areaServed":"IT","provider":{"@id":"{{ base }}/#org"},
+ "description":{{ lede|tojson }},
+ "hasOfferCatalog":{"@type":"OfferCatalog","name":{{ formats_title|tojson }},"itemListElement":[
+   {% for fm in formats %}{"@type":"Offer","itemOffered":{"@type":"Service","name":{{ fm.name|tojson }}, "description":{{ fm.note|tojson }}}}{{ "," if not loop.last }}
+   {% endfor %}]},
+ "featureList":[{{ formats|map(attribute='name')|map('tojson')|join(',') }}]},
 {"@type":"Organization","@id":"{{ base }}/#org","name":{{ brand|tojson }},"url":"{{ base }}/",
- "logo":"{{ base }}{{ url_for('static', filename='shared/logo.png') }}"},
+ "brand":{{ brand|tojson }},"logo":"{{ base }}{{ url_for('static', filename='shared/logo.png') }}",
+ "founder":{"@type":"Person","name":"Alessio Quagliara","url":{{ founder_url|tojson }}}},
 {"@type":"WebSite","@id":"{{ base }}/#web","name":{{ brand|tojson }},"url":"{{ base }}/","inLanguage":["it","en"]},
 {"@type":"FAQPage","@id":"{{ base }}/#faq","mainEntity":[
  {% for f in faqs %}{"@type":"Question","name":{{ f.q|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ f.a|tojson }}}}{{ "," if not loop.last }}
@@ -71,8 +74,7 @@
           <ul class="menu menu-horizontal gap-1 px-1 text-sm font-medium">
             <li><a href="#home">Home</a></li>
             <li><a href="#features">Funzionalità</a></li>
-            <li><a href="#integrations">Formati</a></li>
-            <li><a href="#pricing">Prezzo</a></li>
+            <li><a href="#integrations">Cosa ottieni</a></li>
             <li><a href="#faq">FAQ</a></li>
           </ul>
         </div>
@@ -95,8 +97,7 @@
             <ul class="menu mt-4 w-full gap-1 p-0">
               <li><a href="#home">Home</a></li>
               <li><a href="#features">Funzionalità</a></li>
-              <li><a href="#integrations">Formati</a></li>
-              <li><a href="#pricing">Prezzo</a></li>
+              <li><a href="#integrations">Cosa ottieni</a></li>
               <li><a href="#faq">FAQ</a></li>
               {% if not current_user.is_authenticated %}
                 <li class="mt-2"><a class="btn btn-error btn-sm text-white" href="{{ url_for('auth.register') }}">{{ cta_primary }}</a></li>
@@ -126,26 +127,26 @@
           </div>
         </div>
 
-        {# Anteprima prodotto renderita in CSS (non screenshot): mostra che un
-           solo contenuto esce in HTML / Markdown / JSON-LD. #}
+        {# Anteprima prodotto renderita in CSS (non screenshot): un solo contenuto
+           esce in pagina web, testo semplice e dati strutturati. #}
         <div class="from-primary/40 to-secondary/40 rounded-2xl bg-linear-to-r p-3" data-card3d data-card3d-perspective="1000">
           <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-lg">
             <div class="flex items-center gap-1.5 border-b border-base-300 bg-base-200 px-3 py-2">
               <span class="size-2.5 rounded-full bg-error"></span>
               <span class="size-2.5 rounded-full bg-warning"></span>
               <span class="size-2.5 rounded-full bg-success"></span>
-              <span class="ms-2 font-mono text-[11px] text-base-content/50">cliente.tuodominio.it</span>
+              <span class="ms-2 font-mono text-[11px] text-base-content/50">nome-attivita.tuodominio</span>
             </div>
             <div class="space-y-2 p-4 font-mono text-[11px] leading-relaxed">
-              <div class="text-base-content/40">// HTML</div>
+              <div class="text-base-content/40">// Pagina web</div>
               <div><span class="text-error">&lt;h1&gt;</span>Ristorante da Paperino<span class="text-error">&lt;/h1&gt;</span></div>
               <div><span class="text-error">&lt;h2&gt;</span>Domande frequenti<span class="text-error">&lt;/h2&gt;</span></div>
-              <div class="pt-2 text-base-content/40">// index.md (stessi fatti)</div>
+              <div class="pt-2 text-base-content/40">// Testo semplice (stessi contenuti)</div>
               <div><span class="text-success">#</span> Ristorante da Paperino</div>
               <div><span class="text-success">##</span> Accettate carte? → Sì, tutte.</div>
-              <div class="pt-2 text-base-content/40">// application/ld+json</div>
-              <div>{"@type": <span class="text-error">"LocalBusiness"</span>, …}</div>
-              <div>{"@type": <span class="text-error">"FAQPage"</span>, …}</div>
+              <div class="pt-2 text-base-content/40">// Dati strutturati per i motori</div>
+              <div>{"tipo": <span class="text-error">"LocalBusiness"</span>, …}</div>
+              <div>{"tipo": <span class="text-error">"FAQPage"</span>, …}</div>
             </div>
           </div>
         </div>
@@ -165,7 +166,7 @@
     </div>
   </section>
 
-  {# ---------- features (#features) ---------- #}
+  {# ---------- funzionalità (#features) ---------- #}
   <section id="features" class="py-10 lg:py-20">
     <div class="container">
       <div class="flex flex-col items-center text-center">
@@ -194,7 +195,7 @@
     </div>
   </section>
 
-  {# ---------- formati (#integrations) ---------- #}
+  {# ---------- cosa ottieni (#integrations) ---------- #}
   <section id="integrations" class="py-10 lg:py-20">
     <div class="container">
       <div class="bg-base-200 rounded-box p-8 lg:p-12">
@@ -231,27 +232,6 @@
     </div>
   </section>
 
-  {# ---------- prezzo (#pricing) ---------- #}
-  <section id="pricing" class="py-10 lg:py-20">
-    <div class="container flex justify-center">
-      <div class="card w-full max-w-md border border-error bg-base-100 shadow-sm">
-        <div class="bg-error/10 rounded-t-2xl p-8 text-center">
-          <h3 class="text-error text-xl font-semibold">{{ plan_label }}</h3>
-          <p class="mt-2 text-5xl font-bold tracking-tight">€{{ plan_price }}</p>
-          <p class="text-base-content/70 mt-1">{{ plan_period }}</p>
-        </div>
-        <div class="card-body gap-4">
-          <ul class="space-y-2">
-            {% for b in plan_bullets %}
-            <li class="flex gap-2 text-sm"><span class="iconify size-4 shrink-0 text-error" data-icon="lucide:check"></span>{{ b }}</li>
-            {% endfor %}
-          </ul>
-          <a class="btn btn-error text-white btn-block mt-2" href="{{ url_for('auth.register') }}">{{ plan_cta }}</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
   {# ---------- FAQ (#faq) ---------- #}
   <section id="faq" class="py-10 lg:py-20">
     <div class="container">
@@ -271,7 +251,7 @@
     </div>
   </section>
 
-  {# ---------- CTA finale ---------- #}
+  {# ---------- CTA finale + badge Solnovo ---------- #}
   <section class="py-10 lg:py-16">
     <div class="container">
       <div class="from-error/15 to-secondary/10 rounded-3xl bg-linear-to-r p-8 text-center lg:p-14">
@@ -280,6 +260,13 @@
         <a class="btn btn-error text-white mt-6" href="{{ url_for('auth.register') }}">
           <span class="iconify size-4" data-icon="lucide:rocket"></span>{{ cta_primary }}
         </a>
+        {# Solnovo: marketplace dov'è presente il servizio #}
+        <div class="mt-8 inline-flex items-center gap-3 rounded-2xl bg-base-100 px-4 py-3 shadow-sm">
+          <span class="text-sm text-base-content/70">{{ solnovo_title }}</span>
+          <a href="{{ solnovo_url }}" target="_blank" rel="noopener" title="{{ brand }} su Solnovo — Marketplace Soluzioni Digitali">
+            <img src="{{ solnovo_badge }}" alt="Presente su Solnovo — {{ brand }}" width="224" height="54" style="border-radius: 12px; display: inline-block;" />
+          </a>
+        </div>
       </div>
     </div>
   </section>
@@ -291,13 +278,15 @@
         <div class="max-w-sm">
           <img src="{{ url_for('static', filename='shared/logo.png') }}" alt="{{ brand }}" class="h-6 w-auto">
           <p class="text-base-content/70 mt-4 text-sm"><span class="font-semibold">{{ brand }}</span> — {{ footer_note }}</p>
+          <a class="mt-5 inline-block" href="{{ solnovo_url }}" target="_blank" rel="noopener" title="{{ brand }} su Solnovo — Marketplace Soluzioni Digitali">
+            <img src="{{ solnovo_badge }}" alt="Presente su Solnovo — {{ brand }}" width="224" height="54" style="border-radius: 12px; display: inline-block;" />
+          </a>
         </div>
         <div class="grid grid-cols-2 gap-10 text-sm">
           <div class="space-y-2">
             <h3 class="font-medium">{{ _("Product") }}</h3>
             <a class="block" href="#features">{{ _("Features") }}</a>
             <a class="block" href="#integrations">{{ _("How it works") }}</a>
-            <a class="block" href="#pricing">{{ _("Pricing") }}</a>
             <a class="block" href="{{ base }}/index.md">Markdown</a>
           </div>
           <div class="space-y-2">
@@ -310,8 +299,8 @@
         </div>
       </div>
       <div class="border-base-300 mt-8 flex flex-col items-center justify-between gap-3 border-t pt-6 text-sm text-base-content/60 sm:flex-row">
-        <p>{{ _("Made with love by") }} <a class="link" href="{{ founder_url }}" target="_blank" rel="noopener">Alessio Quagliara</a></p>
-        <p>© 2026 {{ brand }} · <a class="link" href="{{ url_for('main.cookie_policy') }}">{{ _("Cookies") }}</a></p>
+        <p>© 2026 {{ brand }} · {{ _("Tutti i diritti riservati") }} · <a class="link" href="{{ founder_url }}" target="_blank" rel="noopener">Alessio Quagliara</a></p>
+        <p><a class="link" href="{{ url_for('main.terms_of_service') }}">{{ _("Terms") }}</a> · <a class="link" href="{{ url_for('main.privacy_policy') }}">{{ _("Privacy") }}</a> · <a class="link" href="{{ url_for('main.cookie_policy') }}">{{ _("Cookies") }}</a></p>
       </div>
     </div>
   </footer>

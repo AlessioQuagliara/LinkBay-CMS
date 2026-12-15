@@ -1,6 +1,6 @@
 # PLAN.md — LinkBay GEO-Lite
 
-Trasformare LinkBay-CMS (oggi SaaS di monitoraggio SEO con GSC, AI e Paddle) in un micro-CMS **open source, gratuito e leggerissimo** per landing page e schede informative ottimizzate per la GEO (Generative Engine Optimization).
+Trasformare LinkBay-CMS (oggi SaaS di monitoraggio SEO con GSC, AI e Paddle) in un micro-CMS **proprietario e leggerissimo** per landing page e schede informative ottimizzate per la GEO (Generative Engine Optimization). Prodotto e brand (LinkBayCMS) di proprietà di Alessio Quagliara, marchio registrato; servizio gestito, non self-hosted né open source.
 
 ## Obiettivo e vincoli
 
@@ -157,7 +157,7 @@ labels:
 
 - Import orfani dopo la potatura (file condivisi): procedere per blueprint, test continui.
 - Nessun cliente dopo mesi di marketing: il problema non è tecnico. Prima del lancio definire una nicchia (es. professionisti locali: LocalBusiness + FAQPage + Offer) e validarla con 5-10 persone contattate direttamente, prima di costruire funzioni extra.
-- Abusi su un servizio gratuito: slug riservati, limite siti per utente, rate limit al signup, dimensioni massime dei campi, escape dell'input.
+- Abusi sul servizio: slug riservati, limite siti per utente, rate limit al signup, dimensioni massime dei campi, escape dell'input.
 
 ## Dopo l'MVP (non ora)
 

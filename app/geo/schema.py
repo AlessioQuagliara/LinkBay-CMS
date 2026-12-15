@@ -7,7 +7,7 @@ i template HTML/Markdown/JSON-LD (vedi render.py). Regole:
   validazione (la pagina HTML usa comunque l'autoescape di Jinja — è una
   seconda linea di difesa, e protegge l'output Markdown);
 - gli URL dei link sono solo http/https;
-- dimensioni massime strette (anti-abuso su un servizio gratuito).
+- dimensioni massime strette (anti-abuso sul servizio).
 """
 import re
 from typing import Literal
