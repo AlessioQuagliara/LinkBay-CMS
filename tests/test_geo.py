@@ -22,10 +22,32 @@ def site(authed_client, db_session):
 # ---------------------------------------------------------------- host dispatch
 
 
-def test_app_host_root_redirects_to_dashboard(client):
+def test_app_host_root_serves_marketing_landing(client):
+    # Sull'host app, "/" è la landing della piattaforma (non più redirect vuoto).
     r = client.get("/", base_url=APP)
+    assert r.status_code == 200
+    body = r.get_data(as_text=True)
+    assert "LinkBay GEO" in body
+    assert "/auth/register" in body           # CTA presente
+    assert "application/ld+json" in body        # JSON-LD self-hosted
+    assert '<link rel="alternate" type="text/markdown"' in body
+
+
+def test_app_host_root_redirects_to_dashboard_when_logged_in(authed_client):
+    r = authed_client.get("/", base_url=APP)
     assert r.status_code == 302
     assert "/dashboard/" in r.headers["Location"]
+
+
+def test_app_host_markdown_landing_parity(client):
+    html = client.get("/", base_url=APP).get_data(as_text=True)
+    md = client.get("/index.md", base_url=APP)
+    assert md.status_code == 200
+    assert md.headers["Content-Type"].startswith("text/markdown")
+    md = md.get_data(as_text=True)
+    # gli stessi fatti chiave compaiono in HTML e Markdown (principio GEO #1)
+    for fact in ("LinkBay GEO", "Come funziona", "sottodominio", "JSON-LD"):
+        assert fact in html and fact in md, fact
 
 
 def test_unknown_host_is_404(client, site):
@@ -38,8 +60,9 @@ def test_dashboard_on_tenant_host_is_404(client, site):
 
 
 def test_public_routes_on_app_host_are_404(client, site):
+    # /llms.txt è solo dei tenant; sull'host app 404. ("/" e "/index.md" ora
+    # sono la landing marketing della piattaforma, coperti dagli altri test.)
     assert client.get("/llms.txt", base_url=APP).status_code == 404
-    assert client.get("/index.md", base_url=APP).status_code == 404
 
 
 def test_unknown_tenant_404(client):

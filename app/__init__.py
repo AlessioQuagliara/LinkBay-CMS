@@ -152,20 +152,41 @@ def _register_host_dispatch(app):
             abort(404)
 
         if request.blueprint == "public":
-            # Le route "/", /robots.txt e /sitemap.xml appartengono ai tenant:
-            # sull'host app ridirigono/rispondono in modo sensato (le uniche
-            # route "root" registrate sono quelle, quindi la dashboard non ha
-            # una propria "/" e non c'è collisione di rule).
+            # Le route "/", /index.md, /robots.txt e /sitemap.xml appartengono
+            # ai tenant (unica regola root registrata). Sull'host app le stesse
+            # path servono la landing marketing della piattaforma, non un 404:
+            # "/" è il dominio nudo, i siti restano confinati ai sottodomini.
             from flask import Response, redirect, url_for
 
+            from app.main.landing import landing_html, landing_md
+
             if request.path == "/":
-                return redirect(url_for("dashboard.sites"))
+                from flask_login import current_user
+
+                if current_user.is_authenticated:
+                    return redirect(url_for("dashboard.sites"))
+                return landing_html()
+            if request.path == "/index.md":
+                return landing_md()
             if request.path == "/robots.txt":
-                return Response("User-agent: *\nDisallow: /\n", mimetype="text/plain")
+                base = app.config.get("APP_BASE_URL", "").rstrip("/")
+                return Response(
+                    "User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /auth\n"
+                    "Disallow: /settings\nDisallow: /admin\n"
+                    f"Sitemap: {base}/sitemap.xml\n",
+                    mimetype="text/plain",
+                )
             if request.path == "/sitemap.xml":
+                from datetime import date
+
+                base = app.config.get("APP_BASE_URL", "").rstrip("/")
+                lastmod = date.today().isoformat()
                 return Response(
                     '<?xml version="1.0" encoding="UTF-8"?>\n'
-                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"/>\n',
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                    f"  <url><loc>{base}/</loc><lastmod>{lastmod}</lastmod>"
+                    "<changefreq>monthly</changefreq><priority>1.0</priority></url>\n"
+                    "</urlset>\n",
                     mimetype="application/xml",
                 )
             abort(404)
