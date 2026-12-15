@@ -31,6 +31,12 @@ def test_app_host_root_serves_marketing_landing(client):
     assert "/auth/register" in body           # CTA presente
     assert "application/ld+json" in body        # JSON-LD self-hosted
     assert '<link rel="alternate" type="text/markdown"' in body
+    assert '<link rel="alternate" type="text/plain"' in body   # llms.txt
+    assert "Solnovo" in body                    # badge marketplace
+    # nessuna claim di "gratis/open source" e nessun prezzo fittizio a 0
+    low = body.lower()
+    for banned in ("open source", "gratuito", '"price":"0"', "price\": \"0\""):
+        assert banned not in low, banned
 
 
 def test_app_host_root_redirects_to_dashboard_when_logged_in(authed_client):
@@ -47,7 +53,7 @@ def test_app_host_markdown_landing_parity(client):
     md = md.get_data(as_text=True)
     # gli stessi fatti chiave compaiono in HTML e Markdown (principio GEO #1):
     # entrambi derivano dall'unica sorgente CTX di app/main/landing.py.
-    for fact in ("LinkBayCMS", "Fatti trovare anche da", "ChatGPT", "Un solo modulo"):
+    for fact in ("LinkBayCMS", "Ristoranti", "Servizio gestito", "Compili un modulo"):
         assert fact in html and fact in md, fact
 
 
@@ -60,10 +66,19 @@ def test_dashboard_on_tenant_host_is_404(client, site):
     assert client.get("/auth/login", base_url=TENANT).status_code == 404
 
 
-def test_public_routes_on_app_host_are_404(client, site):
-    # /llms.txt è solo dei tenant; sull'host app 404. ("/" e "/index.md" ora
-    # sono la landing marketing della piattaforma, coperti dagli altri test.)
-    assert client.get("/llms.txt", base_url=APP).status_code == 404
+def test_landing_dogfoods_geo_surfaces(client):
+    # La landing è la demo di sé stessa: /llms.txt, /index.md e content
+    # negotiation sul "/" con Vary: Accept, come per i siti dei clienti.
+    assert client.get("/llms.txt", base_url=APP).status_code == 200
+    assert client.get("/index.md", base_url=APP).status_code == 200
+    # NB: sull'host app (che ha sessioni) Flask-Session aggiunge "Cookie" al
+    # Vary: non è un bug, il "Vary: Accept" pulito vale solo per i tenant.
+    r_md = client.get("/", base_url=APP, headers={"Accept": "text/markdown"})
+    assert r_md.headers["Content-Type"].startswith("text/markdown")
+    assert "Accept" in r_md.headers["Vary"]
+    r_html = client.get("/", base_url=APP, headers={"Accept": "text/html"})
+    assert r_html.headers["Content-Type"].startswith("text/html")
+    assert "Accept" in r_html.headers["Vary"]
 
 
 def test_unknown_tenant_404(client):

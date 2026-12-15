@@ -1,32 +1,24 @@
-# {{ brand }}
+# {{ brand }} — {{ h1 }}
 
-> {{ h1_pre }}{{ h1_hi }}{{ h1_post }}
+> {{ subtitle }}
 
-{{ lede }}
+{{ subnote }}
 
-## {{ readers_title }}
-{% for e in readers %}
-- {{ e }}
+**Per chi è:** {{ audiences | join(", ") }}.
+
+## {{ benefits_title }}
+{% for b in benefits %}
+- {{ b.text }}
 {% endfor %}
 
-## {{ features_title }}
-{% for feat in features %}
-### {{ feat.title }}
-{{ feat.text }}
-{% for b in feat.bullets %}
-- {{ b }}
-{% endfor %}
+## {{ how_title }}
+{% for s in steps %}
+{{ s.n }}. {{ s.title }} — {{ s.text }}
 {% endfor %}
 
 ## {{ formats_title }}
-{{ formats_lead }}
 {% for fm in formats %}
 - {{ fm.name }} — {{ fm.note }}
-{% endfor %}
-
-## Come funziona
-{% for s in steps %}
-{{ s.n }}. {{ s.title }} — {{ s.text }}
 {% endfor %}
 
 ## {{ faq_title }}
@@ -36,11 +28,12 @@
 {% endfor %}
 
 ## {{ solnovo_title }}
-{{ solnovo_text }} {{ solnovo_url }}
+{{ solnovo_url }}
 
 ---
-- Richiedi il tuo sito: {{ base_url }}/auth/register
+- Richiedi il sito: {{ base_url }}/auth/register
 - Accedi: {{ base_url }}/auth/login
-- Versione web: {{ base_url }}/
+- Pagina web: {{ base_url }}/
+- Indice per AI: {{ base_url }}/llms.txt
 
 © 2026 {{ brand }} — {{ footer_note }}

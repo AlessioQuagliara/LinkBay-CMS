@@ -158,16 +158,26 @@ def _register_host_dispatch(app):
             # "/" è il dominio nudo, i siti restano confinati ai sottodomini.
             from flask import Response, redirect, url_for
 
-            from app.main.landing import landing_html, landing_md
+            from app.main.landing import landing_html, landing_llms, landing_md
 
             if request.path == "/":
                 from flask_login import current_user
 
                 if current_user.is_authenticated:
                     return redirect(url_for("dashboard.sites"))
-                return landing_html()
+                # Dogfooding GEO: la landing è servita come una pagina dei clienti
+                # — stesso URL negozia HTML/Markdown con Vary: Accept.
+                if "text/markdown" in (request.headers.get("Accept") or "").lower():
+                    resp = landing_md()
+                    resp.headers["Vary"] = "Accept"
+                    return resp
+                resp = landing_html()
+                resp.headers["Vary"] = "Accept"
+                return resp
             if request.path == "/index.md":
                 return landing_md()
+            if request.path == "/llms.txt":
+                return landing_llms()
             if request.path == "/robots.txt":
                 base = app.config.get("APP_BASE_URL", "").rstrip("/")
                 return Response(

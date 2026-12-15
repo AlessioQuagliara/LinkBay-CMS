@@ -1,0 +1,32 @@
+# {{ brand }} — {{ h1 }}
+
+> {{ subtitle }}
+
+LinkBayCMS è un servizio gestito (prodotto proprietario di Alessio Quagliara,
+marchio registrato). Non è open source, non è self-hosted.
+
+## Pagina principale (stessi fatti in più formati)
+- [Pagina web]({{ base_url }}/)
+- [Versione in testo / Markdown]({{ base_url }}/index.md)
+
+## {{ benefits_title }}
+{% for b in benefits %}
+- {{ b.text }}
+{% endfor %}
+
+## {{ formats_title }}
+{% for fm in formats %}
+- {{ fm.name }}: {{ fm.note }}
+{% endfor %}
+
+## {{ faq_title }}
+{% for f in faqs %}
+- {{ f.q }} {{ f.a }}
+{% endfor %}
+
+## Per chi è
+{{ audiences | join(", ") }}
+
+## Link utili
+- Richiedi il sito: {{ base_url }}/auth/register
+- Solnovo: {{ solnovo_url }}

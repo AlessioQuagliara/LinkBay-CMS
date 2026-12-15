@@ -1,17 +1,17 @@
 """Landing marketing dell'host app / dominio nudo.
 
 Riusa la struttura del template acquistato (saas-landingpage-html@2: topbar,
-hero con card3d, funzionalità, formati, FAQ, footer) adattata al brand
-LinkBayCMS (tema daisyUI ``linkbay``: bianco/nero + rosso #FF5758, font Dubai,
-vedi app/static/css/brand-theme.css).
+hero, benefici, formati, FAQ, CTA, footer) adattata al brand LinkBayCMS (tema
+daisyUI ``linkbay``: bianco/nero + rosso #FF5758, font Dubai) e ai contenuti del
+prodotto GEO-Lite.
 
-LinkBayCMS è un **prodotto proprietario** di Alessio Quagliara, brand registrato:
-il servizio è gestito da noi. La copy non promette self-hosting, open source o
-prezzi, e parla a un pubblico non tecnico.
+LinkBayCMS è un **prodotto proprietario** di Alessio Quagliara (marchio
+registrato): servizio gestito da noi, NON open source, NON self-hosted, NON
+"gratis". La copy è volutamente semplice e corta, per un pubblico non tecnico.
 
-Coerente col prodotto: la copy vive in UNICA sorgente (``CTX``) da cui derivano
-sia l'HTML (``/``) sia il Markdown (``/index.md``). Il JSON-LD FAQPage nel
-template è generato dallo stesso ``CTX["faqs"]`` mostrato in pagina.
+Unica sorgente ``CTX`` per HTML (``/``), Markdown (``/index.md``) e llms.txt
+(``/llms.txt``): la pagina è la demo di ciò che il prodotto fa coi siti dei
+clienti (dogfooding GEO). Il JSON-LD FAQPage esce dallo stesso ``CTX["faqs"]``.
 """
 from flask import Response, render_template
 
@@ -19,105 +19,78 @@ BRAND = "LinkBayCMS"
 
 CTX = {
     "brand": BRAND,
-    # --- hero (#home) ---
-    "kicker": "Servizio professionale · brand registrato",
-    "h1_pre": "Fatti trovare anche da ",
-    "h1_hi": "Google e dall'AI",
-    "h1_post": ".",
-    "lede": (
-        "LinkBayCMS crea e pubblica la pagina della tua attività in una forma che "
-        "sia le persone sia gli assistenti virtuali — ChatGPT, Perplexity, i "
-        "risultati di Google — leggono e consigliano senza fatica. Tu compili un "
-        "modulo, al resto pensiamo noi."
+    # --- SEO on-page (lingua sorgente: it) ---
+    "lang": "it",
+    "seo_title": "Pagina web per attività locali, pronta per Google e AI",
+    "seo_description": (
+        "Compili un modulo e pubblichi la pagina della tua attività in HTML, testo "
+        "e dati strutturati: veloce, coerente e leggibile da Google, ChatGPT e Perplexity."
+    ),
+    # dataModified onesto: riflette la revisione attuale della landing.
+    "date_modified": "2026-12-15",
+    # --- hero ---
+    "eyebrow": "Per attività locali",
+    "h1": "La pagina della tua attività, leggibile da Google e dagli assistenti AI",
+    "subtitle": (
+        "Compili un modulo con servizi, prezzi e domande frequenti. In pochi minuti "
+        "hai una pagina veloce sul tuo indirizzo, con i dati nel formato che i motori "
+        "di ricerca capiscono."
     ),
     "cta_primary": "Richiedi il tuo sito",
     "cta_secondary": "Come funziona",
-    # --- lettori della pagina ---
-    "readers_title": "Pensato per come cercano le persone oggi",
-    "readers": ["Google", "ChatGPT", "Perplexity", "Claude", "Bing", "Copilot"],
-    # --- funzionalità (#features) ---
-    "features_title": "Un solo modulo, online ovunque serva",
-    "features_lead": (
-        "Nessun gergo tecnico: inserisci i dati della tua attività e la pagina "
-        "viene pubblicata nel formato preferito da ogni motore di ricerca o "
-        "assistente AI."
-    ),
-    "features": [
-        {
-            "icon": "lucide:edit-3",
-            "badge": "Semplice",
-            "title": "Inserisci i dati della tua attività",
-            "text": "Un unico modulo chiaro: chi sei, cosa offri, prezzi, domande frequenti, contatti.",
-            "bullets": [
-                "Niente codice e nessuna grafica da scegliere",
-                "Una pagina veloce sul tuo indirizzo",
-                "Sempre modificabile, quando vuoi",
-            ],
-        },
-        {
-            "icon": "lucide:files",
-            "badge": "Coerente",
-            "title": "Persone e robot vedono le stesse cose",
-            "text": "La pagina è disponibile sia come sito normale sia come testo semplice per l'AI, con gli stessi contenuti.",
-            "bullets": [
-                "Sito leggibile dai tuoi clienti",
-                "Versione in testo per gli assistenti AI",
-                "Prezzi e informazioni sempre allineati",
-            ],
-        },
-        {
-            "icon": "lucide:badge-check",
-            "badge": "Affidabile",
-            "title": "Informazioni che i motori capiscono",
-            "text": "Includiamo i dati strutturati che aiutano Google e gli assistenti a mostrarti nel modo giusto.",
-            "bullets": [
-                "Scheda attività con contatti e orari",
-                "Domande e risposte in evidenza",
-                "Offerte e prezzi leggibili",
-            ],
-        },
-    ],
-    # --- cosa ottieni (#integrations) ---
-    "formats_title": "Cosa ottieni",
-    "formats_lead": "Un indirizzo tutto tuo, pronto da condividere, con tutto ciò che serve per essere trovato.",
-    "formats": [
-        {"icon": "lucide:file-code-2", "name": "Pagina web", "note": "quella che vedono i clienti"},
-        {"icon": "lucide:file-text", "name": "Testo semplice", "note": "la versione per l'AI"},
-        {"icon": "lucide:braces", "name": "Dati strutturati", "note": "per Google e i motori"},
-        {"icon": "lucide:sparkles", "name": "Indice per l'AI", "note": "llms.txt"},
-        {"icon": "lucide:bot", "name": "Regole di lettura", "note": "robots.txt"},
-        {"icon": "lucide:map", "name": "Mappa del sito", "note": "per l'indice"},
+    "subnote": "Servizio gestito da noi. Nessuno software da installare, nessun codice da scrivere.",
+    # --- "per chi è" ---
+    "audience_title": "Fatto su misura per la tua attività",
+    "audiences": ["Ristoranti", "Parrucchieri", "Studi professionali", "Palestre", "Artigiani", "Hotel"],
+    # --- benefici (problemi risolti) ---
+    "benefits_title": "Il problema che risolviamo",
+    "benefits": [
+        {"icon": "lucide:layout-template", "text": "Niente sito da gestire: compili un modulo."},
+        {"icon": "lucide:link-2", "text": "Una sola fonte di verità: prezzi e orari uguali per tutti."},
+        {"icon": "lucide:cpu", "text": "Dati che le macchine capiscono: scheda attività, FAQ e offerte strutturate."},
     ],
     # --- come funziona ---
+    "how_title": "Come funziona",
     "steps": [
-        {"n": "1", "title": "Compila il modulo", "text": "Raccontaci la tua attività in pochi campi."},
-        {"n": "2", "title": "La pubblichiamo", "text": "Creiamo la pagina sul tuo indirizzo."},
-        {"n": "3", "title": "Ti trovano", "text": "Chi cerca, anche con l'AI, ti trova."},
+        {"n": "1", "title": "Compila il modulo", "text": "Servizi, prezzi, FAQ e contatti della tua attività."},
+        {"n": "2", "title": "Pubblichiamo", "text": "Creiamo la pagina sul tuo indirizzo, in più formati."},
+        {"n": "3", "title": "Ti trovano", "text": "Google e gli assistenti AI leggono e consigliano i tuoi dati."},
     ],
-    # --- FAQ (#faq) ---
+    # --- cosa ottieni (formati) ---
+    "formats_title": "Cosa ottieni",
+    "formats_lead": "Un indirizzo tutto tuo, pronto da condividere.",
+    "formats": [
+        {"icon": "lucide:file-code-2", "name": "Pagina web", "note": "veloce, per i clienti"},
+        {"icon": "lucide:file-text", "name": "Testo semplice", "note": "per gli assistenti AI"},
+        {"icon": "lucide:braces", "name": "Dati strutturati", "note": "LocalBusiness, FAQ, offerte"},
+        {"icon": "lucide:map", "name": "Pronta per l'indice", "note": "sitemap e robots"},
+    ],
+    # --- anteprima (scheda demo, non screenshot) ---
+    "preview": {
+        "name": "Ristorante da Paperino",
+        "kind": "Ristorante · Bologna",
+        "desc": "Cucina di mare, pesce fresco ogni giorno.",
+        "price_range": "€€",
+        "hours": "Mar–Dom · 12:00–22:30",
+        "phone": "+39 051 222 333",
+        "offer_name": "Menu pranzo",
+        "offer_price": "15€",
+        "faq_q": "Accettate carte?",
+        "faq_a": "Sì, tutte.",
+    },
+    # --- FAQ ---
     "faq_title": "Domande frequenti",
-    "faq_lead": "Risposte brevi, senza tecnicismi.",
     "faqs": [
-        {
-            "q": "Che cos'è, in parole semplici?",
-            "a": "Un servizio che crea e pubblica la pagina della tua attività in una forma che sia le persone sia gli assistenti AI — come ChatGPT o Perplexity — capiscono e consigliano. Tu inserisci i dati, al resto pensiamo noi.",
-        },
-        {
-            "q": "Devo saper fare qualcosa di tecnico?",
-            "a": "No. Compili un modulo con le informazioni della tua attività; la pagina la creiamo e la mettiamo online noi.",
-        },
-        {
-            "q": "Dove finisce la mia pagina?",
-            "a": "Su un indirizzo tutto tuo, del tipo nome-attivita.tuodominio: pronto da condividere, mettere sui social o in vetrina.",
-        },
-        {
-            "q": "E se aggiungo un'offerta o cambio i prezzi?",
-            "a": "Modifichi il modulo e la pagina si aggiorna ovunque nello stesso momento, restando sempre coerente.",
-        },
+        {"q": "Dove esce la mia pagina?", "a": "Su un indirizzo tutto tuo, del tipo nome-attivita.tuodominio, pronto da condividere e mettere in vetrina."},
+        {"q": "Posso usare il mio dominio?", "a": "Ora la pagina nasce su un sottodominio gestito da noi; il collegamento di un dominio tuo è in arrivo."},
+        {"q": "Cosa garantite e cosa no?", "a": "Garantiamo una pagina corretta, veloce e con dati strutturati. La GEO aumenta le probabilità di essere consigliato dai motori AI, ma nessuno può promettere una posizione precisa."},
+        {"q": "Devo saper fare qualcosa di tecnico?", "a": "No. Compili un modulo con i dati della tua attività; la pagina la creiamo e la pubblichiamo noi."},
     ],
-    # --- badge Solnovo (marketplace) ---
+    # --- CTA finale (non ripete l'hero) ---
+    "final_cta_title": "Pubblica la tua prima pagina in 5 minuti",
+    "final_cta_btn": "Richiedi il tuo sito",
+    # --- badge Solnovo ---
     "solnovo_title": "LinkBayCMS è anche su Solnovo",
-    "solnovo_text": "Servizio presente sul marketplace di soluzioni digitali Solnovo.",
     "solnovo_url": "https://solnovo.it/solution/linkbaycms-marketing-seo--sol-1788795997242?ref=badge",
     "solnovo_badge": "https://solnovo.it/badges/solnovo-badge-light.svg",
     "footer_note": "servizio professionale per pagine web che leggono sia le persone sia l'intelligenza artificiale.",
@@ -125,15 +98,24 @@ CTX = {
 }
 
 
+def _render(name, **extra):
+    return render_template(name, **CTX, **extra)
+
+
 def landing_html():
     # Werkzeug aggiunge ; charset=utf-8 da solo per i text/*: mimetype secco.
-    return Response(render_template("main/landing.html", **CTX), mimetype="text/html")
+    return Response(_render("main/landing.html"), mimetype="text/html")
 
 
 def landing_md():
-    # `base_url` dal config (il .md non ha url_for _external affidabile dietro
-    # dispatcher); è la stessa base usata dall'HTML via config.APP_BASE_URL.
     from flask import current_app
 
-    ctx = dict(CTX, base_url=current_app.config.get("APP_BASE_URL", "").rstrip("/"))
-    return Response(render_template("main/landing.md", **ctx), mimetype="text/markdown")
+    base = current_app.config.get("APP_BASE_URL", "").rstrip("/")
+    return Response(_render("main/landing.md", base_url=base), mimetype="text/markdown")
+
+
+def landing_llms():
+    from flask import current_app
+
+    base = current_app.config.get("APP_BASE_URL", "").rstrip("/")
+    return Response(_render("main/llms.txt", base_url=base), mimetype="text/plain")
