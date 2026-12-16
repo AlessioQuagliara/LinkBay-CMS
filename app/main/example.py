@@ -80,7 +80,8 @@ _SAMPLES = {"": RISTORANTE, "/parrucchiere": PARRUCCHIERE}
 
 
 def _base(path: str) -> str:
-    return request.url_root.rstrip("/") + "esempio" + path
+    # url_root finisce con "/", ma aggiungiamo esplicito lo slash prima di "esempio".
+    return request.url_root.rstrip("/") + "/esempio" + path
 
 
 def example(path: str = "", fmt: str = "html"):

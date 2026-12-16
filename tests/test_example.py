@@ -11,6 +11,9 @@ def test_esempio_ristornate(client):
     assert "application/ld+json" in body
     # il CSS deve essere servito sotto /static/ (bug noto: link senza prefisso)
     assert 'href="' + "/static/css/geo-" in body or "static/css/geo-" in body
+    # i link del piè di pagina devono avere lo slash: mai "...comesempio/..."
+    assert "comesempio" not in body
+    assert "/esempio/index.md" in body and "/esempio/llms.txt" in body
 
 
 def test_esempio_markdown_version(client):

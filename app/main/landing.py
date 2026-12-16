@@ -40,7 +40,14 @@ CTX = {
     "subnote": "Gratis. Nessuna carta. Nessun codice da scrivere.",
     # --- "per chi è" (tag semplici, non bottoni) ---
     "audience_title": "Pensato per",
-    "audiences": ["Ristoranti", "Parrucchieri", "Studi professionali", "Palestre", "Artigiani", "Hotel"],
+    "audiences": [
+        {"label": "Ristoranti", "icon": "lucide:utensils"},
+        {"label": "Parrucchieri", "icon": "lucide:scissors"},
+        {"label": "Studi professionali", "icon": "lucide:briefcase"},
+        {"label": "Palestre", "icon": "lucide:dumbbell"},
+        {"label": "Artigiani", "icon": "lucide:hammer"},
+        {"label": "Hotel", "icon": "lucide:bed-double"},
+    ],
     # --- benefici (problemi risolti), titolo dal punto di vista del lettore ---
     "benefits_title": "Una pagina, una sola verità",
     "benefits_lead": "Il sito lo facciamo noi: tu curi solo i contenuti.",

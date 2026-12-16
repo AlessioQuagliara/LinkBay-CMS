@@ -4,7 +4,7 @@
 
 {{ subnote }}
 
-**{{ audience_title }}:** {{ audiences | join(", ") }}.
+**{{ audience_title }}:** {{ audiences | map(attribute='label') | join(", ") }}.
 
 ## {{ benefits_title }}
 {{ benefits_lead }}

@@ -31,7 +31,7 @@ non è open source e non si auto-ospita.
 {% endfor %}
 
 ## Per chi è
-{{ audiences | join(", ") }}
+{{ audiences | map(attribute='label') | join(", ") }}
 
 ## Guida
 - Cos'è la GEO: {{ base_url }}/cos-e-la-geo
