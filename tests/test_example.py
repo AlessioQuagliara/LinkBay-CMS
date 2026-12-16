@@ -9,6 +9,8 @@ def test_esempio_ristornate(client):
     assert "Ristorante da Paperino" in body
     assert "Menu pranzo" in body
     assert "application/ld+json" in body
+    # il CSS deve essere servito sotto /static/ (bug noto: link senza prefisso)
+    assert 'href="' + "/static/css/geo-" in body or "static/css/geo-" in body
 
 
 def test_esempio_markdown_version(client):

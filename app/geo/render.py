@@ -238,9 +238,9 @@ def render_page(site, base_url: str) -> Rendered:
         "ctx": ctx,
         "jsonld": jsonld,
         "slug": site.slug,
-        # il CSS vive sull'host app (i tenant non servono /static): URL assoluto,
-        # nome con hash, Cache-Control: immutable (vedi config.GEO_CSS_FILE).
-        "css_url": (current_app.config.get("APP_BASE_URL") or "").rstrip("/") + "/"
+        # il CSS vive sull'host app (i tenant non servono /static): URL assoluto
+        # sotto /static/, nome con hash, Cache-Control: immutable (config.GEO_CSS_FILE).
+        "css_url": (current_app.config.get("APP_BASE_URL") or "").rstrip("/") + "/static/"
         + current_app.config.get("GEO_CSS_FILE", "css/geo.css"),
         "type_label": ctx.business_type_label,
         "year": datetime.now(timezone.utc).year,
