@@ -66,6 +66,37 @@ def business_type_for_schema(schema_type: str | None) -> str:
     return _SCHEMA_BUSINESS.get(schema_type, "local")
 
 
+# ---------------------------------------------------------------- temi & palette
+# I temi cambiano SOLO il layout HTML; Markdown/JSON-LD restano identici
+# (parità, principio GEO #1). Ogni palette è un set di variabili CSS: così un
+# SOGL file di CSS compilato (classi con var(--x)) serve tutte le combinazioni.
+PALETTES: dict[str, dict[str, str]] = {
+    "rosso":    {"bg": "#f8fafc", "surface": "#ffffff", "fg": "#0f172a", "muted": "#475569", "accent": "#ff5758", "on_accent": "#ffffff", "border": "#e2e8f0"},
+    "arancio":  {"bg": "#fff7ed", "surface": "#ffffff", "fg": "#1c1917", "muted": "#57534e", "accent": "#ea580c", "on_accent": "#ffffff", "border": "#fed7aa"},
+    "verde":    {"bg": "#f0fdf4", "surface": "#ffffff", "fg": "#052e16", "muted": "#4d7c5a", "accent": "#16a34a", "on_accent": "#ffffff", "border": "#bbf7d0"},
+    "blu":      {"bg": "#eff6ff", "surface": "#ffffff", "fg": "#0f172a", "muted": "#334155", "accent": "#2563eb", "on_accent": "#ffffff", "border": "#bfdbfe"},
+    "viola":    {"bg": "#faf5ff", "surface": "#ffffff", "fg": "#1e1b1b", "muted": "#6b7280", "accent": "#7c3aed", "on_accent": "#ffffff", "border": "#e9d5ff"},
+    "notte":    {"bg": "#0b1020", "surface": "#131a2b", "fg": "#e5e7eb", "muted": "#9aa4b2", "accent": "#ff5758", "on_accent": "#ffffff", "border": "#26324d"},
+}
+
+# key -> (etichetta, layout). `palettes` = quelle offerte per quel tema.
+THEMES: dict[str, dict] = {
+    "classico":  {"label": "Classico",   "palettes": ["rosso", "arancio", "verde", "blu", "viola", "notte"]},
+    "vetrina":   {"label": "Vetrina",    "palettes": ["rosso", "arancio", "verde", "blu", "viola", "notte"]},
+    "essenziale": {"label": "Essenziale", "palettes": ["rosso", "blu", "notte"]},
+}
+DEFAULT_THEME = "classico"
+
+
+def palette_vars(name: str) -> dict[str, str]:
+    """Variabili CSS di una palette (fallback: rosso)."""
+    return PALETTES.get(name, PALETTES["rosso"])
+
+
+def theme_meta(key: str) -> dict:
+    return THEMES.get(key, THEMES[DEFAULT_THEME])
+
+
 def _clean_text(value: str) -> str:
     """Plain text: niente tag, niente caratteri di controllo."""
     value = re.sub(r"<[^>]*>", "", value)
@@ -186,6 +217,15 @@ class SiteData(_Clean):
     # Tipo Schema.org concreto (Restaurant, HairSalon, ...). Quando presente
     # vince su business_type nel @type JSON-LD; business_type ne deriva.
     schema_type: str | None = Field(default=None, max_length=40)
+
+    # Aspetto (cambia solo l'HTML; MD/JSON-LD restano identici).
+    theme: Literal["classico", "vetrina", "essenziale"] = DEFAULT_THEME
+    palette: str = "rosso"
+
+    @field_validator("palette")
+    @classmethod
+    def _palette(cls, v: str) -> str:
+        return v if v in PALETTES else "rosso"
 
     @field_validator("schema_type")
     @classmethod

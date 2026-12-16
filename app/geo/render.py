@@ -14,7 +14,7 @@ from pathlib import Path
 from flask import current_app
 from jinja2 import Environment, FileSystemLoader
 
-from app.geo.schema import SiteData, SCHEMA_VERSION
+from app.geo.schema import SCHEMA_VERSION, SiteData, palette_vars
 
 _TEMPLATE_DIR = Path(__file__).parent / "templates"
 
@@ -69,6 +69,9 @@ class PageContext:
     offers: list[dict] = field(default_factory=list)
     faqs: list[dict] = field(default_factory=list)
     links: list[dict] = field(default_factory=list)
+    theme: str = "classico"
+    palette: str = "rosso"
+    css_vars: dict = field(default_factory=dict)  # --bg,--surface,--fg,--muted,--accent,--on-accent,--border
 
 
 def build_context(site, base_url: str) -> PageContext:
@@ -112,6 +115,9 @@ def build_context(site, base_url: str) -> PageContext:
         ],
         faqs=[{"q": f.question, "a": f.answer} for f in data.faqs],
         links=[{"label": l.label, "url": l.url} for l in data.links],
+        theme=data.theme,
+        palette=data.palette,
+        css_vars=palette_vars(data.palette),
     )
 
 
@@ -244,6 +250,8 @@ def render_page(site, base_url: str) -> Rendered:
         + current_app.config.get("GEO_CSS_FILE", "css/geo.css"),
         "type_label": ctx.business_type_label,
         "year": datetime.now(timezone.utc).year,
+        # logo servito dal route pubblico /logo del tenant (cache-bust su updated_at)
+        "logo_url": (base_url.rstrip("/") + "/logo") if getattr(site, "logo", None) else None,
     }
     html = _env.get_template("page.html.j2").render(**ctx_dict)
     md = _env.get_template("page.md.j2").render(**ctx_dict)

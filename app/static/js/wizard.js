@@ -163,6 +163,27 @@
       });
     }
 
+    // ---------- tema → palette ammesse ----------
+    var themeSel = document.getElementById("theme-select");
+    var paletteSel = form.querySelector('select[name="palette"]');
+    function syncPalettes() {
+      if (!themeSel || !paletteSel) return;
+      var opt = themeSel.options[themeSel.selectedIndex];
+      var allowed = ((opt && opt.getAttribute("data-palettes")) || "").split(",").filter(Boolean);
+      Array.prototype.forEach.call(paletteSel.options, function (o) {
+        var ok = !allowed.length || allowed.indexOf(o.value) !== -1;
+        o.disabled = !ok; o.hidden = !ok;
+      });
+      var sel = paletteSel.selectedOptions[0];
+      if (!sel || sel.disabled) {
+        for (var i = 0; i < paletteSel.options.length; i++) {
+          if (!paletteSel.options[i].disabled) { paletteSel.value = paletteSel.options[i].value; break; }
+        }
+      }
+    }
+    if (themeSel) themeSel.addEventListener("change", syncPalettes);
+    syncPalettes();
+
     show(0);
   });
 })();

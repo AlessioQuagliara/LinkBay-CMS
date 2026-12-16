@@ -23,7 +23,7 @@
   {% endif %}
 </div>
 
-<form id="siteForm" method="post" action="{{ action }}" class="mt-6" autocomplete="off" data-domain="{{ public_base }}">
+<form id="siteForm" method="post" action="{{ action }}" enctype="multipart/form-data" class="mt-6" autocomplete="off" data-domain="{{ public_base }}">
   <style>.js-on .wizard-step:not(.active){display:none}</style>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if site %}<input type="hidden" name="slug" value="{{ slug }}">{% endif %}
@@ -90,6 +90,36 @@
         <span class="label-text font-semibold">{{ _("Descrizione") }} <span class="label-text-alt inline">{{ _("(facoltativo)") }}</span></span>
         <textarea class="textarea textarea-bordered min-h-28" name="description" maxlength="3000">{{ d.get('description','') }}</textarea>
       </label>
+
+      <div class="divider my-1 text-left text-xs uppercase text-base-content/50">{{ _("Aspetto") }}</div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="form-control w-full">
+          <span class="label-text font-semibold">{{ _("Logo") }} <span class="label-text-alt inline">{{ _("(facoltativo)") }}</span></span>
+          <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/gif" class="file-input file-input-bordered w-full">
+          <span class="label-text-alt">
+            {% if has_logo %}PNG/JPEG/WebP/GIF · max 300 KB · <a class="link" href="{{ url_for('dashboard.site_logo', site_id=site.id) }}" target="_blank" rel="noopener">{{ _("attuale") }}</a>{% else %}PNG/JPEG/WebP/GIF · max 300 KB. {% endif %}
+            {{ _("Serve anche da favicon.") }}
+          </span>
+        </label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="form-control w-full">
+            <span class="label-text font-semibold">{{ _("Tema (layout)") }}</span>
+            <select id="theme-select" class="select select-bordered" name="theme">
+              {% for key, meta in themes.items() %}
+              <option value="{{ key }}" data-palettes="{{ meta.palettes | join(',') }}" {{ "selected" if d.get('theme','classico') == key }}>{{ meta.label }}</option>
+              {% endfor %}
+            </select>
+          </label>
+          <label class="form-control w-full">
+            <span class="label-text font-semibold">{{ _("Palette") }}</span>
+            <select class="select select-bordered" name="palette">
+              {% for key in palettes %}
+              <option value="{{ key }}" {{ "selected" if d.get('palette','rosso') == key }}>{{ key|capitalize }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+      </div>
     </div></div>
   </section>
 

@@ -11,6 +11,7 @@ from datetime import datetime, timedelta, timezone
 
 from flask import (
     Blueprint,
+    Response,
     abort,
     current_app,
     flash,
@@ -27,12 +28,23 @@ from app.extensions import db
 from app.geo.hosts import site_url_for
 from app.geo.render import build_jsonld, invalidate_cache, render_page
 from app.geo.schema import (
+    PALETTES,
     SCHEMA_TYPE_GROUPS,
     SCHEMA_VERSION,
+    THEMES,
     business_type_for_schema,
     validate_site_data,
     validate_slug,
 )
+
+MAX_LOGO_BYTES = 300 * 1024
+# Solo raster: niente SVG (un /logo SVG aperto in browser può eseguire script).
+_IMAGE_MAGIC = {
+    b"\x89PNG\r\n\x1a\n": "image/png",
+    b"\xff\xd8\xff": "image/jpeg",
+    b"GIF87a": "image/gif",
+    b"GIF89a": "image/gif",
+}
 from app.models import BotHitDaily, ReservedSlug, Site
 from app.models.reserved_slug import DEFAULT_RESERVED
 
@@ -111,8 +123,15 @@ def site_new():
         if Site.query.filter_by(slug=slug).first():
             errors.append(_("That subdomain is already taken."))
         errors += _validate_data(data)
+        logo = None
+        try:
+            logo = _process_logo_upload()
+        except ValueError as exc:
+            errors.append(str(exc))
         if not errors:
             site = Site(user_id=current_user.id, slug=slug, data=data, schema_version=SCHEMA_VERSION)
+            if logo:
+                site.logo, site.logo_mime = logo
             db.session.add(site)
             db.session.commit()
             invalidate_cache(site.id)
@@ -130,6 +149,7 @@ def site_new():
         public_base=current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
         schema_types=SCHEMA_TYPE_GROUPS,
         schema_type_default=data.get("schema_type") or "LocalBusiness",
+        themes=THEMES, palettes=PALETTES, has_logo=False,
         **_pad_collection_rows(data),
     )
 
@@ -154,12 +174,16 @@ def site_edit(site_id: int):
     if request.method == "POST":
         data = _collect_form(request.form)
         errors = _validate_data(data)
+        logo = None
+        try:
+            logo = _process_logo_upload()
+        except ValueError as exc:
+            errors.append(str(exc))
         if not errors:
             site.data = data
             site.schema_version = SCHEMA_VERSION
-            # L'onupdate aggiorna updated_at, che è parte della chiave di
-            # cache: il prossimo render ricalcola da solo. invalidate_cache()
-            # è una belt-and-suspenders esplicita.
+            if logo:
+                site.logo, site.logo_mime = logo
             db.session.commit()
             invalidate_cache(site.id)
             flash(_("Site saved."), "success")
@@ -176,6 +200,7 @@ def site_edit(site_id: int):
         public_base=current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
         schema_types=SCHEMA_TYPE_GROUPS,
         schema_type_default=data.get("schema_type") or _DEFAULT_SCHEMA_BY_BT.get(data.get("business_type", "local"), "LocalBusiness"),
+        themes=THEMES, palettes=PALETTES, has_logo=bool(site.logo),
         **_pad_collection_rows(data),
     )
 
@@ -256,6 +281,24 @@ def site_stats(site_id: int):
     )
 
 
+@dashboard_bp.route("/sites/<int:site_id>/logo")
+@login_required
+def site_logo(site_id: int):
+    """Anteprima logo in dashboard (il pubblico lo serve su /logo sul tenant)."""
+    import base64
+
+    site = _owned_site_or_404(site_id)
+    if not site.logo:
+        abort(404)
+    try:
+        data = base64.b64decode(site.logo)
+    except Exception:  # noqa: BLE001
+        abort(404)
+    resp = Response(data, mimetype=site.logo_mime or "image/png")
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 # ---------------------------------------------------------------- form → data
 
 _WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
@@ -298,6 +341,13 @@ def _collect_form(form) -> dict:
     }
     if schema_type:
         data["schema_type"] = schema_type
+    # Aspetto: tema/palette con fallback sicuro (il selettore nel form li limita).
+    th = g("theme")
+    if th in THEMES:
+        data["theme"] = th
+    pal = g("palette")
+    if pal in PALETTES:
+        data["palette"] = pal
 
     address = {k: g(f"address_{k}") for k in ("street", "locality", "region", "postal_code", "country")}
     if any(address.values()):
@@ -336,6 +386,33 @@ def _collect_form(form) -> dict:
         data["links"] = links
 
     return data
+
+
+def _process_logo_upload():
+    """Logo dal <input name="logo">. Ritorna:
+       - None → nessun file, mantieni l'eventuale logo esistente;
+       - (base64:str, mime:str) → nuovo logo;
+       Solleva ValueError con messaggio leggibile se il file è invalido."""
+    f = request.files.get("logo")
+    if f is None or not (f.filename or "").strip():
+        return None
+    raw = f.read(MAX_LOGO_BYTES + 1)
+    if not raw:
+        return None
+    if len(raw) > MAX_LOGO_BYTES:
+        raise ValueError("Logo troppo grande: massimo 300 KB.")
+    mime = None
+    for magic, m in _IMAGE_MAGIC.items():
+        if raw.startswith(magic):
+            mime = m
+            break
+    if mime is None and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP":
+        mime = "image/webp"
+    if mime is None:
+        raise ValueError("Formato non supportato: usa PNG, JPEG, WebP o GIF.")
+    import base64
+
+    return base64.b64encode(raw).decode("ascii"), mime
 
 
 def _validate_data(data: dict) -> list[str]:

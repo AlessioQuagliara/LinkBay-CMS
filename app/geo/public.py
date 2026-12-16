@@ -132,6 +132,24 @@ def sitemap_xml():
     return _conditional(_etag_of(body), body, "application/xml", {})
 
 
+@public_bp.route("/logo")
+def logo():
+    """Logo dell'attività (base64 in DB), servito sul sottodominio del tenant:
+    usato come favicon e intestazione. 404 se il sito non ha logo."""
+    import base64
+
+    site, _ = _current_site()
+    if not site.logo:
+        abort(404)
+    try:
+        data = base64.b64decode(site.logo)
+    except Exception:  # noqa: BLE001 — dato corrotto: meglio 404 che 500
+        abort(404)
+    resp = Response(data, mimetype=site.logo_mime or "image/png")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
+
+
 def _etag_of(body: str) -> str:
     import hashlib
 

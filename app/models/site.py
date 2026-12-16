@@ -25,6 +25,11 @@ class Site(db.Model):
     # migrazioni/validazioni differite in futuro (vedi app/geo/schema.py).
     schema_version = db.Column(db.Integer, nullable=False, default=1)
 
+    # Logo dell'attività: base64 (no filesystem → sopravvive ai rebuild e
+    # funziona con più worker). Servito via /logo e usato come favicon.
+    logo = db.Column(db.Text, nullable=True)
+    logo_mime = db.Column(db.String(40), nullable=True)
+
     # "active" = servita; "suspended" = 404 (anti-abusi, senza cancellare).
     status = db.Column(db.String(20), nullable=False, default="active")
 
