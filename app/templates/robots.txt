@@ -6,4 +6,8 @@ Disallow: /gsc/
 Disallow: /auth/login
 Disallow: /auth/logout
 
+# AI Documentation
+Allow: /llms.txt
+Allow: /llms-full.txt
+
 Sitemap: {{ sitemap_url }}

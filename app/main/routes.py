@@ -7,7 +7,7 @@ Python-Markdown e messi in cache: editarli non richiede toccare il codice.
 """
 from pathlib import Path
 
-from flask import Blueprint, redirect, render_template, request, session, url_for
+from flask import Blueprint, Response, redirect, render_template, request, session, url_for
 from flask_login import current_user
 
 from app.i18n import SUPPORTED_LOCALES
@@ -15,6 +15,7 @@ from app.i18n import SUPPORTED_LOCALES
 main_bp = Blueprint("main", __name__)
 
 _CONTENT_DIR = Path(__file__).resolve().parent.parent / "content"
+_PUBLIC_TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates" / "public"
 # "extra" = tabelle, liste ordinate, ecc.; niente raw HTML dai Markdown.
 _MD_EXTENSIONS = ["extra", "sane_lists"]
 _md_cache: dict[str, str] = {}
@@ -39,6 +40,29 @@ def healthz():
     """Healthcheck per il deploy (deploy.sh) e monitoraggi locali: niente DB,
     niente auth — risponde solo che il processo è vivo e fa routing."""
     return "ok", 200, {"Content-Type": "text/plain; charset=utf-8"}
+
+
+def _public_text_file(filename: str) -> Response:
+    """Serve un file testuale statico di ``app/templates/public/`` con gli
+    header adatti ai crawler AI (Content-Type esplicito + cache di 24 ore)."""
+    body = (_PUBLIC_TEMPLATES_DIR / filename).read_text(encoding="utf-8")
+    return Response(
+        body,
+        headers={
+            "Content-Type": "text/plain; charset=utf-8",
+            "Cache-Control": "public, max-age=86400",
+        },
+    )
+
+
+@main_bp.route("/llms.txt")
+def llms_txt():
+    return _public_text_file("llms.txt")
+
+
+@main_bp.route("/llms-full.txt")
+def llms_full_txt():
+    return _public_text_file("llms-full.txt")
 
 
 @main_bp.route("/lang/<code>")

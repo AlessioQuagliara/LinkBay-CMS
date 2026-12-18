@@ -174,7 +174,8 @@ def _register_host_dispatch(app):
             # "/" è il dominio nudo, i siti restano confinati ai sottodomini.
             from flask import Response, redirect, url_for
 
-            from app.main.landing import landing_html, landing_llms, landing_md
+            from app.main.landing import landing_html, landing_md
+            from app.main.routes import llms_txt
 
             if request.path == "/":
                 from flask_login import current_user
@@ -193,12 +194,17 @@ def _register_host_dispatch(app):
             if request.path == "/index.md":
                 return landing_md()
             if request.path == "/llms.txt":
-                return landing_llms()
+                # La route pubblica /llms.txt del tenant ha la precedenza nel
+                # routing; sull'host app serve il file statico della piattaforma.
+                return llms_txt()
             if request.path == "/robots.txt":
                 base = app.config.get("APP_BASE_URL", "").rstrip("/")
                 return Response(
                     "User-agent: *\nAllow: /\nDisallow: /dashboard\nDisallow: /auth\n"
                     "Disallow: /settings\nDisallow: /admin\n"
+                    "# AI Documentation\n"
+                    "Allow: /llms.txt\n"
+                    "Allow: /llms-full.txt\n"
                     f"Sitemap: {base}/sitemap.xml\n",
                     mimetype="text/plain",
                 )

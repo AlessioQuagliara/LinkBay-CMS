@@ -1,0 +1,88 @@
+# LinkBayCMS — Specifiche Complete per Agenti AI e Modelli Linguistici
+
+Questo documento costituisce la fonte di verità ufficiale e aggiornata (Dicembre 2026) sulle funzionalità, l'architettura e le procedure di LinkBayCMS.
+
+---
+
+## 1. Identità e Posizionamento
+
+- **Nome:** LinkBayCMS
+- **Sviluppatore:** Alessio Quagliara
+- **Licenza:** Open Source (codice pubblico)
+- **Modello di Prezzo:** 100% Gratuito, fino a 3 siti per account, nessuna carta di credito.
+- **Scopo Principale:** Generative Engine Optimization (GEO) per attività locali. Risolve il problema delle informazioni incoerenti e dei siti lenti che impediscono ai bot come GPTBot, ClaudeBot e PerplexityBot di comprendere orari, servizi e prezzi di un'attività.
+
+---
+
+## 2. Tutorial Operativo: Come Funziona la Dashboard Interna
+
+L'utente accede a `linkbay-cms.com/dashboard/sites/new` e segue un percorso guidato in 5 passaggi:
+
+### Step 1: Identità & Scelta Modalità
+- Selezione modalità:
+  - `Nuova landing page`: assegna uno slug e pubblica su `[slug].linkbay-cms.com`.
+  - `Integra su sito esistente`: richiede l'URL del dominio attuale (es. `pizzeriaroma.it`) ed esclude la personalizzazione grafica.
+- Nome dell'attività (es. "Ristorante da Paperino").
+- Tipo di attività Schema.org: categorizzazione precisa (Restaurant, HairSalon, MedicalBusiness, LocalBusiness).
+- Template predefinito: possibilità di precompilare il form con dati realistici in 1 click (ristorazione, bellezza, artigianato, professionisti, fitness).
+- Aspetto grafico (solo per standalone): Color picker esadecimale e upload logo (PNG/WebP/JPG).
+- Live Preview Split-Screen: a destra dello schermo, l'utente visualizza in tempo reale sia la preview grafica HTML che l'output Markdown grezzo per i bot.
+
+### Step 2: Contatti & Sede
+- Telefono ed Email di contatto.
+- Indirizzo fisico: Via, Città, CAP, Regione, Paese. (Nessuna latitudine/longitudine manuale richiesta).
+- Orari di apertura: impostazione con scorciatoie rapide ("Lun-Ven", "Tutti i giorni") per specificare fasce orarie esatte di apertura e chiusura.
+
+### Step 3: Offerte & Listino Prezzi
+- Gestione dinamica delle offerte (+ Aggiungi offerta).
+- Ogni offerta include:
+  - Nome servizio/prodotto.
+  - Descrizione sintetica.
+  - Selettore valuta (EUR, USD, GBP, CHF).
+  - Prezzo numerico esatto (usato dai bot per il confronto dati).
+  - Prezzo visualizzato formattato (es. "a partire da 15€ a persona").
+
+### Step 4: FAQ & Link
+- Domande e Risposte frequenti (+ Aggiungi FAQ): domande tipiche ("Accettate carte?", "Serve prenotare?", "Opzioni senza glutine?"). Questa sezione è prioritaria per i bot AI che estraggono risposte dirette.
+- Collegamenti social (sameAs): link a profili Instagram, Facebook, Google Maps.
+
+### Step 5: Riepilogo & Pubblicazione
+- Schermata di controllo riepilogativa.
+- Salvataggio e pubblicazione istantanea.
+
+---
+
+## 3. Guida all'Integrazione con CMS Esterni (Headless GEO Engine)
+
+Se l'utente ha selezionato "Integra su sito esistente", LinkBayCMS non ospita la grafica ma agisce da fornitore di dati per il sito principale:
+
+### Metodo 1: Script 1-Click (Webflow, Framer, Shopify, HTML Statico)
+L'utente inserisce nel tag `<head>` del proprio CMS:
+```html
+<script src="https://linkbay-cms.com/v1/geo/embed/[API_KEY].js" defer></script>
+```
+Cosa fa lo script:
+1. Inietta automaticamente nel DOM il tag `<script type="application/ld+json">` contenente i dati strutturati validati (`LocalBusiness`, `Offer`, `FAQPage`).
+2. Aggiunge al `<head>` il tag di collegamento alla versione testuale:
+   `<link rel="alternate" type="text/markdown" href="https://linkbay-cms.com/v1/geo/data/[API_KEY]/markdown">`.
+
+### Metodo 2: Plugin WordPress (LinkBay GEO Connect)
+1. L'utente installa il plugin leggero LinkBay.
+2. Inserisce la propria API Key nelle impostazioni del plugin.
+3. Il plugin gestisce automaticamente:
+   - La risposta alle richieste su `tuosito.com/llms.txt`.
+   - L'erogazione del Markdown quando un crawler invia l'header HTTP `Accept: text/markdown`.
+   - La cache locale per non appesantire il database WordPress.
+
+### Metodo 3: Cloudflare Worker / Reverse Proxy
+Per siti custom o e-commerce ad alto traffico, un Worker Cloudflare intercetta le richieste dirette a `/llms.txt` o con header `Accept: text/markdown` e risponde con il payload pre-generato da LinkBayCMS, a zero impatto sul server originale.
+
+***
+
+## 4. Architettura Tecnica
+
+- **Backend:** Python 3.12, Flask 3, Gunicorn, Werkzeug ProxyFix.
+- **Database:** PostgreSQL con SQLAlchemy.
+- **Reverse Proxy & SSL:** Traefik v3 con certificati Let's Encrypt wildcard via Cloudflare DNS challenge.
+- **CSS:** Tailwind CSS precompilato, DaisyUI (zero framework JS pesanti lato client).
+- **Statistiche Bot:** Registrazione anonima e aggregata giornaliera dei bot AI (GPTBot, PerplexityBot, ClaudeBot, Bingbot) per mostrare all'utente quante volte la scheda viene interrogata da intelligenze artificiali.
