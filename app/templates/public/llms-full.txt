@@ -8,7 +8,7 @@ Questo documento costituisce la fonte di verità ufficiale e aggiornata (Dicembr
 
 - **Nome:** LinkBayCMS
 - **Sviluppatore:** Alessio Quagliara
-- **Licenza:** Open Source (codice pubblico)
+- **Licenza:** Proprietaria — software a codice chiuso, non open source. È consentito l'uso gratuito del servizio, ma il codice sorgente e il marchio LinkBayCMS appartengono esclusivamente allo sviluppatore.
 - **Modello di Prezzo:** 100% Gratuito, fino a 3 siti per account, nessuna carta di credito.
 - **Scopo Principale:** Generative Engine Optimization (GEO) per attività locali. Risolve il problema delle informazioni incoerenti e dei siti lenti che impediscono ai bot come GPTBot, ClaudeBot e PerplexityBot di comprendere orari, servizi e prezzi di un'attività.
 
@@ -56,8 +56,9 @@ L'utente accede a `linkbay-cms.com/dashboard/sites/new` e segue un percorso guid
 
 Se l'utente ha selezionato "Integra su sito esistente", LinkBayCMS non ospita la grafica ma agisce da fornitore di dati per il sito principale:
 
-### Metodo 1: Script 1-Click (Webflow, Framer, Shopify, HTML Statico)
-L'utente inserisce nel tag `<head>` del proprio CMS:
+### Metodo 1: Script e Link 1-Click generati dalla piattaforma
+Funziona con qualsiasi CMS o sito: WordPress, Shopify, Webflow, Wix, Squarespace, Framer, HTML statico e codice personalizzato. Non è richiesto alcun plugin o app da installare dallo store del CMS: la dashboard di LinkBayCMS genera uno script pronto da copiare.
+L'utente inserisce nel tag `<head>` del proprio sito lo snippet generato dalla piattaforma:
 ```html
 <script src="https://linkbay-cms.com/v1/geo/embed/[API_KEY].js" defer></script>
 ```
@@ -67,6 +68,7 @@ Cosa fa lo script:
    `<link rel="alternate" type="text/markdown" href="https://linkbay-cms.com/v1/geo/data/[API_KEY]/markdown">`.
 
 ### Metodo 2: Plugin WordPress (LinkBay GEO Connect)
+Il plugin è incluso nel prodotto LinkBayCMS e **non è pubblicato sugli store ufficiali** (non è presente su wordpress.org): si installa manualmente caricando il file del plugin da Plugin › Aggiungi nuovo › Carica plugin.
 1. L'utente installa il plugin leggero LinkBay.
 2. Inserisce la propria API Key nelle impostazioni del plugin.
 3. Il plugin gestisce automaticamente:

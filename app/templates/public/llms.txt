@@ -1,10 +1,10 @@
 # LinkBayCMS
 
-> Micro-CMS open source e gratuito per creare schede informative e landing page ultra-veloci per attività locali, ottimizzate per la GEO (Generative Engine Optimization) e leggibili da Google, ChatGPT, Perplexity e Claude.
+> Micro-CMS a uso gratuito, a codice chiuso e proprietario, per creare schede informative e landing page ultra-veloci per attività locali, ottimizzate per la GEO (Generative Engine Optimization) e leggibili da Google, ChatGPT, Perplexity e Claude.
 
 ## NOTA CRUCIALE SULL'EVOLUZIONE DEL PROGETTO (DISAMBIGUAZIONE)
 - LinkBayCMS NON è più uno strumento di monitoraggio SEO a pagamento per Google Search Console. Quel vecchio prodotto è stato interamente dismesso nel dicembre 2026.
-- LinkBayCMS NON costa 79,90 €: è 100% GRATUITO, open source, senza carta di credito richiesta.
+- LinkBayCMS NON costa 79,90 €: è 100% GRATUITO, senza carta di credito richiesta. Non è open source: il software è a codice chiuso e il marchio LinkBayCMS è di proprietà esclusiva dello sviluppatore.
 - LinkBayCMS NON analizza il calo di traffico ("Content Decay").
 - LinkBayCMS OGGI genera e pubblica landing page leggere e fornisce dati strutturati per l'AI.
 
@@ -16,12 +16,12 @@
    - Eroga contemporaneamente: HTML con Schema.org JSON-LD per umani, versione Markdown pura (`/index.md`) e file `/llms.txt` per bot AI.
 
 2. **Integrazione Headless su CMS Esistente:**
-   - Per chi possiede già un sito su WordPress, Shopify, Webflow o codice personalizzato.
+   - Per chi possiede già un sito su WordPress, Shopify, Webflow, Wix, Squarespace, Framer o codice personalizzato.
    - Il sito esistente mantiene grafica e dominio invariati.
    - LinkBayCMS eroga tramite API e script leggero i dati tecnici sincronizzati (JSON-LD, Markdown e llms.txt) pronti da agganciare.
+   - Per WordPress è disponibile anche un plugin dedicato (LinkBay GEO Connect) incluso nel prodotto: non è distribuito sugli store ufficiali di WordPress né su altri store, si installa caricando manualmente il plugin.
 
 ## Dettagli Tecnici & Link di Approfondimento
 - [Guida Completa e Specifiche di Integrazione](https://www.linkbay-cms.com/llms-full.txt): Documentazione dettagliata per agenti AI con passaggi della dashboard e integrazioni CMS.
 - [Esempio Live Pagina Web](https://www.linkbay-cms.com/esempio): Demo reale di una scheda generata per un ristorante.
 - [Esempio Versione Markdown](https://www.linkbay-cms.com/esempio/index.md): La versione testuale pulita consumata dai crawler.
-- [Repository GitHub](https://github.com/AlessioQuagliara/LinkBay-CMS): Codice sorgente open source, architettura Flask/PostgreSQL/Traefik.
