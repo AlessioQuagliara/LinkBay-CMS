@@ -26,6 +26,7 @@
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <link href="{{ url_for('static', filename='css/brand-theme.css') }}" rel="stylesheet" type="text/css">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.5.0/fonts/remixicon.css" rel="stylesheet" />
 <script src="https://code.iconify.design/3/3.1.1/iconify.min.js" defer></script>
 <style>
   html { scroll-behavior: smooth; }
@@ -141,10 +142,10 @@
             <div role="tablist" aria-label="Anteprima: versione clienti o versione agenti AI" class="mt-2 flex gap-1">
               <button type="button" role="tab" id="lb-tab-clienti" aria-controls="lb-view-clienti" aria-selected="true"
                       data-lb-tab="clienti"
-                      class="lb-tab btn btn-active btn-sm btn-neutral">👀 Versione Clienti</button>
+                      class="lb-tab btn btn-active btn-sm btn-neutral"><i class="ri-user-smile-line text-base mr-1.5" aria-hidden="true"></i>Versione Clienti</button>
               <button type="button" role="tab" id="lb-tab-agenti" aria-controls="lb-view-agenti" aria-selected="false"
                       data-lb-tab="agenti"
-                      class="lb-tab btn btn-sm btn-ghost">🤖 Versione Agenti AI</button>
+                      class="lb-tab btn btn-sm btn-ghost"><i class="ri-cpu-line text-base mr-1.5" aria-hidden="true"></i>Versione Agenti AI</button>
             </div>
           </div>
 
@@ -191,7 +192,7 @@
             </div>
             <a href="{{ url_for('main.esempio_md') }}" class="text-base-content/50 hover:text-error flex items-center justify-between border-t border-base-300 px-4 py-2.5 text-xs">
               <span>Non è finto: è il file vero di un sito LinkBay</span>
-              <span class="font-mono">/esempio/index.md ↗</span>
+              <span class="inline-flex items-center gap-1 font-mono">/esempio/index.md <i class="ri-external-link-line" aria-hidden="true"></i></span>
             </a>
           </div>
         </div>
@@ -202,8 +203,8 @@
         <p class="text-base-content/60 text-sm font-medium">{{ audience_title }}</p>
         <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           {% for a in audiences %}
-          <span class="flex items-center gap-2 text-sm">
-            <span aria-hidden="true">{{ a.emoji }}</span>
+          <span class="inline-flex items-center gap-2 text-sm">
+            <i class="{{ a.icon }} text-primary text-lg align-middle" aria-hidden="true"></i>
             <span class="font-semibold">{{ a.label }}</span>
             <span class="text-base-content/50">({{ a.note }})</span>
           </span>
@@ -222,7 +223,7 @@
           <h3 class="text-base-content/60 text-sm font-semibold uppercase tracking-wide">{{ compare_old_label }}</h3>
           <ul class="mt-4 space-y-3 text-sm">
             {% for item in compare_old %}
-            <li class="flex gap-2.5"><span aria-hidden="true">❌</span><span class="text-base-content/80">{{ item }}</span></li>
+            <li class="flex items-start"><i class="ri-close-circle-line text-error text-lg flex-shrink-0 mt-0.5 mr-2" aria-hidden="true"></i><span class="text-base-content/80">{{ item }}</span></li>
             {% endfor %}
           </ul>
         </div>
@@ -230,7 +231,7 @@
           <h3 class="text-error text-sm font-semibold uppercase tracking-wide">{{ compare_new_label }}</h3>
           <ul class="mt-4 space-y-3 text-sm">
             {% for item in compare_new %}
-            <li class="flex gap-2.5"><span class="text-success" aria-hidden="true">✅</span><span>{{ item }}</span></li>
+            <li class="flex items-start"><i class="ri-checkbox-circle-fill text-success text-lg flex-shrink-0 mt-0.5 mr-2" aria-hidden="true"></i><span>{{ item }}</span></li>
             {% endfor %}
           </ul>
         </div>
@@ -255,8 +256,8 @@
             </div>
             <p class="text-sm text-base-content/70">{{ ex.desc }}</p>
             <div class="card-actions mt-2 flex-wrap">
-              <a class="btn btn-error btn-sm text-white" href="{{ url_for(ex.web) }}">Apri pagina web ↗</a>
-              <a class="btn btn-ghost btn-sm border-base-300 border" href="{{ url_for(ex.md) }}">Vedi come lo legge l'AI <span class="font-mono">(/index.md)</span> ↗</a>
+              <a class="btn btn-error btn-sm text-white" href="{{ url_for(ex.web) }}">Apri pagina web<i class="ri-external-link-line ml-1" aria-hidden="true"></i></a>
+              <a class="btn btn-ghost btn-sm border-base-300 border" href="{{ url_for(ex.md) }}"><i class="ri-file-code-line mr-1" aria-hidden="true"></i>Vedi come lo legge l'AI <span class="font-mono">(/index.md)</span></a>
             </div>
           </div>
         </div>

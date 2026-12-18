@@ -58,10 +58,10 @@ CTX = {
     # --- per chi è (tag semplici, non bottoni) ---
     "audience_title": "Progettato per attività che lavorano nel mondo reale",
     "audiences": [
-        {"emoji": "🍕", "label": "Ristoranti e Bar", "note": "orari e menu del giorno sempre allineati"},
-        {"emoji": "💇", "label": "Saloni e Benessere", "note": "listino trattamenti chiaro"},
-        {"emoji": "🩺", "label": "Studi Medici e Professionisti", "note": "prestazioni e modalità di prenotazione"},
-        {"emoji": "🔧", "label": "Artigiani e Riparazioni", "note": "zone coperte e recapiti diretti"},
+        {"icon": "ri-restaurant-2-line", "label": "Ristoranti e Bar", "note": "orari e menu del giorno sempre allineati"},
+        {"icon": "ri-scissors-2-line", "label": "Saloni e Benessere", "note": "listino trattamenti chiaro"},
+        {"icon": "ri-stethoscope-line", "label": "Studi Medici e Professionisti", "note": "prestazioni e modalità di prenotazione"},
+        {"icon": "ri-tools-line", "label": "Artigiani e Riparazioni", "note": "zone coperte e recapiti diretti"},
     ],
     # --- confronto: vecchio sito vs LinkBay ---
     "compare_title": "Il web è cambiato. La maggior parte dei siti è rimasta a dieci anni fa.",
