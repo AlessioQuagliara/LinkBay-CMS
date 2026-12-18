@@ -206,15 +206,33 @@ def _register_host_dispatch(app):
                 from datetime import date
 
                 base = app.config.get("APP_BASE_URL", "").rstrip("/")
-                lastmod = date.today().isoformat()
-                return Response(
-                    '<?xml version="1.0" encoding="UTF-8"?>\n'
-                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-                    f"  <url><loc>{base}/</loc><lastmod>{lastmod}</lastmod>"
-                    "<changefreq>monthly</changefreq><priority>1.0</priority></url>\n"
-                    "</urlset>\n",
-                    mimetype="application/xml",
-                )
+                today = date.today().isoformat()
+                urls = [
+                    # Homepage — priorità massima, aggiornamento frequente
+                    (f"{base}/", today, "weekly", 1.0),
+                    # Esempi pubblici — pagine di marketing più importanti
+                    (f"{base}/esempio", today, "monthly", 0.8),
+                    (f"{base}/esempio/parrucchiere", today, "monthly", 0.8),
+                    # Spiegazione GEO — pagina informativa
+                    (f"{base}/cos-e-la-geo", today, "monthly", 0.8),
+                    # Pagine legali — statiche, basso priority
+                    (f"{base}/terms-of-service", today, "yearly", 0.3),
+                    (f"{base}/privacy-policy", today, "yearly", 0.3),
+                    (f"{base}/cookie-policy", today, "yearly", 0.3),
+                ]
+                lines = [
+                    '<?xml version="1.0" encoding="UTF-8"?>',
+                    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+                ]
+                for loc, lm, freq, pri in urls:
+                    lines.append(
+                        f"  <url><loc>{loc}</loc>"
+                        f"<lastmod>{lm}</lastmod>"
+                        f"<changefreq>{freq}</changefreq>"
+                        f"<priority>{pri:.1f}</priority></url>"
+                    )
+                lines.append("</urlset>\n")
+                return Response("\n".join(lines), mimetype="application/xml")
             abort(404)
 
     @app.after_request
