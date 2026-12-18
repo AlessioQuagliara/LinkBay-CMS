@@ -1,0 +1,71 @@
+{# Scheda 2 — Contatti & Sede (condivisa da wizard e tabs). #}
+{% from "partials/ui.html" import input_class, field_error with context %}
+{% set DAYS = [("Monday","Lun"),("Tuesday","Mar"),("Wednesday","Mer"),("Thursday","Gio"),("Friday","Ven"),("Saturday","Sab"),("Sunday","Dom")] %}
+<div class="card bg-base-100 border border-base-300"><div class="card-body gap-4">
+  <div class="grid gap-4 sm:grid-cols-3">
+    <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Telefono") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
+      <input class="{{ input_class('input input-bordered', 'phone') }}" name="phone" value="{{ d.get('phone','') }}" maxlength="40">
+      {{ field_error('phone') }}</label>
+    <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Email") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
+      <input class="{{ input_class('input input-bordered', 'email') }}" type="email" name="email" value="{{ d.get('email','') }}" maxlength="255">
+      {{ field_error('email') }}</label>
+    <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Fascia di prezzo") }} <span class="text-primary text-xs font-semibold">{{ _("consigliato") }}</span></span>
+      <input class="{{ input_class('input input-bordered', 'price_range') }}" name="price_range" value="{{ d.get('price_range','') }}" maxlength="32" placeholder="€€">
+      {{ field_error('price_range') }}</label>
+  </div>
+</div></div>
+
+<div class="card bg-base-100 border border-base-300 mt-4"><div class="card-body gap-4">
+  <h2 class="card-title text-lg">{{ _("Indirizzo") }} <span class="label-text-alt inline font-normal">{{ _("facoltativo") }}</span></h2>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="form-control w-full"><span class="label-text">{{ _("Via e numero") }}</span>
+      <input class="{{ input_class('input input-bordered', 'address_street') }}" name="address_street" value="{{ addr.get('street','') }}" maxlength="120">
+      {{ field_error('address_street') }}</label>
+    <label class="form-control w-full"><span class="label-text">{{ _("Città") }}</span>
+      <input class="{{ input_class('input input-bordered', 'address_locality') }}" name="address_locality" value="{{ addr.get('locality','') }}" maxlength="80">
+      {{ field_error('address_locality') }}</label>
+    <label class="form-control w-full"><span class="label-text">{{ _("CAP") }}</span>
+      <input class="{{ input_class('input input-bordered', 'address_postal_code') }}" name="address_postal_code" value="{{ addr.get('postal_code','') }}" maxlength="20">
+      {{ field_error('address_postal_code') }}</label>
+    <label class="form-control w-full"><span class="label-text">{{ _("Regione / Provincia") }}</span>
+      <input class="{{ input_class('input input-bordered', 'address_region') }}" name="address_region" value="{{ addr.get('region','') }}" maxlength="80">
+      {{ field_error('address_region') }}</label>
+    <label class="form-control w-full"><span class="label-text">{{ _("Paese") }}</span>
+      <input class="{{ input_class('input input-bordered', 'address_country') }}" name="address_country" value="{{ addr.get('country','') }}" maxlength="60" placeholder="Italia">
+      {{ field_error('address_country') }}</label>
+  </div>
+  <p class="text-xs text-base-content/50">{{ _("La posizione è derivata dall'indirizzo: niente da inserire a mano. Con l'indirizzo completo compaiono anche i link \"Dove siamo\" nella navbar della pagina.") }}</p>
+</div></div>
+
+<div class="card bg-base-100 border border-base-300 mt-4"><div class="card-body gap-4">
+  <h2 class="card-title text-lg">{{ _("Orari di apertura") }} <span class="badge badge-info badge-sm">{{ _("consigliato per l'AI") }}</span></h2>
+  <div id="hours-repeat" class="space-y-3">
+    {% for ri, row in hour_rows %}
+    {% set selected_days = row.get('days') or [] %}
+    <div class="hour-item rounded-lg border border-base-200 p-3" data-hour>
+      <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-sm font-medium">{{ _("Fascia oraria") }}</span>
+        <div class="flex gap-1">
+          <button type="button" class="btn btn-xs btn-ghost" data-hour-quick="week">Lun–Ven</button>
+          <button type="button" class="btn btn-xs btn-ghost" data-hour-quick="all">Tutti i giorni</button>
+          <button type="button" class="btn btn-xs btn-ghost" data-hour-quick="none">{{ _("Chiudi tutto") }}</button>
+          <button type="button" class="btn btn-xs btn-ghost text-error" data-remove aria-label="{{ _('Rimuovi') }}"><span class="iconify" data-icon="lucide:trash-2"></span></button>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-1" data-days>
+        {% for full, abbr in DAYS %}
+        <label class="cursor-pointer flex items-center gap-1 text-sm">
+          <input type="checkbox" class="checkbox checkbox-sm" name="hour_{{ ri }}_days" value="{{ full }}" {{ "checked" if full in selected_days }}> {{ abbr }}
+        </label>
+        {% endfor %}
+      </div>
+      {{ field_error('hour_' ~ ri ~ '_days') }}
+      <div class="mt-2 flex gap-3">
+        <div class="w-32"><input class="{{ input_class('input input-bordered input-sm w-full', 'hour_' ~ ri ~ '_opens') }}" type="text" pattern="([01]\d|2[0-3]):[0-5]\d" title="HH:MM" name="hour_{{ ri }}_opens" value="{{ row.get('opens','') }}" placeholder="{{ _('apertura') }}"></div>
+        <div class="w-32"><input class="{{ input_class('input input-bordered input-sm w-full', 'hour_' ~ ri ~ '_closes') }}" type="text" pattern="([01]\d|2[0-3]):[0-5]\d" title="HH:MM" name="hour_{{ ri }}_closes" value="{{ row.get('closes','') }}" placeholder="{{ _('chiusura') }}"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div><button type="button" class="btn btn-sm btn-outline" data-add="hour"><span class="iconify" data-icon="lucide:plus"></span>{{ _("Aggiungi un'altra fascia oraria") }}</button></div>
+</div></div>

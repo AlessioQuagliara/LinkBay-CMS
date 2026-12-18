@@ -193,3 +193,125 @@ def test_editor_shows_schema_type_select(authed_client, db_session):
     assert "HairSalon" in body
     # niente campi manuali lat/long nel flusso principale
     assert 'name="geo_lat"' not in body
+
+
+# ---------------------------------------------------------------- UX batch 2026-12
+
+
+def test_slug_invalid_shows_friendly_error_under_field(authed_client, db_session):
+    r = authed_client.post("/dashboard/sites/new", data=_site_form(slug="Alessio Quagliara"))
+    assert r.status_code == 200
+    body = r.get_data(as_text=True)
+    assert "Lo slug può contenere solo lettere minuscole, numeri e trattini" in body
+    # il form resta popolato con ciò che l'utente aveva scritto
+    assert 'name="slug"' in body and "Alessio Quagliara" in body
+    from app.models import Site
+
+    assert Site.query.count() == 0
+
+
+def test_slug_duplicate_specific_message(authed_client, db_session):
+    authed_client.post("/dashboard/sites/new", data=_site_form())
+    r = authed_client.post("/dashboard/sites/new", data=_site_form(slug="mioristorante"))
+    body = r.get_data(as_text=True)
+    assert "Questo indirizzo è già stato occupato. Scegline un altro." in body
+
+
+def test_required_error_under_field_with_class(authed_client, db_session):
+    r = authed_client.post("/dashboard/sites/new", data=_site_form(name=""))
+    body = r.get_data(as_text=True)
+    assert "Questo campo è obbligatorio." in body
+    assert "input-error" in body  # bordo rosso sull'input incriminato
+
+
+def test_new_uses_wizard_edit_uses_direct_tabs(authed_client, db_session):
+    new = authed_client.get("/dashboard/sites/new").get_data(as_text=True)
+    assert 'data-layout="wizard"' in new and 'id="wizard-steps"' in new
+
+    authed_client.post("/dashboard/sites/new", data=_site_form())
+    from app.models import Site
+
+    site = Site.query.filter_by(slug="mioristorante").one()
+    body = authed_client.get(f"/dashboard/sites/{site.id}").get_data(as_text=True)
+    assert 'data-layout="tabs"' in body           # niente stepper forzato
+    assert "Salva modifiche" in body              # barra sticky di salvataggio
+    assert 'id="wizard-steps"' not in body        # lo stepper esiste solo in creazione
+    for tab in ("Identità & Aspetto", "Contatti & Orari", "Offerte & Prezzi", "FAQ & Social"):
+        assert tab in body
+
+
+def test_starter_endpoint_serves_category_template(authed_client):
+    r = authed_client.get("/dashboard/starter/restaurant")
+    assert r.status_code == 200
+    st = r.get_json()
+    assert len(st["offers"]) >= 4 and len(st["faqs"]) >= 3 and st["opening_hours"]
+    assert "key" not in st and "label" not in st          # solo campi SiteData
+    for offer in st["offers"]:
+        assert {"name", "price", "price_value", "price_currency"} <= set(offer)
+    assert authed_client.get("/dashboard/starter/inesistente").status_code == 404
+
+
+def test_new_form_advertises_starters_and_color_picker(authed_client):
+    body = authed_client.get("/dashboard/sites/new").get_data(as_text=True)
+    assert 'data-starters=' in body and "data-starter-url=" in body
+    assert 'type="color"' in body and 'name="primary_color"' in body
+    assert 'data-tab-btn' not in body  # le tab appartengono solo alla modifica
+
+
+def test_custom_accent_and_palette_in_public_page(authed_client, db_session, client):
+    authed_client.post("/dashboard/sites/new", data=_site_form(primary_color="#7c3aed", palette="blu"))
+    from app.models import Site
+
+    site = Site.query.filter_by(slug="mioristorante").one()
+    assert site.data["accent"] == "#7c3aed"
+    html = client.get("/", base_url="http://mioristorante.example.test").get_data(as_text=True)
+    assert "--accent:#7c3aed" in html
+    assert "--bg:#eff6ff" in html  # base blu preservata
+
+
+def test_accent_without_palette_derives_base(authed_client, db_session):
+    authed_client.post("/dashboard/sites/new", data=_site_form(primary_color="#10b981"))
+    from app.models import Site
+
+    site = Site.query.filter_by(slug="mioristorante").one()
+    assert site.data["accent"] == "#10b981"
+    assert site.data["palette"] == "verde"  # famiglia più vicina
+
+
+def test_offer_price_display_fallback(authed_client, db_session, client):
+    # Solo il prezzo numerico (per i bot): la pagina mostra comunque "[valuta] [prezzo]"
+    form = _site_form()
+    form["offer_0_price"] = ""
+    authed_client.post("/dashboard/sites/new", data=form)
+    html = client.get("/", base_url="http://mioristorante.example.test").get_data(as_text=True)
+    assert "12 €" in html
+
+
+def test_public_page_has_dynamic_navbar(authed_client, db_session, client):
+    authed_client.post("/dashboard/sites/new", data=_site_form())
+    html = client.get("/", base_url="http://mioristorante.example.test").get_data(as_text=True)
+    assert "<nav" in html and 'class="nav-blur bd sticky top-0' in html
+    assert 'href="#offerte"' in html and 'href="#faq"' in html
+    assert "Chiama ora" in html  # CTA: telefono presente
+    assert "scroll-behavior:smooth" in html
+
+
+def test_navbar_cta_falls_back_to_email(authed_client, db_session, client):
+    authed_client.post("/dashboard/sites/new", data=_site_form(phone=""))
+    html = client.get("/", base_url="http://mioristorante.example.test").get_data(as_text=True)
+    assert "Chiama ora" not in html and 'href="mailto:' in html and "Scrivici" in html
+
+
+def test_stats_overview_and_sidebar_visibility(authed_client, db_session):
+    # nessun sito: la voce Statistiche Bot non compare e /dashboard/stats reindirizza
+    body = authed_client.get("/dashboard/").get_data(as_text=True)
+    assert "Statistiche Bot" not in body
+    assert authed_client.get("/dashboard/stats").status_code == 302
+
+    authed_client.post("/dashboard/sites/new", data=_site_form())
+    body = authed_client.get("/dashboard/").get_data(as_text=True)
+    assert "Statistiche Bot" in body and "/dashboard/stats" in body
+    r = authed_client.get("/dashboard/stats")
+    assert r.status_code == 200
+    # sui percorsi stats la voce resta attiva (pill nera persistente)
+    assert "bg-base-content text-base-100" in r.get_data(as_text=True)

@@ -1,90 +1,155 @@
-/* Wizard della dashboard: stepper, consigli contestuali, validazione per step,
-   repeater dinamici (Offerte/FAQ/Link/Orari) con max, scorciatoie orari,
-   riepilogo. Vanilla JS, nessuna dipendenza. Se JS non gira, il form resta
-   monolitico e utilizzabile (progressive enhancement: la classe .js-on è
-   aggiunta qui). */
+/* Editor dei siti della dashboard.
+   - CREAZIONE: stepper 5 step con validazione per step e riepilogo.
+   - MODIFICA: schede dirette (tab) senza stepper forzato + barra sticky di
+     salvataggio (data-layout="tabs").
+   - Sanitizza lo slug in input, carica gli starter template JSON di categoria,
+     color picker con anteprima live, repeater dinamici (offerte/FAQ/link/orari),
+     scroll automatico al primo campo con errore (lato server o client).
+   Vanilla JS, nessuna dipendenza. Se JS non gira il form resta monolitico e
+   utilizzabile (progressive enhancement: la classe .js-on è aggiunta qui). */
 (function () {
   "use strict";
   var LIMITS = { offer: 8, faq: 8, link: 10, hour: 7 };
   var WEEK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
   var ALL = WEEK.concat(["Saturday", "Sunday"]);
+  var CURRENCY = { EUR: "€", USD: "$", GBP: "£", CHF: "Fr." };
 
   function ready(fn) {
     if (document.readyState !== "loading") fn();
     else document.addEventListener("DOMContentLoaded", fn);
   }
-
   function indicesUsed(form, prefix, field) {
     var re = new RegExp("^" + prefix + "_(\\d+)_" + field + "$");
     var out = [];
-    form.querySelectorAll("input[name], textarea[name]").forEach(function (el) {
+    form.querySelectorAll("input[name], textarea[name], select[name]").forEach(function (el) {
       var m = re.exec(el.getAttribute("name"));
       if (m) out.push(parseInt(m[1], 10));
     });
     return out;
   }
-
   function nextIndex(form, prefix, field) {
     var used = indicesUsed(form, prefix, field);
     return used.length ? Math.max.apply(null, used) + 1 : 0;
   }
-
   function count(form, prefix, field) {
     var container = document.getElementById(prefix === "hour" ? "hours-repeat" : prefix + "s-repeat");
     return container ? container.querySelectorAll("[data-item],[data-hour]").length : 0;
+  }
+  /* Contrasto testo su colore: stessa logica di on_accent_for (schema.py). */
+  function contrastFor(hex) {
+    var n = String(hex || "").replace("#", "");
+    if (n.length !== 6) return "#ffffff";
+    var c = [0, 2, 4].map(function (i) { return parseInt(n.substr(i, 2), 16) / 255; })
+      .map(function (v) { return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    var lum = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    var white = 1.05 / (lum + 0.05), dark = (lum + 0.05) / 0.062;
+    return white < 3 && dark > white ? "#0f172a" : "#ffffff";
   }
 
   ready(function () {
     var form = document.getElementById("siteForm");
     if (!form) return;
     form.classList.add("js-on");
+    var layout = form.getAttribute("data-layout") || "wizard";
 
     var panels = Array.prototype.slice.call(form.querySelectorAll(".wizard-step"));
-    var steps = Array.prototype.slice.call(document.querySelectorAll("#wizard-steps .wz-step"));
+    var steps = layout === "wizard" ? Array.prototype.slice.call(document.querySelectorAll("#wizard-steps .wz-step")) : [];
+    var tabBtns = Array.prototype.slice.call(form.querySelectorAll("[data-tab-btn]"));
     var tipEl = document.getElementById("wizard-tip");
     var back = document.getElementById("wz-back");
     var next = document.getElementById("wz-next");
     var submit = document.getElementById("wz-submit");
     var current = 0;
 
-    function show(i) {
+    function panelIndexOf(el) {
+      var panel = el && el.closest ? el.closest(".wizard-step") : null;
+      return panel ? panels.indexOf(panel) : -1;
+    }
+
+    function show(i, scroll) {
       current = Math.max(0, Math.min(panels.length - 1, i));
       panels.forEach(function (p, idx) { p.classList.toggle("active", idx === current); });
-      steps.forEach(function (s, idx) {
-        s.classList.toggle("wz-on", idx === current);
-        s.classList.toggle("wz-done", idx < current);
+      if (steps.length) {
+        steps.forEach(function (s, idx) {
+          s.classList.toggle("wz-on", idx === current);
+          s.classList.toggle("wz-done", idx < current);
+        });
+      }
+      tabBtns.forEach(function (b, idx) {
+        b.setAttribute("aria-selected", idx === current ? "true" : "false");
       });
       // il tip dello step 1 viene riscritto da applyMode() in base alla modalità
-      tipEl.textContent = panels[current].getAttribute("data-tip") || "";
-      back.hidden = current === 0;
-      next.hidden = current === panels.length - 1;
-      submit.hidden = current !== panels.length - 1;
-      if (current === panels.length - 1) fillSummary();
-      (form.closest("main") || window).scrollTo ? window.scrollTo({ top: 0, behavior: "smooth" }) : null;
-      // anteprima live: riallinea dopo il cambio step (i campi repeater appena resi visibili)
-      if (typeof pvRefresh === "function") pvRefresh();
+      if (tipEl) tipEl.textContent = panels[current].getAttribute("data-tip") || "";
+      if (back) back.hidden = current === 0;
+      if (next) next.hidden = current === panels.length - 1;
+      if (submit) submit.hidden = current !== panels.length - 1;
+      if (layout === "wizard" && current === panels.length - 1) fillSummary();
+      if (scroll !== false) window.scrollTo({ top: 0, behavior: "smooth" });
+      // anteprima live: riallinea dopo il cambio scheda (i campi repeater appena resi visibili)
+      if (pvRefresh) pvRefresh();
     }
 
-    function requiredIn(panel) {
-      return Array.prototype.slice.call(panel.querySelectorAll("[required]"));
+    function validField(el) {
+      if (el.value.trim()) { el.classList.remove("input-error"); return true; }
+      el.classList.add("input-error");
+      return false;
     }
-
     function validStep(i) {
       var bad = null;
-      requiredIn(panels[i]).forEach(function (el) {
-        if (!el.value.trim()) { el.classList.add("input-error"); if (!bad) bad = el; }
-        else el.classList.remove("input-error");
+      var first = null;
+      panels[i].querySelectorAll("[required]").forEach(function (el) {
+        if (!validField(el) && !first) first = el;
       });
+      bad = first;
       if (bad) { bad.focus(); return false; }
       return true;
     }
+    /* Primo campo obbligatorio vuoto di TUTTO il form (validazione al POST:
+       nelle schede l'utente può salvare dopo aver compilato anche campi di
+       altre schede senza "perdere" lo step corrente). */
+    function firstInvalid() {
+      var bad = null;
+      form.querySelectorAll("[required]").forEach(function (el) {
+        if (!bad && !el.value.trim()) bad = el;
+      });
+      return bad;
+    }
+    /* Porta l'utente dove sta l'errore: scheda attiva, bordo rosso, scroll. */
+    function jumpTo(el) {
+      var idx = panelIndexOf(el);
+      if (idx >= 0) show(idx, false);
+      el.classList.add("input-error");
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+      try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    }
 
-    next && next.addEventListener("click", function () { if (validStep(current)) show(current + 1); });
-    back && back.addEventListener("click", function () { show(current - 1); });
-    // se JS c'è, il POST avviene solo dall'ultimo step: previeni gli invii prematuri
+    if (layout === "wizard") {
+      next && next.addEventListener("click", function () { if (validStep(current)) show(current + 1); });
+      back && back.addEventListener("click", function () { show(current - 1); });
+    }
+    if (layout === "tabs") {
+      tabBtns.forEach(function (b, idx) {
+        b.addEventListener("click", function () { show(idx, false); });
+      });
+    }
     form.addEventListener("submit", function (e) {
-      if (!submit || submit.hidden) e.preventDefault();
+      var bad = firstInvalid();
+      if (bad) { e.preventDefault(); jumpTo(bad); return; }
+      // wizard: il POST arriva solo dalla barra finale
+      if (layout === "wizard" && submit && submit.hidden) e.preventDefault();
     });
+
+    /* ---------- slug: sanitizzazione live (minuscolo, trattini, niente spazi) ---------- */
+    var slugEl = form.querySelector('input[name="slug"]');
+    if (slugEl && slugEl.type !== "hidden") {
+      slugEl.addEventListener("input", function () {
+        var clean = this.value.toLowerCase()
+          .replace(/[^a-z0-9-]/g, "-")
+          .replace(/-+/g, "-")
+          .replace(/^-+|-+$/g, "");
+        if (clean !== this.value) this.value = clean;
+      });
+    }
 
     // ---------- repeater: aggiungi / rimuovi ----------
     form.addEventListener("click", function (e) {
@@ -112,7 +177,7 @@
         // lascia sempre almeno un blocco: se è l'ultimo, svuotarlo
         var siblings = container2.querySelectorAll("[data-item],[data-hour]");
         if (siblings.length <= 1) {
-          item.querySelectorAll("input:not([type=checkbox]),textarea").forEach(function (i) { i.value = ""; });
+          item.querySelectorAll("input:not([type=checkbox]),textarea,select").forEach(function (i) { i.value = ""; });
           item.querySelectorAll("input[type=checkbox]").forEach(function (c) { c.checked = false; });
         } else {
           item.remove();
@@ -140,6 +205,84 @@
       var c = block.querySelector('input[name$="_closes"]');
       if (o && !o.value) o.value = open;
       if (c && !c.value) c.value = close;
+    }
+
+    /* ---------- starter template precompilati per categoria ----------
+       La selezione del tipo Schema.org suggerisce l'esempio della categoria:
+       offerte, FAQ e orari del JSON (app/geo/templates_data/) riempiono i
+       repeater, così non si parte da un form vuoto. Niente file/PDF: solo
+       dati strutturati negli stessi campi del form. */
+    var starterBox = document.getElementById("starter-box");
+    var starterBtn = document.getElementById("starter-load");
+    var starterLabel = document.getElementById("starter-label");
+    var startersMap = {};
+    try { startersMap = JSON.parse(form.getAttribute("data-starters") || "{}"); } catch (err) { startersMap = {}; }
+    var starterUrl = form.getAttribute("data-starter-url") || "";
+    var starterKey = null;
+    var typeSel = document.getElementById("schema-type");
+
+    function updateStarter() {
+      if (!starterBox || !typeSel) return;
+      starterKey = startersMap[typeSel.value] || null;
+      starterBox.classList.toggle("hidden", !starterKey);
+      if (starterLabel && starterKey) {
+        var opt = typeSel.options[typeSel.selectedIndex];
+        starterLabel.textContent = "Esempio «" + (opt ? opt.text : starterKey) + "»";
+      }
+    }
+    if (typeSel) typeSel.addEventListener("change", updateStarter);
+    updateStarter();
+
+    function applyStarter(st) {
+      if (!st) return;
+      fillRepeater("offers-repeat", "offer", st.offers || [], ["name", "description", "price", "price_value", "price_currency", "url"]);
+      fillRepeater("faqs-repeat", "faq", st.faqs || [], ["question", "answer"]);
+      fillRepeater("hours-repeat", "hour", st.opening_hours || [], ["opens", "closes"], true);
+      // i testi "anagrafici" reali restano all'utente: tagline/description/
+      // price_range vengono compilati solo se ancora vuoti.
+      ["tagline", "description", "price_range"].forEach(function (f) {
+        var el = form.querySelector('[name="' + f + '"]');
+        if (el && !el.value.trim() && st[f]) el.value = st[f];
+      });
+      if (pvRefresh) pvRefresh();
+    }
+    function fillRepeater(containerId, kind, items, fields, withDays) {
+      var box = document.getElementById(containerId);
+      var tpl = document.querySelector('template[data-tpl="' + kind + '"]');
+      if (!box || !tpl) return;
+      box.textContent = "";
+      items.slice(0, LIMITS[kind]).forEach(function (item, idx) {
+        var wrap = document.createElement("div");
+        wrap.innerHTML = tpl.innerHTML.split("__I__").join(String(idx));
+        var node = wrap.firstElementChild;
+        fields.forEach(function (f) {
+          var el = node.querySelector('[name$="_' + f + '"]');
+          if (!el) return;
+          var v = item[f];
+          if (v === undefined || v === null) return;
+          el.value = String(v);
+        });
+        if (withDays && Array.isArray(item.days)) {
+          node.querySelectorAll("[data-days] input[type=checkbox]").forEach(function (c) {
+            c.checked = item.days.indexOf(c.value) !== -1;
+          });
+        }
+        box.appendChild(node);
+      });
+    }
+    if (starterBtn) {
+      starterBtn.addEventListener("click", function () {
+        if (!starterKey || !starterUrl) return;
+        starterBtn.disabled = true;
+        fetch(starterUrl.replace("__KEY__", starterKey), { credentials: "same-origin" })
+          .then(function (r) { if (!r.ok) throw new Error("starter"); return r.json(); })
+          .then(function (st) {
+            applyStarter(st);
+            starterBtn.textContent = "Esempio caricato ✓";
+          })
+          .catch(function () { alert("Esempio non disponibile, compila pure a mano."); })
+          .finally(function () { starterBtn.disabled = false; });
+      });
     }
 
     // ---------- riepilogo ----------
@@ -173,31 +316,9 @@
       });
     }
 
-    // ---------- tema → palette ammesse ----------
-    var themeSel = document.getElementById("theme-select");
-    var paletteSel = form.querySelector('select[name="palette"]');
-    function syncPalettes() {
-      if (!themeSel || !paletteSel) return;
-      var opt = themeSel.options[themeSel.selectedIndex];
-      var allowed = ((opt && opt.getAttribute("data-palettes")) || "").split(",").filter(Boolean);
-      Array.prototype.forEach.call(paletteSel.options, function (o) {
-        var ok = !allowed.length || allowed.indexOf(o.value) !== -1;
-        o.disabled = !ok; o.hidden = !ok;
-      });
-      var sel = paletteSel.selectedOptions[0];
-      if (!sel || sel.disabled) {
-        for (var i = 0; i < paletteSel.options.length; i++) {
-          if (!paletteSel.options[i].disabled) { paletteSel.value = paletteSel.options[i].value; break; }
-        }
-      }
-    }
-    if (themeSel) themeSel.addEventListener("change", syncPalettes);
-    syncPalettes();
-
     /* ---------- modalità sito: landing standalone vs integrazione headless ----------
        I blocchi [data-mode-block] nell'HTML (slug, URL esterno, Aspetto, nota) si
        scambiano secondo la modalità; il server valida comunque lo stesso campo. */
-    var slugEl = form.querySelector('input[name="slug"]');
     var extEl = form.querySelector('input[name="external_url"]');
     var submitLabel = document.getElementById("wz-submit-label");
     var MODE_TIPS = {
@@ -215,7 +336,7 @@
       form.querySelectorAll("[data-mode-block]").forEach(function (el) {
         el.classList.toggle("mode-on", el.getAttribute("data-mode-block") === m);
       });
-      if (slugEl) {
+      if (slugEl && slugEl.type !== "hidden") {
         if (m === "standalone") slugEl.setAttribute("required", "");
         else slugEl.removeAttribute("required");
       }
@@ -229,7 +350,7 @@
           : "Pubblica la tua pagina";
       }
       if (panels[0]) panels[0].setAttribute("data-tip", MODE_TIPS[m] || MODE_TIPS.standalone);
-      if (current === 0 && tipEl) tipEl.textContent = panels[0] ? panels[0].getAttribute("data-tip") : "";
+      if (current === 0 && tipEl) tipEl.textContent = panels[0].getAttribute("data-tip");
       // Headless: non c'è una pagina LinkBay da simulare → vista dati AI & JSON-LD.
       if (pvHooks.setTab) pvHooks.setTab(m === "headless" ? "md" : "page");
       if (pvHooks.pageTabEl) pvHooks.pageTabEl.classList.toggle("hidden", m === "headless");
@@ -250,7 +371,8 @@
       var pvAside = frame.parentNode;
       var pvPage = frame.querySelector("[data-pv-page]");
       var jsonldBox = frame.querySelector('[data-pv="jsonld"]');
-      var paletteSel = document.getElementById("palette-select");
+      var colorEl = document.getElementById("primary_color");
+      var paletteInput = document.getElementById("palette-input");
       var logoInput = form.querySelector('input[name="logo"]');
       var logoImg = frame.querySelector('[data-pv="logo"]');
       var logoPh = frame.querySelector('[data-pv="logo-ph"]');
@@ -283,8 +405,51 @@
         });
         return out;
       }
-      function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
-      function qstr(v) { return JSON.stringify(v); }
+      /* Stesso fallback di display_price (schema.py): prezzo mostrato vuoto →
+         "[valore] [simbolo]" dal prezzo numerico. */
+      function normalizeOfferPrices(offers) {
+        offers.forEach(function (o) {
+          if (o.price) return;
+          var n = parseFloat(o.price_value);
+          if (!isFinite(n) || !o.price_currency) return;
+          o.price = (Math.round(n * 100) / 100) + " " + (CURRENCY[o.price_currency] || o.price_currency);
+        });
+        return offers;
+      }
+
+      // --------- color picker: accento live su anteprima + hidden palette ---------
+      function pvApplyAccent(hex) {
+        if (!hex) return;
+        if (pvPage) {
+          pvPage.style.setProperty("--p-accent", hex);
+          pvPage.style.setProperty("--p-on-accent", contrastFor(hex));
+        }
+        pvNodes("accent-hex").forEach(function (el) { el.textContent = hex; });
+      }
+      form.querySelectorAll(".swatch-btn").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var hex = b.getAttribute("data-color");
+          if (colorEl && hex) colorEl.value = hex;
+          if (paletteInput) paletteInput.value = b.getAttribute("data-palette") || paletteInput.value;
+          form.querySelectorAll(".swatch-btn").forEach(function (x) { x.classList.remove("sw-on"); });
+          b.classList.add("sw-on");
+          if (pvPage) {
+            ["bg", "surface", "fg", "muted", "border"].forEach(function (k) {
+              var v = b.getAttribute("data-" + k);
+              if (v) pvPage.style.setProperty("--p-" + k, v);
+            });
+          }
+          pvApplyAccent(hex);
+          if (pvRefresh) pvRefresh();
+        });
+      });
+      if (colorEl) {
+        colorEl.addEventListener("input", function () { pvApplyAccent(colorEl.value); });
+        // swatch attivo = colore iniziale corrispondente
+        form.querySelectorAll(".swatch-btn").forEach(function (x) {
+          if (colorEl && x.getAttribute("data-color") === colorEl.value.toLowerCase()) x.classList.add("sw-on");
+        });
+      }
 
       // --------- JSON-LD mock: token colorati, righe opzionali corrette ---------
       var JP = "text-slate-500", JK = "text-violet-300", JS = "text-emerald-300/90";
@@ -359,7 +524,7 @@
         pvBlock("links", !!linkNames);
 
         // --- offerte: lista mini (HTML) e righe markdown (crawler) ---
-        var offers = collectRepeater("offers-repeat", ["name", "price", "description"]);
+        var offers = normalizeOfferPrices(collectRepeater("offers-repeat", ["name", "price", "price_value", "price_currency", "description"]));
         var list = frame.querySelector('[data-pv="offer-list"]');
         list.textContent = "";
         offers.slice(0, 3).forEach(function (o) {
@@ -434,61 +599,38 @@
         pvText("faq-a", faqs.length ? faqs[0].answer : "");
         pvBlock("faq", faqs.length > 0);
 
+        // --- mini-navbar dinamica: un link per ogni sezione presente ---
+        pvBlock("navbar", offers.length > 0 || faqs.length > 0 || !!addr);
+
         // --- JSON-LD (nodo business, solo campi valorizzati) ---
         var entries = [
-          ["@type", [{ t: "[ ", cls: JP }, { t: qstr(schemaType), cls: JS }, { t: " ]", cls: JP }]],
-          ["@id", [{ t: qstr(url + "#business"), cls: JS }]],
-          ["name", [{ t: qstr(name), cls: JS }]],
-          ["url", [{ t: qstr(url), cls: JS }]]
+          ["@type", [{ t: "[ ", cls: JP }, { t: JSON.stringify(schemaType), cls: JS }, { t: " ]", cls: JP }]],
+          ["@id", [{ t: JSON.stringify(url + "#business"), cls: JS }]],
+          ["name", [{ t: JSON.stringify(name), cls: JS }]],
+          ["url", [{ t: JSON.stringify(url), cls: JS }]]
         ];
-        if (tagline) entries.push(["slogan", [{ t: qstr(tagline), cls: JS }]]);
-        if (desc) entries.push(["description", [{ t: qstr(desc), cls: JS }]]);
-        if (phone) entries.push(["telephone", [{ t: qstr(phone), cls: JS }]]);
-        if (email) entries.push(["email", [{ t: qstr(email), cls: JS }]]);
-        if (pr) entries.push(["priceRange", [{ t: qstr(pr), cls: JS }]]);
+        if (tagline) entries.push(["slogan", [{ t: JSON.stringify(tagline), cls: JS }]]);
+        if (desc) entries.push(["description", [{ t: JSON.stringify(desc), cls: JS }]]);
+        if (phone) entries.push(["telephone", [{ t: JSON.stringify(phone), cls: JS }]]);
+        if (email) entries.push(["email", [{ t: JSON.stringify(email), cls: JS }]]);
+        if (pr) entries.push(["priceRange", [{ t: JSON.stringify(pr), cls: JS }]]);
         if (addr) {
           var ap = ['"@type": "PostalAddress"'];
-          if (street) ap.push('"streetAddress": ' + qstr(street));
-          if (locality) ap.push('"addressLocality": ' + qstr(locality));
+          if (street) ap.push('"streetAddress": ' + JSON.stringify(street));
+          if (locality) ap.push('"addressLocality": ' + JSON.stringify(locality));
           entries.push(["address", [{ t: "{ " + ap.join(", ") + " }", cls: JS }]]);
         }
         var sameAs = linkRows.map(function (l) { return l.url; }).filter(Boolean).slice(0, 4);
         if (sameAs.length) {
-          entries.push(["sameAs", [{ t: "[ ", cls: JP }, { t: sameAs.map(qstr).join(", "), cls: JS }, { t: " ]", cls: JP }]]);
+          entries.push(["sameAs", [{ t: "[ ", cls: JP }, { t: sameAs.map(function (u) { return JSON.stringify(u); }).join(", "), cls: JS }, { t: " ]", cls: JP }]]);
         }
         jRender(entries);
       }
 
-      // --------- palette: swatch ⇄ select hidden ---------
-      function pvSyncSwatches() {
-        var opt = themeSel ? themeSel.options[themeSel.selectedIndex] : null;
-        var allow = ((opt && opt.getAttribute("data-palettes")) || "").split(",").filter(Boolean);
-        form.querySelectorAll('input[name="palette_pick"]').forEach(function (r) {
-          var ok = !allow.length || allow.indexOf(r.value) !== -1;
-          r.disabled = !ok;
-          r.closest("label").classList.toggle("off", !ok);
-          r.checked = paletteSel ? r.value === paletteSel.value : r.checked;
-        });
-      }
-      function pvApplyPalette() {
-        var pick = form.querySelector('input[name="palette_pick"]:checked');
-        if (!pick) return;
-        if (paletteSel) paletteSel.value = pick.value;
-        var ds = pick.dataset;
-        if (pvPage) {
-          [["bg", "bg"], ["surface", "surface"], ["fg", "fg"], ["muted", "muted"],
-           ["accent", "accent"], ["on_accent", "on-accent"], ["border", "border"]].forEach(function (m) {
-            pvPage.style.setProperty("--p-" + m[1], ds[m[0]]);
-          });
-        }
-        pvNodes("palette-name").forEach(function (el) { el.textContent = cap(pick.value); });
-      }
       function pvApplyTheme() {
+        var themeSel = document.getElementById("theme-select");
         if (pvPage && themeSel) pvPage.setAttribute("data-pv-theme", themeSel.value);
       }
-      form.querySelectorAll('input[name="palette_pick"]').forEach(function (r) {
-        r.addEventListener("change", function () { pvApplyPalette(); });
-      });
       if (logoInput) {
         logoInput.addEventListener("change", function () {
           if (logoUrl) { URL.revokeObjectURL(logoUrl); logoUrl = null; }
@@ -507,12 +649,12 @@
       }
 
       // --------- tab ---------
-      var tabBtns = frame.querySelectorAll("[data-pv-tab]");
+      var tabBtnsPv = frame.querySelectorAll("[data-pv-tab]");
       function pvSetTab(t) {
         frame.querySelectorAll("[data-pv-view]").forEach(function (v) {
           v.classList.toggle("hidden", v.getAttribute("data-pv-view") !== t);
         });
-        tabBtns.forEach(function (b) {
+        tabBtnsPv.forEach(function (b) {
           var on = b.getAttribute("data-pv-tab") === t;
           b.setAttribute("aria-selected", on ? "true" : "false");
           b.classList.toggle("border-primary", on);
@@ -521,7 +663,7 @@
           b.classList.toggle("text-base-content/50", !on);
         });
       }
-      tabBtns.forEach(function (b) {
+      tabBtnsPv.forEach(function (b) {
         b.addEventListener("click", function () { pvSetTab(b.getAttribute("data-pv-tab")); });
       });
       pvHooks.setTab = pvSetTab;
@@ -557,21 +699,33 @@
 
       // --------- reattività: qualunque input/select nel form ---------
       form.addEventListener("input", pvRender);
-      form.addEventListener("change", function () { pvRender(); pvApplyPalette(); });
-      if (themeSel) themeSel.addEventListener("change", function () { pvSyncSwatches(); });
-      if (paletteSel) paletteSel.addEventListener("change", pvSyncSwatches);
+      form.addEventListener("change", pvRender);
 
       pvRefresh = function () {
-        pvSyncSwatches();
         pvRender();
-        pvApplyPalette();
         pvApplyTheme();
+        if (colorEl) pvApplyAccent(colorEl.value);
       };
       pvSetTab("page");
       pvRefresh();
     }
 
     applyMode(); // dopo i blocchi preview: usa i loro hook (pvHooks)
-    show(0);
+
+    /* Priorità iniziale: se il server ha segnato campi con errore (bordo rosso
+       o messaggio [data-err]), apri la scheda interessata e scorri lì.
+       Altrimenti si parte dalla prima scheda/step. */
+    var firstErr = form.querySelector("[data-err]");
+    if (!firstErr) firstErr = form.querySelector(".input-error");
+    if (firstErr) {
+      var idx = panelIndexOf(firstErr);
+      show(idx >= 0 ? idx : 0, false);
+      firstErr.classList.add("input-error");
+      setTimeout(function () {
+        firstErr.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 80);
+    } else {
+      show(0, false);
+    }
   });
 })();

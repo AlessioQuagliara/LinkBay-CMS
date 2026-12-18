@@ -2,7 +2,18 @@
      {% from "partials/ui.html" import page_header %}
      {{ page_header(_("Titolo"), _("Sottotitolo")) }}
    oppure, con azioni a destra (es. selettore sito):
-     {% call page_header(_("Titolo"), _("Sottotitolo")) %}…azioni…{% endcall %} #}
+     {% call page_header(_("Titolo"), _("Sottotitolo")) %}…azioni…{% endcall %}
+
+   Le due macro sotto lavorano su `field_errors` (dict campo→messaggio che
+   il route passa insieme al form ricaricato dopo un salvataggio fallito):
+   input_class aggiunge il bordo rosso, field_error stampa il messaggio
+   ESATTAMENTE sotto al campo, con scroll automatico del JS. #}
+{% macro input_class(base, name) -%}
+{{ base }}{% if field_errors and field_errors.get(name) %} input-error{% endif %}
+{%- endmacro %}
+{% macro field_error(name) -%}
+{% if field_errors and field_errors.get(name) %}<span class="text-error text-xs mt-1 block" data-err>{{ field_errors[name] }}</span>{% endif %}
+{%- endmacro %}
 {% macro page_header(title, subtitle=None) %}
 <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
   <div class="min-w-0 max-w-2xl">

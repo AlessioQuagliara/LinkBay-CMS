@@ -1,0 +1,62 @@
+{# Scheda 3 — Offerte & Prezzi. La riga prezzo è divisa in 3 campi chiari:
+   Valuta (select) · Prezzo numerico (per i bot/JSON-LD) · Prezzo mostrato
+   (per i clienti; vuoto = "[valuta] [prezzo]" automatico,vedi display_price).
+   Nessun PDF: solo testo strutturato leggibile dai crawler. #}
+{% from "partials/ui.html" import input_class, field_error with context %}
+{% set CURRENCIES = [("EUR","EUR — € Euro"),("USD","USD — $ Dollaro USA"),("GBP","GBP — £ Sterlina"),("CHF","CHF — Fr. Franco Svizzero")] %}
+<div class="card bg-base-100 border border-base-300"><div class="card-body gap-4">
+  <h2 class="card-title text-lg">{{ _("Offerte & listino") }} <span class="badge badge-info badge-sm">{{ _("consigliato per l'AI") }}</span></h2>
+  <div id="offers-repeat" class="space-y-3">
+    {% for ri, row in offer_rows %}
+    <div class="repeater-item rounded-lg border border-base-200 p-3 space-y-3" data-item>
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium">{{ _("Offerta %(n)s", n=ri + 1) }}</span>
+        <button type="button" class="btn btn-xs btn-ghost text-error" data-remove aria-label="{{ _('Rimuovi') }}"><span class="iconify" data-icon="lucide:trash-2"></span></button>
+      </div>
+      <div>
+        <span class="label-text text-xs font-semibold">{{ _("Nome offerta / Servizio") }}</span>
+        <input class="{{ input_class('input input-bordered input-sm w-full', 'offer_' ~ ri ~ '_name') }}" name="offer_{{ ri }}_name" value="{{ row.get('name','') }}" placeholder="{{ _('Menu Degustazione Mare') }}" maxlength="160">
+        {{ field_error('offer_' ~ ri ~ '_name') }}
+      </div>
+      <div>
+        <span class="label-text text-xs font-semibold">{{ _("Descrizione sintetica") }} <span class="font-normal text-base-content/45">({{ _("facoltativo") }})</span></span>
+        <textarea class="{{ input_class('textarea textarea-bordered textarea-sm w-full', 'offer_' ~ ri ~ '_description') }}" name="offer_{{ ri }}_description" placeholder="{{ _("Due righe chiare: cosa include, per chi, quando.") }}" maxlength="500">{{ row.get('description','') }}</textarea>
+        {{ field_error('offer_' ~ ri ~ '_description') }}
+      </div>
+      {# ---- riga prezzo: 3 campi affiancati ---- #}
+      <div class="grid gap-3 sm:grid-cols-[9rem_1fr_1fr] items-start">
+        <div>
+          <span class="label-text text-xs font-semibold">{{ _("Valuta") }}</span>
+          {# EUR di default; il server salva la valuta solo se il prezzo numerico
+             c'è. Codici legacy fuori lista restano selezionabili (retro-compat). #}
+          <select class="{{ input_class('select select-bordered select-sm w-full', 'offer_' ~ ri ~ '_price_currency') }}" name="offer_{{ ri }}_price_currency">
+            {% set cur = (row.get('price_currency') or '')|upper %}
+            {% set codes = CURRENCIES | map(attribute=0) | list %}
+            {% if cur and cur not in codes %}<option value="{{ cur }}" selected>{{ cur }}</option>{% endif %}
+            {% for code, label in CURRENCIES %}
+            <option value="{{ code }}" {{ "selected" if cur == code or (not cur and code == 'EUR') }}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <span class="label-text text-xs font-semibold">{{ _("Prezzo esatto per i bot AI") }}</span>
+          <input type="number" step="0.01" min="0" class="{{ input_class('input input-bordered input-sm w-full', 'offer_' ~ ri ~ '_price_value') }}" name="offer_{{ ri }}_price_value" value="{{ row.get('price_value','') }}" placeholder="15.00">
+          {{ field_error('offer_' ~ ri ~ '_price_value') }}
+        </div>
+        <div>
+          <span class="label-text text-xs font-semibold">{{ _("Come mostrarlo ai clienti") }} <span class="font-normal text-base-content/45">({{ _("facoltativo") }})</span></span>
+          <input class="{{ input_class('input input-bordered input-sm w-full', 'offer_' ~ ri ~ '_price') }}" name="offer_{{ ri }}_price" value="{{ row.get('price','') }}" placeholder="{{ _('da 15€ a persona') }}" maxlength="40">
+          {{ field_error('offer_' ~ ri ~ '_price') }}
+        </div>
+      </div>
+      <p class="text-xs text-base-content/55">{{ _("Il prezzo numerico serve ai motori di ricerca per confrontare le offerte; il testo visualizzato è quello che leggeranno i tuoi clienti. Se lasci vuoto il testo, mostriamo «15 €» generato dal prezzo numerico.") }}</p>
+      <div>
+        <span class="label-text text-xs font-semibold">{{ _("Link di approfondimento") }} <span class="font-normal text-base-content/45">({{ _("facoltativo") }})</span></span>
+        <input class="{{ input_class('input input-bordered input-sm w-full', 'offer_' ~ ri ~ '_url') }}" name="offer_{{ ri }}_url" value="{{ row.get('url','') }}" placeholder="https://…">
+        {{ field_error('offer_' ~ ri ~ '_url') }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div><button type="button" class="btn btn-sm btn-outline" data-add="offer"><span class="iconify" data-icon="lucide:plus"></span>{{ _("Aggiungi un'altra offerta") }}</button></div>
+</div></div>

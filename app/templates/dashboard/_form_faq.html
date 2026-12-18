@@ -1,0 +1,45 @@
+{# Scheda 4 — FAQ & Social (condivisa da wizard e tabs). #}
+{% from "partials/ui.html" import input_class, field_error with context %}
+<div class="card bg-base-100 border border-base-300"><div class="card-body gap-4">
+  <h2 class="card-title text-lg">{{ _("Domande frequenti") }} <span class="badge badge-info badge-sm">{{ _("consigliato per l'AI") }}</span></h2>
+  <div id="faqs-repeat" class="space-y-3">
+    {% for ri, row in faq_rows %}
+    <div class="repeater-item rounded-lg border border-base-200 p-3 space-y-2" data-item>
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium">{{ _("FAQ %(n)s", n=ri + 1) }}</span>
+        <button type="button" class="btn btn-xs btn-ghost text-error" data-remove aria-label="{{ _('Rimuovi') }}"><span class="iconify" data-icon="lucide:trash-2"></span></button>
+      </div>
+      <div>
+        <input class="{{ input_class('input input-bordered input-sm w-full', 'faq_' ~ ri ~ '_question') }}" name="faq_{{ ri }}_question" value="{{ row.get('question','') }}" placeholder="{{ _('Domanda, es. Serve prenotare?') }}" maxlength="500">
+        {{ field_error('faq_' ~ ri ~ '_question') }}
+      </div>
+      <div>
+        <textarea class="{{ input_class('textarea textarea-bordered textarea-sm w-full', 'faq_' ~ ri ~ '_answer') }}" name="faq_{{ ri }}_answer" placeholder="{{ _('Risposta diretta, 2-3 frasi: è quella che gli assistenti AI citano.') }}" maxlength="2000">{{ row.get('answer','') }}</textarea>
+        {{ field_error('faq_' ~ ri ~ '_answer') }}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  <div><button type="button" class="btn btn-sm btn-outline" data-add="faq"><span class="iconify" data-icon="lucide:plus"></span>{{ _("Aggiungi un'altra FAQ") }}</button></div>
+</div></div>
+
+<div class="card bg-base-100 border border-base-300 mt-4"><div class="card-body gap-4">
+  <h2 class="card-title text-lg">{{ _("Canali & collegamenti") }} <span class="label-text-alt inline font-normal">{{ _("facoltativo") }}</span></h2>
+  <p class="text-xs text-base-content/60">{{ _("Profili social e pagine: finiscono in sameAs nel JSON-LD.") }}</p>
+  <div id="links-repeat" class="space-y-2">
+    {% for ri, row in link_rows %}
+    <div class="repeater-item grid gap-2 sm:grid-cols-[1fr_2fr_auto] items-center" data-item>
+      <div class="min-w-0">
+        <input class="{{ input_class('input input-bordered input-sm w-full', 'link_' ~ ri ~ '_label') }}" name="link_{{ ri }}_label" value="{{ row.get('label','') }}" placeholder="{{ _('Etichetta, es. Instagram') }}" maxlength="60">
+        {{ field_error('link_' ~ ri ~ '_label') }}
+      </div>
+      <div class="min-w-0">
+        <input class="{{ input_class('input input-bordered input-sm w-full', 'link_' ~ ri ~ '_url') }}" name="link_{{ ri }}_url" value="{{ row.get('url','') }}" placeholder="https://…">
+        {{ field_error('link_' ~ ri ~ '_url') }}
+      </div>
+      <button type="button" class="btn btn-xs btn-ghost text-error justify-self-end" data-remove aria-label="{{ _('Rimuovi') }}"><span class="iconify" data-icon="lucide:trash-2"></span></button>
+    </div>
+    {% endfor %}
+  </div>
+  <div><button type="button" class="btn btn-sm btn-outline" data-add="link"><span class="iconify" data-icon="lucide:plus"></span>{{ _("Aggiungi un collegamento") }}</button></div>
+</div></div>

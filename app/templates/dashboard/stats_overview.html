@@ -1,0 +1,71 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}{{ _("Statistiche Bot") }} — LinkBayCMS{% endblock %}
+{% block dashboard_content %}
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold">{{ _("Statistiche Bot") }}</h1>
+    <p class="mt-1 text-sm text-base-content/60">{{ sites | length }} {{ _("siti su questo account") }} · {{ grand_total }} {{ _("visite rilevate negli ultimi 14 giorni") }}</p>
+  </div>
+  <a class="btn btn-sm btn-outline" href="{{ url_for('dashboard.sites') }}">
+    <span class="iconify" data-icon="lucide:globe"></span>{{ _("I miei siti") }}
+  </a>
+</div>
+
+<p class="mt-2 text-sm text-base-content/60">
+  {{ _("Aggregated daily counts of crawler visits (search and AI bots), per format served, across all your sites. The User-Agent never changes what a visitor sees — humans always get the same HTML or Markdown they asked for.") }}
+</p>
+
+{% if totals %}
+<div class="overflow-x-auto mt-6 rounded-lg border border-base-300">
+  <table class="table table-zebra">
+    <thead>
+      <tr>
+        <th>{{ _("Bot") }}</th>
+        <th class="text-right">{{ _("HTML") }}</th>
+        <th class="text-right">{{ _("Markdown") }}</th>
+        <th class="text-right">{{ _("Total (14 days)") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for bot, t in totals %}
+      <tr>
+        <td class="font-mono text-xs">{{ bot }}</td>
+        <td class="text-right">{{ t.get('html', 0) }}</td>
+        <td class="text-right">{{ t.get('markdown', 0) }}</td>
+        <td class="text-right font-semibold">{{ t.total }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="mt-6 grid gap-4 sm:grid-cols-2">
+  {% for site in sites %}
+  <div class="card bg-base-100 border border-base-300">
+    <div class="card-body flex-row items-center justify-between gap-3 p-4">
+      <div class="min-w-0">
+        <h3 class="card-title text-base leading-tight">{{ site.data.get('name', site.slug) }}</h3>
+        <p class="truncate font-mono text-xs text-base-content/50">{{ site.slug }}</p>
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        <span class="badge badge-outline badge-sm">{{ per_site.get(site.id, 0) }}</span>
+        <a class="btn btn-sm btn-ghost gap-1" href="{{ url_for('dashboard.site_stats', site_id=site.id) }}">
+          <span class="iconify" data-icon="lucide:bar-chart-3"></span>{{ _("Dettaglio") }}
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% if not totals %}
+<div class="mt-8 card bg-base-100 border border-base-300">
+  <div class="card-body items-center py-14 text-center">
+    <span class="iconify size-10 text-base-content/30" data-icon="lucide:bot"></span>
+    <p class="font-medium">{{ _("No bot visits recorded yet") }}</p>
+    <p class="max-w-md text-sm text-base-content/60">{{ _("Once search engines and AI crawlers reach your public page, they'll show up here.") }}</p>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

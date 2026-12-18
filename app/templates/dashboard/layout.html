@@ -1,5 +1,17 @@
 {% extends "base.html" %}
+{# Voce attiva = pill nera piena (bg-base-content su text-base-100): lo stile
+   resta anche su /dashboard/stats e /dashboard/sites/<id>/stats, dove prima
+   l'evidenza spariva. #}
+{% macro nav_cls(is_active) %}{{ 'gap-2 rounded-xl bg-base-content text-base-100 font-semibold' if is_active else 'gap-2 rounded-xl' }}{% endmacro %}
+{% set _nav = request.endpoint or '' %}
 {% block content %}
+<style>
+  /* Difesa anti "trattino orfano": la checkbox del drawer non deve mai
+     rendersi come glifo, e le voci senza link non mostrano marker di lista. */
+  .drawer-toggle{appearance:none;opacity:0;width:0;height:0;position:fixed;pointer-events:none}
+  .sidebar-menu ul,.sidebar-menu li{list-style:none;margin:0;padding:0}
+  .sidebar-menu li::marker{content:"" !important;font-size:0}
+</style>
 <div class="drawer lg:drawer-open bg-base-200">
   <input id="dashboard-drawer" type="checkbox" class="drawer-toggle" aria-label="Toggle sidebar">
 
@@ -25,7 +37,7 @@
 
   <div class="drawer-side z-30">
     <label for="dashboard-drawer" class="drawer-overlay"></label>
-    <aside class="flex min-h-screen w-64 flex-col gap-1 bg-base-200 pt-3 lg:pt-6">
+    <aside class="sidebar-menu flex min-h-screen w-64 flex-col gap-1 bg-base-200 pt-3 lg:pt-6">
       <a class="mx-4 mb-4 flex items-center px-1" href="{{ url_for('dashboard.sites') }}">
         <img class="h-6 w-auto" src="{{ url_for('static', filename='shared/logo.png') }}" alt="LinkBayCMS">
       </a>
@@ -33,14 +45,24 @@
       <ul class="menu w-full flex-1 gap-0.5 px-3">
         <li class="menu-title mt-4 first:mt-0">{{ _("Manage") }}</li>
         <li>
-          <a class="{{ 'menu-active' if request.endpoint == 'dashboard.sites' }}" href="{{ url_for('dashboard.sites') }}">
+          <a class="{{ nav_cls(_nav in ('dashboard.sites', 'dashboard.site_new', 'dashboard.site_edit', 'dashboard.site_published', 'dashboard.site_integration')) }}" href="{{ url_for('dashboard.sites') }}">
             <span class="iconify size-4" data-icon="lucide:globe"></span>
             {{ _("Sites") }}
           </a>
         </li>
+        {# Statistiche Bot: ha senso solo se l'utente ha almeno un sito
+           (senza siti non c'è nulla da visualizzare). #}
+        {% if current_user.sites | length > 0 %}
+        <li>
+          <a class="{{ nav_cls(_nav in ('dashboard.stats_overview', 'dashboard.site_stats')) }}" href="{{ url_for('dashboard.stats_overview') }}">
+            <span class="iconify size-4" data-icon="lucide:activity"></span>
+            {{ _("Statistiche Bot") }}
+          </a>
+        </li>
+        {% endif %}
         <li class="menu-title mt-4 first:mt-0">{{ _("Account") }}</li>
         <li>
-          <a class="{{ 'menu-active' if request.endpoint == 'settings.index' }}" href="{{ url_for('settings.index') }}">
+          <a class="{{ nav_cls(_nav == 'settings.index') }}" href="{{ url_for('settings.index') }}">
             <span class="iconify size-4" data-icon="lucide:settings"></span>
             {{ _("Settings") }}
           </a>

@@ -1,0 +1,155 @@
+{# Scheda 1 — Identità & Aspetto (condivisa da wizard e tabs).
+   In modifica (site impostato) slug/modalità non si toccano: lo slug è
+   l'indirizzo definitivo. #}
+{% from "partials/ui.html" import input_class, field_error with context %}
+<div class="card bg-base-100 border border-base-300"><div class="card-body gap-4">
+  {# ---------- scelta modalità: landing LinkBay vs integrazione headless ---------- #}
+  {% if not site %}
+  <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="{{ _('Modalità del sito') }}">
+    <label class="mode-card card cursor-pointer border border-base-300 bg-base-100 transition hover:border-primary/60">
+      <div class="card-body flex-row items-start gap-3 p-4">
+        <input type="radio" name="mode" value="standalone" class="radio radio-primary mt-0.5 shrink-0" {{ "checked" if mode != "headless" }}>
+        <span class="min-w-0">
+          <span class="block text-sm font-semibold">{{ _("Nuova landing page") }}</span>
+          <span class="block text-xs text-base-content/60">{{ _("Sottodominio gratuito .%(d)s: LinkBay crea e ospita la pagina HTML, in Markdown e per i bot AI.", d=public_base) }}</span>
+        </span>
+      </div>
+    </label>
+    <label class="mode-card card cursor-pointer border border-base-300 bg-base-100 transition hover:border-primary/60">
+      <div class="card-body flex-row items-start gap-3 p-4">
+        <input type="radio" name="mode" value="headless" class="radio radio-primary mt-0.5 shrink-0" {{ "checked" if mode == "headless" }}>
+        <span class="min-w-0">
+          <span class="block text-sm font-semibold">{{ _("Integra sul tuo sito esistente") }}</span>
+          <span class="block text-xs text-base-content/60">{{ _("WordPress, Shopify, Webflow, custom: LinkBay eroga solo i dati GEO (JSON-LD, Markdown, llms.txt) sul tuo dominio.") }}</span>
+        </span>
+      </div>
+    </label>
+  </div>
+  {% endif %}
+
+  {# --- standalone: slug sottodominio / headless: URL del sito ospite --- #}
+  {% if not site %}
+  <div data-mode-block="standalone">
+    <label class="form-control w-full max-w-md">
+      <span class="label-text font-semibold">{{ _("Sottodominio (slug)") }} <span class="text-error font-bold" aria-hidden="true">*</span><span class="sr-only">{{ _("Obbligatorio") }}</span></span>
+      {# input-group compatto: slug + dominio in un'unica capsula. Il JS sanitizza
+         l'input (minuscolo, niente spazi/underscore/caratteri strani). #}
+      <div class="flex items-stretch rounded-xl border border-base-300 bg-base-100 shadow-xs transition focus-within:border-primary/70 {{ 'input-error' if field_errors and field_errors.get('slug') }}">
+        <input id="slug" class="input input-ghost w-full min-w-0 rounded-r-none border-0 font-mono focus:outline-none" name="slug" value="{{ slug }}" required maxlength="63" placeholder="mioristorante" autocomplete="off" spellcheck="false">
+        <span class="flex shrink-0 select-none items-center rounded-l-none border-l border-base-300 bg-base-200/70 px-3 font-mono text-xs text-base-content/55">.{{ public_base }}</span>
+      </div>
+      {{ field_error('slug') }}
+      <span class="label-text-alt">{{ _("Solo lettere minuscole, numeri e trattini. Gli spazi vengono convertiti in trattini. Non modificabile dopo.") }}</span>
+    </label>
+  </div>
+  <div data-mode-block="headless">
+    <label class="form-control w-full max-w-md">
+      <span class="label-text font-semibold">{{ _("URL del tuo sito attuale") }} <span class="text-error font-bold" aria-hidden="true">*</span><span class="sr-only">{{ _("Obbligatorio") }}</span></span>
+      <input class="{{ input_class('input input-bordered font-mono', 'external_url') }}" name="external_url" value="{{ external_url }}" maxlength="255" placeholder="https://www.pizzeriaroma.it">
+      {{ field_error('external_url') }}
+      <span class="label-text-alt">{{ _("Il tuo sito resta la fonte canonica: a LinkBay chiedi solo Schema.org, Markdown e llms.txt.") }}</span>
+    </label>
+  </div>
+  {% endif %}
+
+  <label class="form-control w-full">
+    <span class="label-text font-semibold">{{ _("Nome attività") }} <span class="text-error font-bold" aria-hidden="true">*</span><span class="sr-only">{{ _("Obbligatorio") }}</span></span>
+    <input class="{{ input_class('input input-bordered', 'name') }}" name="name" value="{{ d.get('name','') }}" required maxlength="120" placeholder="Ristorante da Paperino">
+    {{ field_error('name') }}
+  </label>
+
+  <label class="form-control w-full">
+    <span class="label-text font-semibold">{{ _("Tipo di attività (Schema.org)") }} <span class="text-error font-bold" aria-hidden="true">*</span><span class="sr-only">{{ _("Obbligatorio") }}</span></span>
+    <select class="{{ input_class('select select-bordered', 'schema_type') }}" id="schema-type" name="schema_type" required>
+      {% for group, opts in schema_types %}
+      <optgroup label="{{ group }}">
+        {% for value, label in opts %}
+        <option value="{{ value }}" {{ "selected" if schema_type_default == value }}>{{ label }}</option>
+        {% endfor %}
+      </optgroup>
+      {% endfor %}
+    </select>
+    {{ field_error('schema_type') }}
+    <span class="label-text-alt">{{ _("Più è preciso, meglio Google e gli assistenti AI inquadrano la tua attività.") }}</span>
+  </label>
+
+  {# ---------- starter template precompilato per categoria ---------- #}
+  {% if not site %}
+  <div class="hidden rounded-lg border border-primary/40 bg-primary/5 p-3" id="starter-box"
+       data-name="">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <p class="text-sm">
+        <strong><span class="iconify size-4 align-text-bottom" data-icon="lucide:wand-sparkles"></span> <span id="starter-label">{{ _("Template di esempio") }}</span></strong>
+        <span class="mt-0.5 block text-base-content/70">{{ _("Vuoi caricare il template di esempio precompilato per questa categoria? Offerte, FAQ e orari arrivano già scritti: dovrai solo sostituirli con i tuoi dati reali.") }}</span>
+      </p>
+      <button type="button" id="starter-load" class="btn btn-primary btn-sm gap-1 shrink-0">
+        <span class="iconify" data-icon="lucide:download"></span>{{ _("Carica esempio") }}
+      </button>
+    </div>
+  </div>
+  {% endif %}
+
+  <label class="form-control w-full">
+    <span class="label-text font-semibold">{{ _("Slogan") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
+    <input class="{{ input_class('input input-bordered', 'tagline') }}" name="tagline" value="{{ d.get('tagline','') }}" maxlength="200">
+    {{ field_error('tagline') }}
+  </label>
+  <label class="form-control w-full">
+    <span class="label-text font-semibold">{{ _("Descrizione") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
+    <textarea class="{{ input_class('textarea textarea-bordered min-h-28', 'description') }}" name="description" maxlength="3000">{{ d.get('description','') }}</textarea>
+    {{ field_error('description') }}
+    <span class="label-text-alt">{{ _("Testo semplice (senza tag né allegati): è la versione che i bot AI leggono identica a come la vedono i clienti.") }}</span>
+  </label>
+
+  {# Headless: la grafica vive sul sito del cliente → sezione Aspetto oscurata. #}
+  {% if not (site and site.is_headless) %}
+  <div data-mode-block="standalone">
+  <div class="divider my-1 text-left text-xs uppercase text-base-content/50">{{ _("Aspetto") }}</div>
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="form-control w-full">
+      <span class="label-text font-semibold">{{ _("Logo") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
+      <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/gif" class="{{ input_class('file-input file-input-bordered w-full', 'logo') }}">
+      {% if field_errors and field_errors.get('logo') %}<span class="text-error text-xs mt-1 block" data-err>{{ field_errors['logo'] }}</span>{% endif %}
+      <span class="label-text-alt">
+        {% if has_logo %}PNG/JPEG/WebP/GIF · max 300 KB · <a class="link" href="{{ url_for('dashboard.site_logo', site_id=site.id) }}" target="_blank" rel="noopener">{{ _("attuale") }}</a>{% else %}PNG/JPEG/WebP/GIF · max 300 KB. {% endif %}
+        {{ _("Serve anche da favicon.") }}
+      </span>
+    </label>
+    <div class="grid gap-3">
+      <label class="form-control w-full">
+        <span class="label-text font-semibold">{{ _("Tema (layout)") }}</span>
+        <select id="theme-select" class="select select-bordered" name="theme">
+          {% for key, meta in themes.items() %}
+          <option value="{{ key }}" {{ "selected" if ptheme == key }}>{{ meta.label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      {# Colore principale: picker HTML5 + swatch rapidi. `palette` (hidden)
+         porta la base neutra/chiara armonizzata, calcolata dal JS allo click. #}
+      <div class="form-control w-full">
+        <span class="label-text font-semibold">{{ _("Colore principale") }}</span>
+        <div class="flex flex-wrap items-center gap-3 pt-2">
+          <input type="color" id="primary_color" name="primary_color" class="h-10 w-10 shrink-0 cursor-pointer rounded-lg border border-base-300 bg-base-100 p-0.5" value="{{ accent_initial }}">
+          <div class="flex items-center gap-2" role="group" aria-label="{{ _('Colori rapidi') }}">
+            {% for s in color_swatches %}
+            {% set sp = palettes.get(s.palette) or palettes.get('rosso') %}
+            <button type="button" class="pv-sw-dot swatch-btn" data-color="{{ s.hex }}" data-palette="{{ s.palette }}"
+                    data-bg="{{ sp.bg }}" data-surface="{{ sp.surface }}" data-fg="{{ sp.fg }}" data-muted="{{ sp.muted }}"
+                    data-accent="{{ s.hex }}" data-on-accent="{{ s.on_accent }}" data-border="{{ sp.border }}"
+                    style="background:{{ s.hex }}" title="{{ s.label }}" aria-label="{{ s.label }}"></button>
+            {% endfor %}
+          </div>
+          <span class="font-mono text-xs uppercase text-base-content/55" data-pv="accent-hex">{{ accent_initial }}</span>
+        </div>
+        <input type="hidden" name="palette" id="palette-input" value="{{ pkey }}">
+        <span class="label-text-alt">{{ _("Scegli il colore del brand: pulsanti e accenti della pagina lo seguono (il contrasto del testo viene calcolato da LinkBay).") }}</span>
+      </div>
+    </div>
+  </div>
+  </div>{# /data-mode-block standalone (Aspetto) #}
+  {% endif %}
+  <div class="alert alert-info gap-2 text-sm" data-mode-block="headless">
+    <span class="iconify" data-icon="lucide:palette-off"></span>
+    <span>{{ _("La grafica è gestita dal tuo CMS attuale; LinkBay erogherà solo i dati strutturati e le versioni ottimizzate per i bot AI. Nessun caricamento di PDF: i contenuti restano testo strutturato, leggibile identico dai crawler.") }}</span>
+  </div>
+</div></div>
