@@ -6,15 +6,21 @@
 
 **{{ audience_title }}:** {{ audiences | map(attribute='label') | join(", ") }}.
 
-## {{ benefits_title }}
-{{ benefits_lead }}
-{% for b in benefits %}
-- {{ b.title }}: {{ b.text }}
+## {{ compare_title }}
+
+**{{ compare_old_label }}**
+{% for item in compare_old %}
+- {{ item }}
+{% endfor %}
+
+**{{ compare_new_label }}**
+{% for item in compare_new %}
+- {{ item }}
 {% endfor %}
 
 ## {{ examples_title }}
 {% for ex in examples %}
-- {{ ex.name }} ({{ ex.kind }}) — {{ base_url }}/{{ 'esempio' if ex.href == 'esempio' else 'esempio/parrucchiere' }}
+- {{ ex.name }} ({{ ex.kind }}) — {{ ex.desc }} — pagina: {{ base_url }}/esempio{{ ex.path }} · testo per AI: {{ base_url }}/esempio{{ ex.path }}/index.md
 {% endfor %}
 
 ## {{ how_title }}
@@ -23,6 +29,7 @@
 {% endfor %}
 
 ## {{ formats_title }}
+{{ formats_lead }}
 {% for fm in formats %}
 - {{ fm.name }} — {{ fm.note }}
 {% endfor %}
@@ -37,8 +44,8 @@
 {{ solnovo_url }}
 
 ---
-- Crea la tua pagina: {{ base_url }}/auth/register
-- Esempio reale: {{ base_url }}/esempio
+- Crea la tua scheda: {{ base_url }}/auth/register
+- Esempi reali: {{ base_url }}/esempio · {{ base_url }}/esempio/parrucchiere
 - Cos'è la GEO: {{ base_url }}/cos-e-la-geo
 - Pagina web: {{ base_url }}/
 

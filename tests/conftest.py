@@ -45,9 +45,25 @@ class TestConfig(Config):
 @pytest.fixture(scope="session")
 def app():
     application = create_app(TestConfig)
+    # ATTENZIONE ai contesti annidati: Flask riusa l'app context già attivo per
+    # ogni RequestContext (flask/ctx.py, "RequestContext.push"), quindi se il
+    # fixture db_session tiene un context aperto per tutta la durata del test,
+    # TUTTE le richieste del test condividono un singolo `g` — e la cache di
+    # Flask-Login (g._login_user) sopravvive a logout/client nuovi: i client
+    # "anonimi" risulterebbero autenticati. In produzione non accade (nessun
+    # context esterno al request). Qui si forza un app context per richiesta al
+    # confine WSGI: il RequestContext riutilizza quello fresco → `g` isolato.
+    _wsgi = application.wsgi_app
+
+    def _per_request_context(environ, start_response):
+        with application.app_context():
+            return _wsgi(environ, start_response)
+
+    application.wsgi_app = _per_request_context
     with application.app_context():
         _db.create_all()
-        yield application
+    yield application
+    with application.app_context():
         _db.drop_all()
 
 
@@ -87,17 +103,22 @@ def make_user(db_session):
 @pytest.fixture()
 def login(client, monkeypatch):
     """Login completo (password + OTP) con codice deterministico, come nella
-    vecchia suite di sicurezza: monkeypatch del generatore, niente rete."""
+    vecchia suite di sicurezza: monkeypatch del generatore, niente rete.
+
+    NB: il cookie di sessione è host-scoped (origin_only): chi poi richiede la
+    dashboard su un host diverso da quello del login è ANONIMO. Passare
+    base_url quando il test lavora su un host esplicito (es. APP_HOST)."""
     monkeypatch.setattr("app.auth.otp._generate_code", lambda: "123456")
 
-    def _login(user, password="testpass123"):
+    def _login(user, password="testpass123", base_url=None):
         # Se il client ha già una sessione, /auth/login e /auth/verify
         # rimandano alla dashboard SENZA cambiare utente: disconnettere prima
         # rende il fixture affidabile anche per login multipli nello stesso test.
-        client.get("/auth/logout")
-        r = client.post("/auth/login", data={"email": user.email, "password": password})
+        client.get("/auth/logout", base_url=base_url)
+        r = client.post("/auth/login", data={"email": user.email, "password": password},
+                        base_url=base_url)
         assert r.status_code == 302
-        r = client.post("/auth/verify", data={"code": "123456"})
+        r = client.post("/auth/verify", data={"code": "123456"}, base_url=base_url)
         assert r.status_code == 302
         return r
 

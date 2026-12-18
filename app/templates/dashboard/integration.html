@@ -1,0 +1,149 @@
+{% extends "dashboard/layout.html" %}
+{% block title %}{{ _("Integrazione") }} — LinkBayCMS{% endblock %}
+{% block dashboard_content %}
+<div class="mx-auto max-w-3xl">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold">{{ _("Collega LinkBay al tuo sito") }}</h1>
+      <p class="text-sm text-base-content/60">
+        {{ _("I dati GEO di «%(name)s» sono pronti. Scegli come erogarli su", name=site.data.get('name', site.slug)) }}
+        <a class="link font-mono" href="{{ canonical_url }}" target="_blank" rel="noopener">{{ canonical_url }}</a>.
+      </p>
+    </div>
+    <a class="btn btn-sm btn-outline" href="{{ url_for('dashboard.site_edit', site_id=site.id) }}">
+      <span class="iconify" data-icon="lucide:pencil"></span>{{ _("Modifica dati") }}
+    </a>
+  </div>
+
+  <div class="alert alert-success mt-6 gap-2 text-sm">
+    <span class="iconify" data-icon="lucide:key-round"></span>
+    <span class="min-w-0">
+      {{ _("API Key (pubblica, identifica i tuoi dati GEO):") }}
+      <code id="api-key" class="break-all font-mono">{{ site.api_key }}</code>
+    </span>
+    <button type="button" class="btn btn-xs btn-outline shrink-0" data-copy="#api-key">
+      <span class="iconify" data-icon="lucide:copy"></span>{{ _("Copia") }}
+    </button>
+  </div>
+
+  {# ---------- 1. Script 1-click ---------- #}
+  <div class="card bg-base-100 border border-base-300 mt-6"><div class="card-body gap-3">
+    <h2 class="card-title text-lg"><span class="badge badge-primary badge-outline">1</span>{{ _("Script 1-Click") }}
+      <span class="label-text-alt inline font-normal">{{ _("Webflow · Framer · HTML") }}</span></h2>
+    <p class="text-sm text-base-content/70">{{ _("Incolla questo tag appena prima di </head> nel tuo sito (nei progetti visual builder: impostazione “Head code”). Inietta automaticamente il JSON-LD Schema.org compilato da LinkBay e un <link> alternativo in Markdown; i bot che eseguono JavaScript vengono conteggiati nelle tue statistiche.") }}</p>
+    {% set snippet %}<script src="{{ api_base }}/embed/{{ site.api_key }}.js" defer></script>{% endset %}
+    <div class="flex items-start gap-2">
+      <pre id="code-embed" class="flex-1 overflow-x-auto rounded-lg bg-base-200 p-3 font-mono text-xs leading-relaxed">{{ snippet }}</pre>
+      <button type="button" class="btn btn-sm btn-outline shrink-0" data-copy="#code-embed"><span class="iconify" data-icon="lucide:copy"></span></button>
+    </div>
+    <p class="text-xs text-base-content/50">{{ _("Lo script è cacheabile (1 h) e non usa cookie: nessun impatto sulla privacy né sul banner cookie.") }}</p>
+  </div></div>
+
+  {# ---------- 2. WordPress ---------- #}
+  <div class="card bg-base-100 border border-base-300 mt-4"><div class="card-body gap-3">
+    <h2 class="card-title text-lg"><span class="badge badge-primary badge-outline">2</span>{{ _("WordPress") }}</h2>
+    <ol class="list-decimal list-inside space-y-1 text-sm text-base-content/70 marker:text-base-content/40">
+      <li>{{ _("Installa il plugin <strong>LinkBay GEO Connect</strong> (cartella <code class='font-mono'>integrations/wordpress/</code> di questa installazione) da Plugin › Aggiungi nuovo › Carica plugin.") }}</li>
+      <li>{{ _("Vai in <strong>Impostazioni › LinkBay GEO</strong> e incolla la tua API Key:") }}</li>
+      <li>{{ _("Premi <strong>Sincronizza ora</strong>: il plugin scarica tutto in un colpo solo e lo tiene in cache (transient, 12 ore).") }}</li>
+    </ol>
+    <div class="flex items-start gap-2">
+      <pre id="code-wpkey" class="flex-1 overflow-x-auto rounded-lg bg-base-200 p-3 font-mono text-xs">{{ site.api_key }}</pre>
+      <button type="button" class="btn btn-sm btn-outline shrink-0" data-copy="#code-wpkey"><span class="iconify" data-icon="lucide:copy"></span></button>
+    </div>
+    <p class="text-sm text-base-content/70">{{ _("Il plugin gestisce nativamente <code class='font-mono'>yoursite.com/llms.txt</code> e la content negotiation <code class='font-mono'>Accept: text/markdown</code> sul tuo dominio, senza chiamate esterne a ogni visita.") }}</p>
+  </div></div>
+
+  {# ---------- 3. Reverse proxy / Cloudflare Worker ---------- #}
+  <div class="card bg-base-100 border border-base-300 mt-4"><div class="card-body gap-3">
+    <h2 class="card-title text-lg"><span class="badge badge-primary badge-outline">3</span>{{ _("Reverse Proxy / Cloudflare Worker") }}</h2>
+    <p class="text-sm text-base-content/70">{{ _("Per Shopify, siti custom o chi preferisce non toccare il codice: intercetta le richieste GEO e inoltrale ai nostri endpoint cacheabili.") }}</p>
+    {% raw %}
+    <pre id="code-worker" class="overflow-x-auto rounded-lg bg-base-200 p-3 font-mono text-xs leading-relaxed">// cloudflare-worker.js  —  bindings: LINKBAY_ORIGIN = https://tuo-linkbay.tld
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/llms.txt") {
+      return fetch(`${env.LINKBAY_ORIGIN}/v1/geo/data/{{API_KEY}}/llms.txt`, request);
+    }
+
+    // content negotiation: i bot che chiedono Markdown ricevono Markdown
+    if ((request.headers.get("Accept") || "").includes("text/markdown")) {
+      return fetch(`${env.LINKBAY_ORIGIN}/v1/geo/data/{{API_KEY}}/markdown`, { headers: request.headers });
+    }
+
+    return fetch(request); // tutto il resto passa al sito originale
+  },
+};</pre>
+    {% endraw %}
+    <div class="flex items-center gap-2">
+      <button type="button" class="btn btn-sm btn-outline" data-copy="#code-worker"><span class="iconify" data-icon="lucide:copy"></span>{{ _("Copia Worker") }}</button>
+      <span class="text-xs text-base-content/50">{{ _("Sostituisci <code class='font-mono'>{{API_KEY}}</code> con la tua chiave. La risposta porta già ETag e Cache-Control adatti alla CDN.") }}</span>
+    </div>
+
+    <h3 class="pt-2 text-sm font-semibold">{{ _("Siti statici / nginx") }}</h3>
+    {% raw %}
+    <pre id="code-nginx" class="overflow-x-auto rounded-lg bg-base-200 p-3 font-mono text-xs leading-relaxed"># nginx: llms.txt dal dominio reale
+location = /llms.txt {
+  proxy_pass https://app.example.com/v1/geo/data/{{API_KEY}}/llms.txt;
+}
+
+# Markdown via content negotiation (l'host nginx decide per header Accept)
+location / {
+  proxy_pass http://origin-servers;
+  # …in alternativa: map $http_accept $geo_md;  (1 = text/markdown richiesto)
+}</pre>
+    {% endraw %}
+  </div></div>
+
+  {# ---------- mappa endpoint ---------- #}
+  <div class="card bg-base-100 border border-base-300 mt-4"><div class="card-body gap-2">
+    <h2 class="card-title text-lg">{{ _("Endpoint pubblici") }}</h2>
+    <p class="text-xs text-base-content/50">{{ _("Tutti stateless (niente cookie), con ETag e Cache-Control pensati per le CDN. Sono gli stessi che usano script, plugin e Worker.") }}</p>
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <tbody class="font-mono text-xs">
+          <tr><td class="whitespace-nowrap">GET /v1/geo/embed/«key».js</td><td class="text-base-content/60">{{ _("script di iniezione") }}</td></tr>
+          <tr><td>GET /v1/geo/data/«key»/jsonld</td><td class="text-base-content/60">application/ld+json</td></tr>
+          <tr><td>GET /v1/geo/data/«key»/markdown</td><td class="text-base-content/60">text/markdown</td></tr>
+          <tr><td>GET /v1/geo/data/«key»/llms.txt</td><td class="text-base-content/60">text/plain</td></tr>
+          <tr><td>GET /v1/geo/data/«key»/robots.txt</td><td class="text-base-content/60">text/plain</td></tr>
+          <tr><td>GET /v1/geo/sync/«key»</td><td class="text-base-content/60">{{ _("tutto in un JSON (per cache locale)") }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div></div>
+
+  <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+    <a class="btn btn-primary" href="{{ url_for('dashboard.sites') }}">
+      <span class="iconify" data-icon="lucide:layout-grid"></span>{{ _("Torna ai siti") }}
+    </a>
+    <a class="btn btn-ghost" href="{{ url_for('dashboard.site_edit', site_id=site.id) }}">{{ _("Modifica i dati") }}</a>
+  </div>
+</div>
+
+<script>
+  (function () {
+    document.querySelectorAll("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var el = document.querySelector(btn.getAttribute("data-copy"));
+        if (!el) return;
+        var text = el.textContent.trim();
+        var ok = function () {
+          btn.classList.add("btn-success");
+          setTimeout(function () { btn.classList.remove("btn-success"); }, 1200);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(ok, function () {});
+        } else {
+          var t = document.createElement("textarea");
+          t.value = text; document.body.appendChild(t); t.select();
+          try { document.execCommand("copy"); ok(); } catch (e) {}
+          document.body.removeChild(t);
+        }
+      });
+    });
+  })();
+</script>
+{% endblock %}

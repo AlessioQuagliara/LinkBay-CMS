@@ -1,0 +1,35 @@
+/* LinkBay GEO — dati strutturati per il tuo sito ({{ api_key[:8] }}…).
+   Inietta nel <head>: JSON-LD Schema.org compilato da LinkBay + link
+   alternativo Markdown. Nessuna dipendenza. */
+(function () {
+  "use strict";
+  var API = {{ api_base | tojson }};
+  var KEY = {{ api_key | tojson }};
+  function head() { return document.head || document.getElementsByTagName("head")[0]; }
+
+  // 1) JSON-LD (application/ld+json), recuperato dall'API cacheabile.
+  fetch(API + "/data/" + KEY + "/jsonld")
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return;
+      var s = document.createElement("script");
+      s.type = "application/ld+json";
+      // il testo è JSON generato da noi: niente HTML parsing, niente XSS
+      s.appendChild(document.createTextNode(JSON.stringify(d)));
+      head().appendChild(s);
+    })
+    .catch(function () {});
+
+  // 2) <link rel="alternate" type="text/markdown"> per crawler/utenti.
+  var l = document.createElement("link");
+  l.rel = "alternate";
+  l.type = "text/markdown";
+  l.href = API + "/data/" + KEY + "/markdown";
+  head().appendChild(l);
+
+  // 3) Telemetria: solo crawler che eseguono JS (agent HEADLESS), ping muto.
+  var ua = navigator.userAgent || "";
+  if (/GPTBot|OAI-SearchBot|ChatGPT-User|Claude[- ]?(Bot|WebFetch|User|Web)|Perplexity|Googlebot|Bingbot|DuckAssistBot|Amazonbot/i.test(ua)) {
+    try { navigator.sendBeacon ? navigator.sendBeacon(API + "/ping/" + KEY) : fetch(API + "/ping/" + KEY); } catch (e) {}
+  }
+})();

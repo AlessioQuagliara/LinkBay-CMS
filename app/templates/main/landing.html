@@ -19,13 +19,13 @@
 <meta property="og:description" content="{{ seo_description }}">
 <meta property="og:image" content="{{ base_url }}{{ url_for('static', filename='shared/logo.png') }}">
 <meta name="twitter:card" content="summary">
-{# stack identico al dashboard: daisyUI 5 + Tailwind 4 via CDN, tema brand, iconify, card3d #}
+{# stack identico al dashboard: daisyUI 5 + Tailwind 4 via CDN, tema brand, iconify.
+   Niente card3d: la pagina promette leggerezza, la mantiene. #}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css">
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 <link href="{{ url_for('static', filename='css/brand-theme.css') }}" rel="stylesheet" type="text/css">
-<script src="https://cdn.jsdelivr.net/npm/card3d@2.6.5/dist/card3d.min.js" defer></script>
 <script src="https://code.iconify.design/3/3.1.1/iconify.min.js" defer></script>
 <style>
   html { scroll-behavior: smooth; }
@@ -34,6 +34,11 @@
   @media (min-width:768px){ .container{ padding-inline:2rem; } }
   @media (min-width:1024px){ .container{ padding-inline:3rem; } }
   @media (min-width:1280px){ .container{ padding-inline:4rem; } }
+  /* FAQ nativa <details>: niente JS, niente radio daisyUI */
+  details summary { list-style: none; cursor: pointer; }
+  details summary::-webkit-details-marker { display: none; }
+  details[open] .lb-faq-chevron { transform: rotate(180deg); }
+  .lb-faq-chevron { transition: transform .15s ease; }
 </style>
 {# JSON-LD (il tuo sito, per primo). Gratis da usare (price 0) ma CHIUSO: nessuna
    licenza open source. FAQ = le stesse liste in CTX → JSON-LD e pagina non divergono. #}
@@ -71,10 +76,10 @@
         </div>
         <div class="max-lg:hidden">
           <ul class="menu menu-horizontal gap-1 px-1 text-sm font-medium">
-            <li><a href="{{ url_for('main.esempio') }}">Esempio</a></li>
+            <li><a href="#esempi">Esempi</a></li>
             <li><a href="#come-funziona">Come funziona</a></li>
-            <li><a href="#cosa-ottieni">Cosa ottieni</a></li>
             <li><a href="#faq">FAQ</a></li>
+            <li><a href="{{ url_for('main.cos_e_la_geo') }}">Cos'è la GEO</a></li>
           </ul>
         </div>
         <div class="space-x-2">
@@ -83,7 +88,7 @@
             <a class="btn btn-error btn-sm text-white" href="{{ url_for('dashboard.sites') }}">Dashboard</a>
           {% else %}
             <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">Accedi</a>
-            <a class="btn btn-error btn-sm text-white" href="{{ url_for('auth.register') }}">Registrati</a>
+            <a class="btn btn-error btn-sm text-white" href="{{ url_for('auth.register') }}">{{ cta_primary }}</a>
           {% endif %}
         </div>
       </nav>
@@ -94,10 +99,10 @@
           <div class="bg-base-100 min-h-full w-60 p-5">
             <a href="/" class="text-lg font-semibold">{{ brand }}</a>
             <ul class="menu mt-4 w-full gap-1 p-0">
-              <li><a href="{{ url_for('main.esempio') }}">Esempio</a></li>
+              <li><a href="#esempi">Esempi</a></li>
               <li><a href="#come-funziona">Come funziona</a></li>
-              <li><a href="#cosa-ottieni">Cosa ottieni</a></li>
               <li><a href="#faq">FAQ</a></li>
+              <li><a href="{{ url_for('main.cos_e_la_geo') }}">Cos'è la GEO</a></li>
               {% if not current_user.is_authenticated %}
                 <li class="mt-2"><a class="btn btn-error btn-sm text-white" href="{{ url_for('auth.register') }}">{{ cta_primary }}</a></li>
               {% endif %}
@@ -109,98 +114,150 @@
   </div>
 
   {# ---------- hero ---------- #}
-  <section id="home" class="py-10 lg:py-20">
+  <section id="home" class="py-10 lg:py-16">
     <div class="container">
-      <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+      <div class="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
         <div>
-          <p class="text-error mb-4 text-sm font-semibold uppercase tracking-wide">{{ eyebrow }}</p>
+          <span class="badge badge-lg border-base-300 bg-base-200 gap-1.5 rounded-full px-4 py-3 text-xs font-medium">{{ eyebrow }}</span>
           <h1 class="text-4xl font-bold tracking-tight lg:text-5xl lg:leading-[1.1]">{{ h1_lead }}<span class="text-error">{{ h1_kw }}</span></h1>
           <p class="text-base-content/80 mt-6 sm:text-lg">{{ subtitle }}</p>
           <div class="mt-8 inline-flex flex-wrap gap-3">
-            <a class="btn btn-error text-white" href="{{ url_for('auth.register') }}">
-              <span class="iconify size-4" data-icon="lucide:rocket"></span>{{ cta_primary }}
-            </a>
-            <a class="btn btn-ghost" href="#come-funziona">{{ cta_secondary }}</a>
+            <a class="btn btn-error text-white" href="{{ url_for('auth.register') }}">{{ cta_primary }} <span aria-hidden="true">→</span></a>
+            <a class="btn btn-ghost border-base-300 border" href="#esempi">{{ cta_secondary }} <span aria-hidden="true">↓</span></a>
           </div>
           <p class="text-base-content/50 mt-4 text-sm">{{ subnote }}</p>
         </div>
 
-        {# Anteprima: SOLO la pagina dell'attività, con etichetta discreta e
-           "Vedi come" verso l'esempio reale. Il codice sta in "Come funziona". #}
-        <div class="from-primary/40 to-secondary/40 rounded-2xl bg-linear-to-r p-3" data-card3d data-card3d-perspective="900">
-          <div class="overflow-hidden rounded-xl border border-base-300 bg-base-100 shadow-lg">
-            <div class="flex items-center gap-1.5 border-b border-base-300 bg-base-200 px-3 py-2">
+        {# Twin preview: le DUE uscite dello stesso form, una accanto all'altra.
+           Il JS fa solo toggle `hidden` su due pane (nessun framework). #}
+        <div id="lb-preview" class="border-base-300 overflow-hidden rounded-2xl border bg-base-100 shadow-lg">
+          <div class="border-base-300 bg-base-200 px-3 py-2">
+            <div class="flex items-center gap-1.5">
               <span class="size-2.5 rounded-full bg-error"></span>
               <span class="size-2.5 rounded-full bg-warning"></span>
               <span class="size-2.5 rounded-full bg-success"></span>
-              <span class="ms-2 font-mono text-[11px] text-base-content/50">ristorante.linkbay-cms.com</span>
+              <span class="text-base-content/50 ms-2 font-mono text-[11px]">{{ preview.domain }}</span>
             </div>
-            <div class="p-5">
-              <p class="text-xs text-base-content/60">{{ preview.kind }}</p>
-              <h3 class="mt-1 text-lg font-bold">{{ preview.name }}</h3>
-              <p class="mt-1 text-sm text-base-content/70">{{ preview.desc }}</p>
-              <div class="mt-4 flex flex-wrap gap-2 text-xs">
-                <span class="badge badge-neutral badge-outline gap-1"><span class="iconify size-3.5" data-icon="lucide:clock"></span>{{ preview.hours }}</span>
-                <span class="badge badge-neutral badge-outline gap-1"><span class="iconify size-3.5" data-icon="lucide:phone"></span>{{ preview.phone }}</span>
-              </div>
-              <div class="mt-4 rounded-lg bg-base-200 p-3">
-                <div class="flex items-baseline justify-between"><span class="font-medium">{{ preview.offer_name }}</span><span class="text-error font-bold">{{ preview.offer_price }}</span></div>
-                <p class="mt-2 text-xs"><span class="font-semibold">{{ preview.faq_q }}</span> <span class="text-base-content/70">{{ preview.faq_a }}</span></p>
-              </div>
-              <a href="{{ url_for('main.esempio') }}" class="mt-4 inline-flex items-center gap-1 text-xs text-base-content/50 hover:text-error">
-                <span class="iconify size-3.5" data-icon="lucide:file-text"></span>Anche in versione testo per l'AI · Vedi come
-              </a>
+            <div role="tablist" aria-label="Anteprima: versione clienti o versione agenti AI" class="mt-2 flex gap-1">
+              <button type="button" role="tab" id="lb-tab-clienti" aria-controls="lb-view-clienti" aria-selected="true"
+                      data-lb-tab="clienti"
+                      class="lb-tab btn btn-active btn-sm btn-neutral">👀 Versione Clienti</button>
+              <button type="button" role="tab" id="lb-tab-agenti" aria-controls="lb-view-agenti" aria-selected="false"
+                      data-lb-tab="agenti"
+                      class="lb-tab btn btn-sm btn-ghost">🤖 Versione Agenti AI</button>
             </div>
+          </div>
+
+          {# --- Tab 1: quello che vede un cliente --- #}
+          <div id="lb-view-clienti" role="tabpanel" aria-labelledby="lb-tab-clienti" class="p-5">
+            <p class="text-base-content/60 text-xs">{{ preview.kind }}</p>
+            <h3 class="mt-1 text-lg font-bold">{{ preview.name }}</h3>
+            <div class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+              <span class="badge badge-success badge-outline gap-1"><span class="iconify size-3.5" data-icon="lucide:clock"></span>{{ preview.hours }}</span>
+              <span class="badge badge-success gap-1 font-medium">{{ preview.open_now }}</span>
+            </div>
+            <div class="mt-4 space-y-2">
+              {% for o in preview.offers %}
+              <div class="border-base-200 flex items-baseline justify-between gap-3 rounded-lg border bg-base-200 p-3">
+                <div>
+                  <p class="text-sm font-medium">{{ o.name }}</p>
+                  <p class="text-base-content/60 text-xs">{{ o.note }}</p>
+                </div>
+                <span class="text-error shrink-0 font-bold">{{ o.price }}</span>
+              </div>
+              {% endfor %}
+            </div>
+            <p class="text-sm mt-3"><span class="font-semibold">{{ preview.faq.q }}</span> <span class="text-base-content/70">{{ preview.faq.a }}</span></p>
+            <a href="{{ preview.phone_href }}" class="btn btn-error btn-block btn-sm mt-4 text-white">
+              <span class="iconify size-4" data-icon="lucide:phone"></span>Chiama ora
+            </a>
+          </div>
+
+          {# --- Tab 2: quello che scarica un bot (stessi dati, altro formato) --- #}
+          <div id="lb-view-agenti" role="tabpanel" aria-labelledby="lb-tab-agenti" class="hidden">
+            <div class="bg-neutral text-neutral-content p-4 font-mono text-[11px] leading-relaxed">
+              <p class="text-neutral-content/50"># GET /index.md — testo leggibile dai bot</p>
+              <p><span class="text-success">#</span> {{ preview.name }}</p>
+              <p>{{ preview.kind }} · Tel: {{ preview.phone_label }}</p>
+              <p>Orari: {{ preview.hours }} ({{ preview.open_now }})</p>
+              <p class="mt-2">Offerte:</p>
+              {% for o in preview.offers %}
+              <p>- {{ o.name }}: {{ o.price }} ({{ o.note }})</p>
+              {% endfor %}
+              <p class="mt-2">FAQ:</p>
+              <p>Q: {{ preview.faq.q }} A: {{ preview.faq.a }}</p>
+              <p class="text-neutral-content/50 mt-2"># GET / — JSON-LD nel &lt;head&gt;</p>
+              <p class="break-all">{{ preview.jsonld }}</p>
+            </div>
+            <a href="{{ url_for('main.esempio_md') }}" class="text-base-content/50 hover:text-error flex items-center justify-between border-t border-base-300 px-4 py-2.5 text-xs">
+              <span>Non è finto: è il file vero di un sito LinkBay</span>
+              <span class="font-mono">/esempio/index.md ↗</span>
+            </a>
           </div>
         </div>
       </div>
 
       {# ---------- per chi è (tag semplici, non bottoni) ---------- #}
-      <div class="mt-12 text-center">
-        <p class="text-base-content/60 text-sm">{{ audience_title }}</p>
-        <div class="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-          {% for a in audiences %}<span class="flex items-center gap-1.5 text-base-content/80 text-sm"><span class="iconify size-4 text-error" data-icon="{{ a.icon }}"></span>{{ a.label }}</span>{% endfor %}
+      <div class="mt-14 text-center">
+        <p class="text-base-content/60 text-sm font-medium">{{ audience_title }}</p>
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          {% for a in audiences %}
+          <span class="flex items-center gap-2 text-sm">
+            <span aria-hidden="true">{{ a.emoji }}</span>
+            <span class="font-semibold">{{ a.label }}</span>
+            <span class="text-base-content/50">({{ a.note }})</span>
+          </span>
+          {% endfor %}
         </div>
       </div>
     </div>
   </section>
 
-  {# ---------- benefici (problemi risolti) ---------- #}
-  <section id="benefici" class="py-10 lg:py-16">
+  {# ---------- confronto: vecchio sito vs LinkBay ---------- #}
+  <section id="confronto" class="py-10 lg:py-16">
     <div class="container">
-      <div class="text-center">
-        <h2 class="text-3xl font-semibold sm:text-4xl">{{ benefits_title }}</h2>
-        <p class="text-base-content/80 mt-3">{{ benefits_lead }}</p>
-      </div>
-      <div class="mt-10 grid items-stretch gap-4 sm:grid-cols-3">
-        {% for b in benefits %}
-        <div class="card h-auto bg-base-100 border border-base-300">
-          <div class="card-body gap-3">
-            <div class="bg-error/10 text-error flex size-11 items-center justify-center rounded-xl">
-              <span class="iconify size-6" data-icon="{{ b.icon }}"></span>
-            </div>
-            <h3 class="font-semibold">{{ b.title }}</h3>
-            <p class="text-sm text-base-content/70">{{ b.text }}</p>
-          </div>
+      <h2 class="mx-auto max-w-2xl text-center text-3xl font-semibold sm:text-4xl">{{ compare_title }}</h2>
+      <div class="mx-auto mt-10 grid max-w-4xl gap-4 md:grid-cols-2">
+        <div class="border-base-300 bg-base-200/60 rounded-2xl border p-6">
+          <h3 class="text-base-content/60 text-sm font-semibold uppercase tracking-wide">{{ compare_old_label }}</h3>
+          <ul class="mt-4 space-y-3 text-sm">
+            {% for item in compare_old %}
+            <li class="flex gap-2.5"><span aria-hidden="true">❌</span><span class="text-base-content/80">{{ item }}</span></li>
+            {% endfor %}
+          </ul>
         </div>
-        {% endfor %}
+        <div class="border-error bg-base-100 rounded-2xl border-2 p-6 shadow-sm">
+          <h3 class="text-error text-sm font-semibold uppercase tracking-wide">{{ compare_new_label }}</h3>
+          <ul class="mt-4 space-y-3 text-sm">
+            {% for item in compare_new %}
+            <li class="flex gap-2.5"><span class="text-success" aria-hidden="true">✅</span><span>{{ item }}</span></li>
+            {% endfor %}
+          </ul>
+        </div>
       </div>
     </div>
   </section>
 
-  {# ---------- mini esempi (prove concrete) ---------- #}
-  <section class="py-8 lg:py-12">
+  {# ---------- esempi veri ---------- #}
+  <section id="esempi" class="py-10 lg:py-16">
     <div class="container">
-      <h2 class="text-center text-2xl font-semibold">{{ examples_title }}</h2>
-      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+      <h2 class="text-center text-3xl font-semibold sm:text-4xl">{{ examples_title }}</h2>
+      <div class="mx-auto mt-8 grid max-w-4xl gap-4 sm:grid-cols-2">
         {% for ex in examples %}
-        <div class="card bg-base-200">
-          <div class="card-body flex-row items-center justify-between">
-            <div>
-              <h3 class="font-semibold">{{ ex.name }}</h3>
-              <p class="text-sm text-base-content/60">{{ ex.kind }}</p>
+        <div class="border-base-300 bg-base-100 card border">
+          <div class="card-body gap-3">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-semibold">{{ ex.name }}</h3>
+                <p class="text-base-content/60 text-sm">{{ ex.kind }}</p>
+              </div>
+              <span class="badge badge-outline border-base-300 text-[10px]">pagina reale</span>
             </div>
-            <a class="btn btn-error btn-sm text-white" href="{{ url_for('main.' ~ ex.href) }}">Guarda la pagina</a>
+            <p class="text-sm text-base-content/70">{{ ex.desc }}</p>
+            <div class="card-actions mt-2 flex-wrap">
+              <a class="btn btn-error btn-sm text-white" href="{{ url_for(ex.web) }}">Apri pagina web ↗</a>
+              <a class="btn btn-ghost btn-sm border-base-300 border" href="{{ url_for(ex.md) }}">Vedi come lo legge l'AI <span class="font-mono">(/index.md)</span> ↗</a>
+            </div>
           </div>
         </div>
         {% endfor %}
@@ -208,78 +265,60 @@
     </div>
   </section>
 
-  {# ---------- come funziona (step + codice) ---------- #}
+  {# ---------- come funziona (tre passi, zero codice) ---------- #}
   <section id="come-funziona" class="py-10 lg:py-16">
     <div class="container">
       <div class="bg-base-200 rounded-box p-8 lg:p-12">
         <h2 class="text-center text-3xl font-semibold sm:text-4xl">{{ how_title }}</h2>
-        <div class="mt-8 grid gap-6 lg:grid-cols-3">
+        <div class="mx-auto mt-8 grid max-w-4xl gap-6 lg:grid-cols-3">
           {% for s in steps %}
           <div class="flex gap-4">
             <span class="text-error text-3xl font-bold">{{ s.n }}</span>
-            <div><h3 class="font-medium">{{ s.title }}</h3><p class="text-sm text-base-content/70 mt-1">{{ s.text }}</p></div>
+            <div>
+              <h3 class="font-medium">{{ s.title }}</h3>
+              <p class="text-base-content/70 mt-1 text-sm">{{ s.text }}</p>
+            </div>
           </div>
           {% endfor %}
         </div>
-        {# il codice, per i curiosi: qui ha senso, non nell'hero #}
-        <div class="mt-8 overflow-hidden rounded-lg border border-base-300 bg-base-100 font-mono text-[11px] leading-relaxed">
-          <div class="border-b border-base-300 bg-base-200 px-4 py-2 text-base-content/50">cosa genera il tuo modulo</div>
-          <div class="space-y-1 p-4">
-            <div><span class="text-base-content/40">HTML&nbsp;&nbsp;</span><span class="text-error">&lt;h1&gt;</span>{{ preview.name }}<span class="text-error">&lt;/h1&gt;</span></div>
-            <div><span class="text-base-content/40">Testo&nbsp;</span><span class="text-success">#</span> {{ preview.name }} · ## {{ preview.faq_q }} → {{ preview.faq_a }}</div>
-            <div><span class="text-base-content/40">JSON&nbsp;</span>{"@type":"LocalBusiness"} · {"@type":"FAQPage"} · {"@type":"Offer","price":"{{ preview.offer_price }}"}</div>
-          </div>
-        </div>
+        <p class="text-base-content/50 mt-8 text-center text-sm">
+          Vuoi vedere l'output, non la promessa? <a class="link link-hover font-medium" href="#esempi">Due esempi veri, qui sopra ↑</a>
+        </p>
       </div>
     </div>
   </section>
 
-  {# ---------- cosa ottieni ---------- #}
-  <section id="cosa-ottieni" class="py-10 lg:py-16">
-    <div class="container">
-      <div class="text-center">
-        <h2 class="text-3xl font-semibold sm:text-4xl">{{ formats_title }}</h2>
-        <p class="text-base-content/80 mt-3">{{ formats_lead }}</p>
-      </div>
-      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {% for fm in formats %}
-        <div class="card bg-base-100 border border-base-300">
-          <div class="card-body items-center text-center gap-2">
-            <div class="bg-base-200 flex size-10 items-center justify-center rounded-full">
-              <span class="iconify size-5" data-icon="{{ fm.icon }}"></span>
-            </div>
-            <h3 class="font-medium">{{ fm.name }}</h3>
-            <p class="text-sm text-base-content/60">{{ fm.note }}</p>
-          </div>
-        </div>
-        {% endfor %}
-      </div>
-    </div>
-  </section>
-
-  {# ---------- FAQ ---------- #}
+  {# ---------- FAQ (accordion nativo, senza JS) ---------- #}
   <section id="faq" class="py-10 lg:py-16">
     <div class="container">
       <h2 class="text-center text-3xl font-semibold sm:text-4xl">{{ faq_title }}</h2>
       <div class="mx-auto mt-8 max-w-2xl space-y-3">
         {% for f in faqs %}
-        <div class="collapse-arrow collapse border border-base-300 bg-base-100">
-          <input type="radio" name="faq" {{ "checked" if loop.first }} aria-label="Apri o chiudi">
-          <div class="collapse-title text-lg font-medium">{{ f.q }}</div>
-          <div class="collapse-content"><p class="text-base-content/80">{{ f.a }} <a class="link" href="{{ url_for('main.cos_e_la_geo') }}">Cos'è la GEO →</a></p></div>
-        </div>
+        <details class="border-base-300 bg-base-100 rounded-xl border"{% if loop.first %} open{% endif %}>
+          <summary class="flex items-center justify-between gap-4 p-5 text-lg font-medium">
+            {{ f.q }}
+            <span class="iconify lb-faq-chevron text-base-content/50 size-5 shrink-0" data-icon="lucide:chevron-down"></span>
+          </summary>
+          <div class="px-5 pb-5">
+            <p class="text-base-content/80">{{ f.a }}</p>
+            {% if f.get('link') == 'geo' %}
+            <a class="link mt-2 inline-block text-sm" href="{{ url_for('main.cos_e_la_geo') }}">Cos'è la GEO →</a>
+            {% endif %}
+          </div>
+        </details>
         {% endfor %}
       </div>
     </div>
   </section>
 
-  {# ---------- CTA finale (unica, stesso verbo, senza badge) ---------- #}
+  {# ---------- CTA finale (unica, stesso verbo, badge Solnovo SOLO nel footer) ---------- #}
   <section class="py-10 lg:py-16">
     <div class="container flex justify-center">
       <div class="from-error/15 to-secondary/10 w-full max-w-3xl rounded-3xl bg-linear-to-r p-8 text-center lg:p-14">
         <h2 class="text-2xl font-semibold sm:text-3xl">{{ final_cta_title }}</h2>
+        <p class="text-base-content/70 mt-3">{{ final_cta_sub }}</p>
         <a class="btn btn-error text-white mt-6" href="{{ url_for('auth.register') }}">
-          <span class="iconify size-4" data-icon="lucide:rocket"></span>{{ final_cta_btn }}
+          {{ final_cta_btn }} <span aria-hidden="true">→</span>
         </a>
       </div>
     </div>
@@ -291,26 +330,29 @@
       <div class="flex flex-col items-start justify-between gap-8 sm:flex-row">
         <div class="max-w-sm">
           <img src="{{ url_for('static', filename='shared/logo.png') }}" alt="{{ brand }}" class="h-6 w-auto">
-          <p class="text-base-content/70 mt-4 text-sm"><span class="font-semibold">{{ brand }}</span> è un {{ footer_note }}</p>
+          <p class="text-base-content/70 mt-4 text-sm"><span class="font-semibold">{{ brand }}</span> — {{ footer_note }}</p>
           <a class="mt-5 inline-block" href="{{ solnovo_url }}" target="_blank" rel="noopener" title="{{ brand }} su Solnovo — Marketplace Soluzioni Digitali">
             <img src="{{ solnovo_badge }}" alt="Presente su Solnovo — {{ brand }}" width="168" height="40" style="border-radius:10px;display:inline-block;">
           </a>
         </div>
-        <div class="grid grid-cols-2 gap-10 text-sm">
+        <div class="grid grid-cols-2 gap-10 text-sm sm:grid-cols-3">
           <div class="space-y-2">
             <h3 class="font-medium">Prodotto</h3>
-            <a class="block" href="{{ url_for('main.esempio') }}">Esempio</a>
-            <a class="block" href="#come-funziona">Come funziona</a>
-            <a class="block" href="#cosa-ottieni">Cosa ottieni</a>
-            <a class="block" href="{{ url_for('main.cos_e_la_geo') }}">Cos'è la GEO</a>
+            <a class="block hover:text-error" href="#esempi">Esempi</a>
+            <a class="block hover:text-error" href="#come-funziona">Come funziona</a>
+            <a class="block hover:text-error" href="#faq">FAQ</a>
+            <a class="block hover:text-error" href="{{ url_for('main.cos_e_la_geo') }}">Cos'è la GEO</a>
           </div>
           <div class="space-y-2">
             <h3 class="font-medium">Inizia</h3>
-            <a class="block" href="{{ url_for('auth.register') }}">Registrati</a>
-            <a class="block" href="{{ url_for('auth.login') }}">Accedi</a>
-            <a class="block" href="{{ url_for('main.terms_of_service') }}">Termini</a>
-            <a class="block" href="{{ url_for('main.privacy_policy') }}">Privacy</a>
-            <a class="block" href="{{ url_for('main.cookie_policy') }}">Cookie Policy</a>
+            <a class="block hover:text-error" href="{{ url_for('auth.register') }}">Registrati</a>
+            <a class="block hover:text-error" href="{{ url_for('auth.login') }}">Accedi</a>
+          </div>
+          <div class="space-y-2">
+            <h3 class="font-medium">Legale</h3>
+            <a class="block hover:text-error" href="{{ url_for('main.terms_of_service') }}">Termini di servizio</a>
+            <a class="block hover:text-error" href="{{ url_for('main.privacy_policy') }}">Informativa privacy</a>
+            <a class="block hover:text-error" href="{{ url_for('main.cookie_policy') }}">Cookie policy</a>
           </div>
         </div>
       </div>
@@ -320,6 +362,28 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    // Toggle anteprima hero: solo classe `hidden` + stato aria. Nessun framework.
+    (function () {
+      var tabs = document.querySelectorAll('#lb-preview [data-lb-tab]');
+      var views = { clienti: document.getElementById('lb-view-clienti'), agenti: document.getElementById('lb-view-agenti') };
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) {
+            var active = t === tab;
+            t.classList.toggle('btn-active', active);
+            t.classList.toggle('btn-neutral', active);
+            t.classList.toggle('btn-ghost', !active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          Object.keys(views).forEach(function (key) {
+            views[key].classList.toggle('hidden', key !== tab.dataset.lbTab);
+          });
+        });
+      });
+    })();
+  </script>
 
 </body>
 </html>

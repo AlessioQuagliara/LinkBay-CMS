@@ -2,22 +2,22 @@
 
 > {{ subtitle }}
 
-LinkBayCMS è un micro-CMS **gratis da usare** per le attività locali. Il software e
-il marchio sono **chiusi e proprietari** (marchio registrato di Alessio Quagliara):
-non è open source e non si auto-ospita.
+LinkBayCMS è un micro-CMS **gratis da usare** per le attività locali: pagina web
+veloce, testo Markdown e dati strutturati (Schema.org) generati dallo stesso form.
+Il software e il marchio sono **chiusi e proprietari** (marchio registrato di
+Alessio Quagliara): non è open source e non si auto-ospita. Ogni account pubblica
+fino a 3 pagine. Nessun cookie di profilazione, nessun annuncio, nessun dato
+venduto.
 
-## Pagina principale (stessi fatti in più formati)
-- [Pagina web]({{ base_url }}/)
-- [Versione in testo / Markdown]({{ base_url }}/index.md)
-
-## Esempi
-{% for ex in examples %}
-- {{ ex.name }} ({{ ex.kind }}): {{ base_url }}/{{ 'esempio' if ex.href == 'esempio' else 'esempio/parrucchiere' }}
+## Fatti chiave ({{ compare_title }})
+{{ compare_new_label }}:
+{% for item in compare_new %}
+- {{ item }}
 {% endfor %}
 
-## {{ benefits_title }}
-{% for b in benefits %}
-- {{ b.title }}: {{ b.text }}
+## Esempi veri
+{% for ex in examples %}
+- {{ ex.name }} ({{ ex.kind }}): {{ ex.desc }} — {{ base_url }}/esempio{{ ex.path }} · testo: {{ base_url }}/esempio{{ ex.path }}/index.md
 {% endfor %}
 
 ## {{ formats_title }}

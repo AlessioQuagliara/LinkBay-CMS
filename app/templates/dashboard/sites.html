@@ -20,16 +20,27 @@
     <div class="card-body gap-2">
       <div class="flex items-start justify-between gap-2">
         <h3 class="card-title text-lg leading-tight">{{ site.data.get('name', site.slug) }}</h3>
-        {% if site.status == 'active' %}
-          <span class="badge badge-success gap-1"><span class="iconify size-3.5" data-icon="lucide:check"></span>{{ _("Attivo") }}</span>
-        {% else %}
-          <span class="badge badge-warning badge-outline">{{ _("sospeso") }}</span>
-        {% endif %}
+        <div class="flex shrink-0 items-center gap-1">
+          {% if site.is_headless %}
+          <span class="badge badge-outline gap-1"><span class="iconify size-3.5" data-icon="lucide:plug"></span>{{ _("Headless") }}</span>
+          {% endif %}
+          {% if site.status == 'active' %}
+            <span class="badge badge-success gap-1"><span class="iconify size-3.5" data-icon="lucide:check"></span>{{ _("Attivo") }}</span>
+          {% else %}
+            <span class="badge badge-warning badge-outline">{{ _("sospeso") }}</span>
+          {% endif %}
+        </div>
       </div>
 
+      {% if site.is_headless %}
+      <a class="link link-hover font-mono text-xs break-all" href="{{ site.external_domain }}" target="_blank" rel="noopener" title="{{ _('Apri il tuo sito') }}">
+        {{ site.external_domain }} <span class="iconify size-3 align-text-bottom" data-icon="lucide:external-link"></span>
+      </a>
+      {% else %}
       <a class="link link-hover font-mono text-xs break-all" href="{{ tenant_url(site) }}" target="_blank" rel="noopener" title="{{ _('Apri il sito') }}">
         {{ site.slug }}.{{ public_domain }} <span class="iconify size-3 align-text-bottom" data-icon="lucide:external-link"></span>
       </a>
+      {% endif %}
 
       {# mini-report bot AI (ultimi 7 giorni) #}
       <div class="flex items-center gap-2 text-sm text-base-content/70 mt-2">
@@ -43,7 +54,11 @@
         <a class="btn btn-sm" href="{{ url_for('dashboard.site_edit', site_id=site.id) }}">
           <span class="iconify" data-icon="lucide:pencil"></span>{{ _("Modifica dati") }}
         </a>
-        {% if site.status == 'active' %}
+        {% if site.is_headless %}
+        <a class="btn btn-sm btn-outline" href="{{ url_for('dashboard.site_integration', site_id=site.id) }}">
+          <span class="iconify" data-icon="lucide:plug"></span>{{ _("Integrazione") }}
+        </a>
+        {% elif site.status == 'active' %}
         <a class="btn btn-sm btn-outline" href="{{ tenant_url(site) }}" target="_blank" rel="noopener">
           <span class="iconify" data-icon="lucide:eye"></span>{{ _("Visualizza") }}
         </a>

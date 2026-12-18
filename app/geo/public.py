@@ -63,6 +63,10 @@ def _current_site() -> tuple[Site, str]:
         # Slug inesistente o sospeso: 404, senza dire quale dei due (anti
         # enumeration dei tenant).
         abort(404)
+    if site.mode == "headless":
+        # Il sito headless vive sul dominio del cliente: i suoi dati si erogano
+        # da /v1/geo/* (host app). Lo slug è solo un identificativo interno.
+        abort(404)
     return site, site_url_for(slug)
 
 

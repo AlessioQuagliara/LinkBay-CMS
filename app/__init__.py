@@ -11,10 +11,14 @@ _PUBLIC_SECRET_KEYS = {None, "", "dev-secret-key-change-me", "dev-secret-change-
 
 class _TenantVaryCleaner:
     """Rimuove il token ``Cookie`` dall'header ``Vary`` delle risposte dei
-    tenant. Flask-Session lo aggiunge quando salva la sessione — cioè DOPO
-    gli after_request — e sugli host pubblici non esiste né sessione né
-    cookie: lasciarlo frammenterebbe inutilmente le cache condivise (CDN,
-    proxy, crawler). Il Vary legittimo (``Accept``) resta dov'è.
+    tenant e delle API headless ``/v1/geo/*``. Flask-Session lo aggiunge quando
+    salva la sessione — cioè DOPO gli after_request — e su questi percorsi non
+    esiste né sessione né cookie: lasciarlo frammenterebbe inutilmente le cache
+    condivise (CDN, proxy, crawler). Il Vary legittimo (``Accept``) resta dov'è.
+
+    Sui /v1/geo/* in più scarta qualunque ``Set-Cookie``: il vincolo
+    "completamente stateless" degli API pubblici è imposto a livello WSGI, non
+    delegato alla correttezza dei singoli view.
 
     Nota: l'app_context qui serve solo per leggere la config (BASE_DOMAIN,
     APP_HOST) dentro tenant_slug_for_host; è un push extra trascurabile
@@ -27,14 +31,21 @@ class _TenantVaryCleaner:
     def __call__(self, environ, start_response):
         from app.geo.hosts import tenant_slug_for_host
 
+        path = environ.get("PATH_INFO", "")
+        is_geo_api = path == "/v1/geo" or path.startswith("/v1/geo/")
+
         with self._app.app_context():
             is_tenant = tenant_slug_for_host(environ.get("HTTP_HOST", "")) is not None
 
         def _sr(status, headers, exc_info=None):
-            if is_tenant:
+            if is_tenant or is_geo_api:
                 cleaned = []
                 for name, value in headers:
-                    if name.lower() == "vary":
+                    lname = name.lower()
+                    # API pubbliche: nessun cookie, in nessun caso.
+                    if is_geo_api and lname == "set-cookie":
+                        continue
+                    if lname == "vary":
                         keep = [t.strip() for t in value.split(",") if t.strip().lower() != "cookie"]
                         if not keep:
                             continue
@@ -116,12 +127,17 @@ def _register_extensions(app):
 def _register_blueprints(app):
     from app.auth.routes import auth_bp
     from app.dashboard.routes import dashboard_bp
+    from app.extensions import csrf
+    from app.geo.api_routes import geo_api_bp
     from app.geo.public import public_bp
     from app.main.routes import main_bp
     from app.settings.routes import settings_bp
 
-    for bp in [public_bp, main_bp, auth_bp, dashboard_bp, settings_bp]:
+    for bp in [public_bp, geo_api_bp, main_bp, auth_bp, dashboard_bp, settings_bp]:
         app.register_blueprint(bp)
+    # API pubbliche e stateless: GET-only, ma l'esenzione esplicita copre
+    # anche futuri webhook POST (plugin) che non possono portare token CSRF.
+    csrf.exempt(geo_api_bp)
 
 
 def _register_host_dispatch(app):

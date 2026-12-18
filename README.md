@@ -24,6 +24,28 @@ I motori di ricerca generativi (ChatGPT, Perplexity, Claude, Copilot…) citano 
 
 Lo User-Agent serve **solo** a contare le visite dei bot (`/dashboard/sites/<id>/stats`) — non cambia mai il contenuto: niente cloaking.
 
+## GEO Integration Engine (headless)
+
+Un sito può anche nascere `mode='headless'`: il cliente ha già un sito (WordPress, Shopify, Webflow, custom) su `external_domain` e LinkBay ne diventa solo il **motore dati GEO** — stessa `render_page()` degli standalone, base canonica il dominio del cliente. Dalla dashboard (scheda **Integrazione**) si copia:
+
+```html
+<script src="https://www.linkbay-cms.com/v1/geo/embed/<api_key>.js" defer></script>
+```
+
+che inietta JSON-LD e `<link rel="alternate" type="text/markdown">` nel `<head>`. In alternativa il plugin **LinkBay GEO Connect** (`integrations/wordpress/`, single-file) scarica `GET /v1/geo/sync/<api_key>` in un transient da 12 h e serve `llms.txt` e content negotiation sul dominio reale; per proxy/Worker ci sono gli endpoint granulari.
+
+| Endpoint (`/v1/geo/...`, host app, stateless) | Contenuto |
+|---|---|
+| `embed/<api_key>.js` | script di iniezione (<2 KB, cache 1 h + SWR) |
+| `data/<api_key>/jsonld` | JSON-LD `application/ld+json` (CORS `*`) |
+| `data/<api_key>/markdown` | Markdown + `Vary: Accept` |
+| `data/<api_key>/llms.txt` | indice per agenti AI |
+| `data/<api_key>/robots.txt` | robots per il dominio canonico |
+| `sync/<api_key>` | tutto in un JSON (per cache locale del plugin) |
+| `ping/<api_key>` | telemetria crawler (204, solo UA da bot) |
+
+Nessuna sessione né cookie su questi percorsi (garantito anche a livello WSGI).
+
 ## Stack
 
 - **Flask 3** + Jinja2 + **PostgreSQL** (sessioni in DB con Flask-Session, nessuna Redis)
@@ -86,8 +108,9 @@ app/
   admin/          # Flask-Admin: utenti e siti
   emails/         # invio OTP/reset via Resend
   templates/      # design (base.html + partials) e viste auth/dashboard
-migrations/       # Alembic (baseline 0001)
-tests/            # auth, dashboard, parità/header GEO
+migrations/       # Alembic (baseline 0001; 0003 = headless)
+integrations/     # plugin WordPress (LinkBay GEO Connect)
+tests/            # auth, dashboard, parità/header GEO, API headless
 scripts/          # build CSS Tailwind
 ```
 
@@ -100,7 +123,10 @@ venv/bin/python -m pytest -q
 La suite copre: flusso auth completo, CRUD dei siti con validazione e limiti,
 parità dei fatti HTML↔FAQ/offerte/contatti (principio GEO #1), content
 negotiation, `Vary`/`ETag`/304, `Set-Cookie` assente sui tenant, JSON-LD
-`@graph`, 404 per slug inesistenti/sospesi, dispatch degli host, conteggio bot.
+`@graph`, 404 per slug inesistenti/sospesi, dispatch degli host, conteggio bot,
+engine headless (wizard modalità B, pagina integrazione, `/v1/geo/*` con CORS,
+stato stateless, parità con `render_page`, ping telemetrico, contratto del
+plugin WP).
 
 ## Deploy e smoke test
 

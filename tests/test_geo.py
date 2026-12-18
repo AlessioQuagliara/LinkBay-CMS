@@ -33,11 +33,11 @@ def test_app_host_root_serves_marketing_landing(client):
     assert '<link rel="alternate" type="text/markdown"' in body
     assert '<link rel="alternate" type="text/plain"' in body   # llms.txt
     assert "Solnovo" in body                    # badge marketplace (solo nel footer)
-    # UN SOLO accento rosso, sulla novità "assistenti AI"; "Google" NON è colorato
-    assert '<span class="text-error">assistenti AI</span>' in body
+    # UN SOLO accento rosso, sulla domanda che chiude l'H1; "Google" NON è colorato
+    assert '<span class="text-error">cosa risponde?</span>' in body
     assert 'text-error">Google' not in body
-    # navigazione verso esempio e guida GEO
-    assert "Esempio" in body and "Guarda la pagina" in body
+    # navigazione verso esempi veri e guida GEO
+    assert "Esempi" in body and "Apri pagina web" in body
     assert "Cos'è la GEO" in body
     # GEO spiegata (sigla + esteso) nelle FAQ, non più come box sotto la CTA
     assert "Generative Engine Optimization" in body
@@ -48,8 +48,11 @@ def test_app_host_root_serves_marketing_landing(client):
     assert "non è open source" in low           # dichiarato esplicitamente proprietario
 
 
-def test_app_host_root_redirects_to_dashboard_when_logged_in(authed_client):
-    r = authed_client.get("/", base_url=APP)
+def test_app_host_root_redirects_to_dashboard_when_logged_in(client, make_user, login):
+    # Il cookie di sessione è host-scoped (origin_only): il login va fatto
+    # sull'host che si vuole verificare, altrimenti la richiesta è anonima.
+    login(make_user(), base_url=APP)
+    r = client.get("/", base_url=APP)
     assert r.status_code == 302
     assert "/dashboard/" in r.headers["Location"]
 
@@ -62,7 +65,7 @@ def test_app_host_markdown_landing_parity(client):
     md = md.get_data(as_text=True)
     # gli stessi fatti chiave compaiono in HTML e Markdown (principio GEO #1):
     # entrambi derivano dall'unica sorgente CTX di app/main/landing.py.
-    for fact in ("LinkBayCMS", "Ristoranti", "Nessuna carta", "Compili un modulo"):
+    for fact in ("LinkBayCMS", "Ristoranti", "Nessuna carta", "compili una scheda"):
         assert fact in html and fact in md, fact
 
 

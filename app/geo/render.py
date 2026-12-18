@@ -225,8 +225,12 @@ def build_jsonld(site, base_url: str) -> dict:
 
 
 def render_page(site, base_url: str) -> Rendered:
-    """HTML + Markdown + JSON-LD + llms.txt per un sito (con cache)."""
-    key = (site.id, site.updated_at, SCHEMA_VERSION)
+    """HTML + Markdown + JSON-LD + llms.txt per un sito (con cache).
+
+    La base_url è parte della chiave: lo stesso sito headless può essere
+    renderizzato sul dominio esterno (payload API) e — in futuro — altrove;
+    senza chiave estesa due basi diverse condividerebbero una cache sbagliata."""
+    key = (site.id, site.updated_at, SCHEMA_VERSION, base_url)
     hit = _cache.get(key)
     if hit is not None:
         return hit
@@ -269,6 +273,12 @@ def render_page(site, base_url: str) -> Rendered:
         _cache.clear()
     _cache[key] = r
     return r
+
+
+def render_embed(site, api_base: str) -> str:
+    """Script JS di integrazione headless (< 2 KB, zero dipendenze). api_base
+    è l'URL assoluto radice dell'API, es. https://app.example.test/v1/geo."""
+    return _env.get_template("embed.js.j2").render(api_key=site.api_key, api_base=api_base)
 
 
 def render_robots(site, base_url: str) -> str:

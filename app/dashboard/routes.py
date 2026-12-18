@@ -25,7 +25,12 @@ from flask_login import current_user, login_required
 from pydantic import ValidationError
 
 from app.extensions import db
-from app.geo.hosts import site_url_for
+from app.geo.hosts import (
+    normalize_external_url,
+    site_base_url,
+    site_url_for,
+    slug_from_external_url,
+)
 from app.geo.render import build_jsonld, invalidate_cache, render_page
 from app.geo.schema import (
     PALETTES,
@@ -110,32 +115,62 @@ def site_new():
 
     data = {}
     slug = ""
+    mode = "standalone"
+    external_url = ""
     if request.method == "POST":
-        slug = (request.form.get("slug") or "").strip().lower()
+        mode = (request.form.get("mode") or "standalone").strip().lower()
+        if mode not in ("standalone", "headless"):
+            mode = "standalone"
         data = _collect_form(request.form)
         errors = []
-        try:
-            slug = validate_slug(slug)
-        except ValueError as exc:
-            errors.append(str(exc))
-        if slug in DEFAULT_RESERVED or ReservedSlug.query.filter_by(slug=slug).first():
-            errors.append(_("That subdomain is reserved, choose another one."))
-        if Site.query.filter_by(slug=slug).first():
-            errors.append(_("That subdomain is already taken."))
+
+        if mode == "headless":
+            # Lo slug del sito headless NON si sceglie: deriva dal dominio
+            # (è solo l'identificativo interno, le pagine non vengono servite).
+            raw = (request.form.get("external_url") or "").strip()
+            try:
+                external_url = normalize_external_url(raw)
+                slug = _free_slug_for(external_url)
+            except ValueError as exc:
+                external_url = raw  # riproposto nel form così com'è stato scritto
+                errors.append(str(exc))
+            # Il logo non serve (grafica gestita dal CMS ospite): ignorato.
+            logo = None
+        else:
+            slug = (request.form.get("slug") or "").strip().lower()
+            try:
+                slug = validate_slug(slug)
+            except ValueError as exc:
+                errors.append(str(exc))
+            if slug in DEFAULT_RESERVED or ReservedSlug.query.filter_by(slug=slug).first():
+                errors.append(_("That subdomain is reserved, choose another one."))
+            if Site.query.filter_by(slug=slug).first():
+                errors.append(_("That subdomain is already taken."))
+            logo = None
+            try:
+                logo = _process_logo_upload()
+            except ValueError as exc:
+                errors.append(str(exc))
+
         errors += _validate_data(data)
-        logo = None
-        try:
-            logo = _process_logo_upload()
-        except ValueError as exc:
-            errors.append(str(exc))
         if not errors:
-            site = Site(user_id=current_user.id, slug=slug, data=data, schema_version=SCHEMA_VERSION)
-            if logo:
+            site = Site(
+                user_id=current_user.id,
+                slug=slug,
+                data=data,
+                schema_version=SCHEMA_VERSION,
+                mode=mode,
+            )
+            if mode == "headless":
+                site.external_domain = external_url
+            elif logo:
                 site.logo, site.logo_mime = logo
             db.session.add(site)
             db.session.commit()
             invalidate_cache(site.id)
             flash(_("Site created."), "success")
+            if mode == "headless":
+                return redirect(url_for("dashboard.site_integration", site_id=site.id))
             return redirect(url_for("dashboard.site_published", site_id=site.id))
         for err in errors:
             flash(err, "error")
@@ -144,6 +179,8 @@ def site_new():
         "dashboard/edit.html",
         site=None,
         slug=slug,
+        mode=mode,
+        external_url=external_url,
         ctx_data=data,
         action=url_for("dashboard.site_new"),
         public_base=current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
@@ -154,15 +191,52 @@ def site_new():
     )
 
 
+def _free_slug_for(external_url: str) -> str:
+    """Slug interno derivato dal dominio esterno, reso unico con un suffisso
+    casuale in caso di collisione (lo slug headless non è pubblico, quindi
+    l'utente non lo vede e la collisione non ha impatto percepito)."""
+    import secrets
+
+    base = slug_from_external_url(external_url)
+    slug = base
+    while (
+        slug in DEFAULT_RESERVED
+        or ReservedSlug.query.filter_by(slug=slug).first()
+        or Site.query.filter_by(slug=slug).first()
+    ):
+        slug = f"{base}-{secrets.token_hex(2)}"[:63].strip("-")
+    return slug
+
+
 @dashboard_bp.route("/sites/<int:site_id>/published")
 @login_required
 def site_published(site_id: int):
     """Schermata di celebrazione post-pubblicazione, con i link diretti ai
-    formati generati (HTML, Markdown, llms.txt) sul sottodominio del tenant."""
+    formati generati (HTML, Markdown, llms.txt) sul sottodominio del tenant.
+    I siti headless non hanno una pagina LinkBay da celebrare: si va diretti
+    alla guida di integrazione."""
     site = _owned_site_or_404(site_id)
+    if site.is_headless:
+        return redirect(url_for("dashboard.site_integration", site_id=site.id))
     url = site_url_for(site.slug)
     return render_template(
         "dashboard/published.html", site=site, base_url=url.rstrip("/")
+    )
+
+
+@dashboard_bp.route("/sites/<int:site_id>/integration")
+@login_required
+def site_integration(site_id: int):
+    """Guida all'integrazione headless: script 1-click, plugin WordPress,
+    reverse proxy/Cloudflare Worker, endpoint dati. Il sito ospitante resta la
+    fonte canonica: LinkBay eroga solo i payload GEO da /v1/geo/*."""
+    site = _owned_site_or_404(site_id)
+    api_base = (current_app.config.get("APP_BASE_URL") or "").rstrip("/") + "/v1/geo"
+    return render_template(
+        "dashboard/integration.html",
+        site=site,
+        api_base=api_base,
+        canonical_url=site_base_url(site),
     )
 
 
@@ -195,6 +269,8 @@ def site_edit(site_id: int):
         "dashboard/edit.html",
         site=site,
         slug=site.slug,
+        mode=site.mode or "standalone",
+        external_url=site.external_domain or "",
         ctx_data=data,
         action=url_for("dashboard.site_edit", site_id=site.id),
         public_base=current_app.config["BASE_DOMAIN"] or "subdomain.localhost",
@@ -239,7 +315,10 @@ def site_preview(site_id: int):
     vista autenticata, non il pubblico."""
     site = _owned_site_or_404(site_id)
     fmt = request.args.get("fmt", "html")
-    url = site_url_for(site.slug)
+    # Base canonica: dominio esterno per gli headless (il JSON-LD mostrato in
+    # anteprima deve essere quello vero servito dall'API), sottodominio per gli
+    # standalone.
+    url = site_base_url(site)
     rendered = render_page(site, url)
     if fmt == "markdown":
         return render_template(

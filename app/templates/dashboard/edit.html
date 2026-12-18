@@ -1,20 +1,36 @@
 {% extends "dashboard/layout.html" %}
 {% set d = ctx_data %}
 {% set DAYS = [("Monday","Lun"),("Tuesday","Mar"),("Wednesday","Mer"),("Thursday","Gio"),("Friday","Ven"),("Saturday","Sab"),("Sunday","Dom")] %}
+{% set show_pv = not site %}
+{% set pkey = d.get('palette', 'rosso') %}
+{% set pm = palettes.get(pkey) or palettes.get('rosso') %}
+{% set ptheme = d.get('theme', 'classico') %}
+{% set st_default = schema_type_default or 'LocalBusiness' %}
+{% set ns = namespace(type_label='Attività locale generica') %}
+{% for _g, opts in schema_types %}{% for value, label in opts %}{% if value == st_default %}{% set ns.type_label = label %}{% endif %}{% endfor %}{% endfor %}
+{% set addr = d.get('address') or {} %}
 {% block title %}{{ site.slug if site else _("New site") }} — LinkBayCMS{% endblock %}
 {% block dashboard_content %}
 <div class="flex flex-wrap items-center justify-between gap-3">
   <div>
     <h1 class="text-2xl font-bold">{{ _("Modifica sito") if site else _("Nuovo sito") }}</h1>
     <p class="text-sm text-base-content/60 font-mono break-all">
-      {% if site %}{{ tenant_url(site) }}{% else %}<slug>.{{ public_base }}{% endif %}
+      {% if site and site.is_headless %}{{ site.external_domain }}
+        <span class="badge badge-outline badge-xs align-middle">{{ _("Headless") }}</span>
+      {% elif site %}{{ tenant_url(site) }}{% else %}<slug>.{{ public_base }}{% endif %}
     </p>
   </div>
   {% if site %}
   <div class="join">
+    {% if site.is_headless %}
+    <a class="btn btn-sm btn-outline join-item" href="{{ url_for('dashboard.site_integration', site_id=site.id) }}">
+      <span class="iconify" data-icon="lucide:plug"></span>{{ _("Integrazione") }}
+    </a>
+    {% else %}
     <a class="btn btn-sm btn-outline join-item" href="{{ url_for('dashboard.site_published', site_id=site.id) }}">
       <span class="iconify" data-icon="lucide:rocket"></span>{{ _("Pubblicato") }}
     </a>
+    {% endif %}
     <a class="btn btn-sm btn-outline join-item" href="{{ url_for('dashboard.site_preview', site_id=site.id, fmt='markdown') }}">
       {{ _("Markdown") }}
     </a>
@@ -23,19 +39,70 @@
   {% endif %}
 </div>
 
-<form id="siteForm" method="post" action="{{ action }}" enctype="multipart/form-data" class="mt-6" autocomplete="off" data-domain="{{ public_base }}">
-  <style>.js-on .wizard-step:not(.active){display:none}</style>
+<form id="siteForm" method="post" action="{{ action }}" enctype="multipart/form-data" class="mt-6" autocomplete="off" data-domain="{{ public_base }}" data-mode="{{ mode or 'standalone' }}">
+  <style>
+    .js-on .wizard-step:not(.active){display:none}
+
+    /* ---- scelta modalità (standalone/headless): i blocchi data-mode-block ----
+       sono visibili solo col JS attivo (fallback senza JS: tutti i campi, il
+       server valida lo stesso). .mode-on è gestita da wizard.js. */
+    .js-on [data-mode-block]{display:none}
+    .js-on [data-mode-block].mode-on{display:block}
+    .mode-card:has(input:checked){border-color:var(--color-primary,#570df8);box-shadow:0 0 0 1px var(--color-primary,#570df8)}
+
+    /* ---- stepper custom (sostituisce i .steps DaisyUI: niente trattini orfani) ---- */
+    #wizard-steps{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;margin:0 0 .85rem;padding:0}
+    #wizard-steps li{display:inline-flex;align-items:center;gap:7px;border-radius:9999px;border:1px solid var(--color-base-300,#e5e7eb);padding:5px 12px 5px 6px;font-size:12px;font-weight:500;color:color-mix(in oklab,var(--color-base-content,#1f2937) 55%,transparent);background:transparent;transition:all .15s}
+    #wizard-steps li .wz-dot{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:20px;border-radius:9999px;background:color-mix(in oklab,var(--color-base-content,#1f2937) 10%,transparent);color:inherit;font-size:11px;font-weight:700;padding:0 4px}
+    #wizard-steps li.wz-done{color:var(--color-primary,#570df8);border-color:color-mix(in oklab,var(--color-primary,#570df8) 45%,transparent)}
+    #wizard-steps li.wz-done .wz-dot{background:color-mix(in oklab,var(--color-primary,#570df8) 15%,transparent)}
+    #wizard-steps li.wz-on{background:var(--color-primary,#570df8);border-color:var(--color-primary,#570df8);color:var(--color-primary-content,#fff);font-weight:600}
+    #wizard-steps li.wz-on .wz-dot{background:rgba(255,255,255,.22);color:inherit}
+
+    /* ---- palette a swatch ---- */
+    .pv-sw{position:relative;display:inline-flex;cursor:pointer;line-height:0}
+    .pv-sw input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+    .pv-sw-dot{display:block;width:24px;height:24px;border-radius:8px;border:1px solid rgba(0,0,0,.12);transition:box-shadow .12s,transform .12s}
+    .pv-sw:hover .pv-sw-dot{transform:scale(1.08)}
+    .pv-sw input:checked+.pv-sw-dot{box-shadow:0 0 0 2px var(--color-base-100,#fff),0 0 0 4px var(--color-primary,#570df8)}
+    .pv-sw input:focus-visible+.pv-sw-dot{outline:2px solid var(--color-primary,#570df8);outline-offset:4px}
+    .pv-sw.off{opacity:.28;pointer-events:none}
+
+    /* ---- frame anteprima ---- */
+    .pv-tab{font-size:11px;font-weight:600;padding:9px 8px;border-bottom:2px solid transparent;color:inherit;transition:color .15s,border-color .15s}
+    .pv-page{background:var(--p-bg);color:var(--p-fg);border-color:var(--p-border)}
+    .pv-page .pv-surface{background:var(--p-surface)}
+    .pv-page .pv-muted{color:var(--p-muted)}
+    .pv-page .pv-accent{color:var(--p-accent)}
+    .pv-page .pv-btn{background:var(--p-accent);color:var(--p-on-accent)}
+    .pv-page .pv-btn2{color:var(--p-accent);border:1px solid var(--p-accent)}
+    .pv-page .pv-badge{border:1px solid var(--p-border);color:var(--p-muted)}
+    .pv-page .pv-ring{border:1px solid var(--p-border)}
+    .pv-page .pv-hair{border-bottom-color:var(--p-border)}
+    .pv-page[data-pv-theme="vetrina"] .pv-head{justify-content:center;text-align:center}
+    .pv-page[data-pv-theme="vetrina"] .pv-hero{text-align:center}
+    .pv-page[data-pv-theme="essenziale"] .pv-head{background:transparent;border-bottom-width:0}
+
+    /* foglio mobile dell'anteprima: il frame occupa l'altezza disponibile */
+    #pv-sheet .pv-frame{height:100%;display:flex;flex-direction:column}
+    #pv-sheet .pv-view{max-height:none;flex:1 1 auto;min-height:0}
+    body.pv-lock{overflow:hidden}
+  </style>
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   {% if site %}<input type="hidden" name="slug" value="{{ slug }}">{% endif %}
 
+  {# ---------- split-screen: form (6) + anteprima live (6, sticky) ---------- #}
+  <div class="grid grid-cols-1 items-start gap-6 {{ 'xl:grid-cols-12' if show_pv }}">
+  <div class="min-w-0 {{ 'xl:col-span-6' if show_pv }}">
+
   {# ---------- stepper ---------- #}
-  <ul class="steps steps-horizontal w-full mb-3" id="wizard-steps">
-    <li class="step step-primary" data-step="1">{{ _("Identità") }}</li>
-    <li class="step" data-step="2">{{ _("Contatti & Sede") }}</li>
-    <li class="step" data-step="3">{{ _("Offerte") }}</li>
-    <li class="step" data-step="4">{{ _("FAQ & Link") }}</li>
-    <li class="step" data-step="5">{{ _("Pubblica") }}</li>
-  </ul>
+  <ol id="wizard-steps">
+    <li class="wz-step" data-step="1"><span class="wz-dot">1</span>{{ _("Identità") }}</li>
+    <li class="wz-step" data-step="2"><span class="wz-dot">2</span>{{ _("Contatti & Sede") }}</li>
+    <li class="wz-step" data-step="3"><span class="wz-dot">3</span>{{ _("Offerte") }}</li>
+    <li class="wz-step" data-step="4"><span class="wz-dot">4</span>{{ _("FAQ & Link") }}</li>
+    <li class="wz-step" data-step="5"><span class="wz-dot">5</span>{{ _("Pubblica") }}</li>
+  </ol>
 
   {# ---------- box consiglio contestuale (pallina animata) ---------- #}
   <div class="mb-4 rounded-xl border border-base-300 bg-base-200/60 p-4">
@@ -52,24 +119,59 @@
   <section class="wizard-step" data-panel="1"
            data-tip="Scegli uno slug corto: sarà il tuo indirizzo pubblico definitivo e non potrà essere modificato in seguito.">
     <div class="card bg-base-100 border border-base-300"><div class="card-body gap-4">
+      {# ---------- scelta modalità: landing LinkBay vs integrazione headless ---------- #}
       {% if not site %}
-      <label class="form-control w-full max-w-md">
-        <span class="label-text font-semibold">{{ _("Sottodominio (slug)") }} <span class="badge badge-error badge-xs align-top">{{ _("Obbligatorio") }}</span></span>
-        <div class="join">
-          <input class="input input-bordered join-item w-48 font-mono" name="slug" value="{{ slug }}" required maxlength="63" placeholder="mioristorante">
-          <span class="join-item bg-base-200 border border-base-300 rounded-r-lg px-3 text-sm leading-[3rem] font-mono">.{{ public_base }}</span>
-        </div>
-        <span class="label-text-alt">{{ _("Solo lettere minuscole, numeri e trattini. Non modificabile dopo.") }}</span>
-      </label>
+      <div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="{{ _('Modalità del sito') }}">
+        <label class="mode-card card cursor-pointer border border-base-300 bg-base-100 transition hover:border-primary/60">
+          <div class="card-body flex-row items-start gap-3 p-4">
+            <input type="radio" name="mode" value="standalone" class="radio radio-primary mt-0.5 shrink-0" {{ "checked" if mode != "headless" }}>
+            <span class="min-w-0">
+              <span class="block text-sm font-semibold">{{ _("Nuova landing page") }}</span>
+              <span class="block text-xs text-base-content/60">{{ _("Sottodominio gratuito .%(d)s: LinkBay crea e ospita la pagina HTML, in Markdown e per i bot AI.", d=public_base) }}</span>
+            </span>
+          </div>
+        </label>
+        <label class="mode-card card cursor-pointer border border-base-300 bg-base-100 transition hover:border-primary/60">
+          <div class="card-body flex-row items-start gap-3 p-4">
+            <input type="radio" name="mode" value="headless" class="radio radio-primary mt-0.5 shrink-0" {{ "checked" if mode == "headless" }}>
+            <span class="min-w-0">
+              <span class="block text-sm font-semibold">{{ _("Integra sul tuo sito esistente") }}</span>
+              <span class="block text-xs text-base-content/60">{{ _("WordPress, Shopify, Webflow, custom: LinkBay eroga solo i dati GEO (JSON-LD, Markdown, llms.txt) sul tuo dominio.") }}</span>
+            </span>
+          </div>
+        </label>
+      </div>
+      {% endif %}
+
+      {# --- standalone: slug sottodominio / headless: URL del sito ospite --- #}
+      {% if not site %}
+      <div data-mode-block="standalone">
+        <label class="form-control w-full max-w-md">
+          <span class="label-text font-semibold">{{ _("Sottodominio (slug)") }} <span class="text-error font-bold" aria-hidden="true">*</span><span class="sr-only">{{ _("Obbligatorio") }}</span></span>
+          {# input-group compatto: slug + dominio in un'unica capsula #}
+          <div class="flex items-stretch rounded-xl border border-base-300 bg-base-100 shadow-xs transition focus-within:border-primary/70">
+            <input class="input input-ghost w-full min-w-0 rounded-r-none border-0 font-mono focus:outline-none" name="slug" value="{{ slug }}" required maxlength="63" placeholder="mioristorante">
+            <span class="flex shrink-0 select-none items-center rounded-l-none border-l border-base-300 bg-base-200/70 px-3 font-mono text-xs text-base-content/55">.{{ public_base }}</span>
+          </div>
+          <span class="label-text-alt">{{ _("Solo lettere minuscole, numeri e trattini. Non modificabile dopo.") }}</span>
+        </label>
+      </div>
+      <div data-mode-block="headless">
+        <label class="form-control w-full max-w-md">
+          <span class="label-text font-semibold">{{ _("URL del tuo sito attuale") }} <span class="text-error font-bold" aria-hidden="true">*</span><span class="sr-only">{{ _("Obbligatorio") }}</span></span>
+          <input class="input input-bordered font-mono" name="external_url" value="{{ external_url }}" maxlength="255" placeholder="https://www.pizzeriaroma.it">
+          <span class="label-text-alt">{{ _("Il tuo sito resta la fonte canonica: a LinkBay chiedi solo Schema.org, Markdown e llms.txt.") }}</span>
+        </label>
+      </div>
       {% endif %}
 
       <label class="form-control w-full">
-        <span class="label-text font-semibold">{{ _("Nome attività") }} <span class="badge badge-error badge-xs align-top">{{ _("Obbligatorio") }}</span></span>
+        <span class="label-text font-semibold">{{ _("Nome attività") }} <span class="text-error font-bold" aria-hidden="true">*</span><span class="sr-only">{{ _("Obbligatorio") }}</span></span>
         <input class="input input-bordered" name="name" value="{{ d.get('name','') }}" required maxlength="120" placeholder="Ristorante da Paperino">
       </label>
 
       <label class="form-control w-full">
-        <span class="label-text font-semibold">{{ _("Tipo di attività (Schema.org)") }} <span class="badge badge-error badge-xs align-top">{{ _("Obbligatorio") }}</span></span>
+        <span class="label-text font-semibold">{{ _("Tipo di attività (Schema.org)") }} <span class="text-error font-bold" aria-hidden="true">*</span><span class="sr-only">{{ _("Obbligatorio") }}</span></span>
         <select class="select select-bordered" name="schema_type" required>
           {% for group, opts in schema_types %}
           <optgroup label="{{ group }}">
@@ -83,42 +185,66 @@
       </label>
 
       <label class="form-control w-full">
-        <span class="label-text font-semibold">{{ _("Slogan") }} <span class="label-text-alt inline">{{ _("(facoltativo)") }}</span></span>
+        <span class="label-text font-semibold">{{ _("Slogan") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
         <input class="input input-bordered" name="tagline" value="{{ d.get('tagline','') }}" maxlength="200">
       </label>
       <label class="form-control w-full">
-        <span class="label-text font-semibold">{{ _("Descrizione") }} <span class="label-text-alt inline">{{ _("(facoltativo)") }}</span></span>
+        <span class="label-text font-semibold">{{ _("Descrizione") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
         <textarea class="textarea textarea-bordered min-h-28" name="description" maxlength="3000">{{ d.get('description','') }}</textarea>
       </label>
 
+      {# Headless: la grafica vive sul sito del cliente → sezione Aspetto oscurata
+         (dal server per i siti già headless, dal JS in creazione) e nota sostitutiva. #}
+      {% if not (site and site.is_headless) %}
+      <div data-mode-block="standalone">
       <div class="divider my-1 text-left text-xs uppercase text-base-content/50">{{ _("Aspetto") }}</div>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="form-control w-full">
-          <span class="label-text font-semibold">{{ _("Logo") }} <span class="label-text-alt inline">{{ _("(facoltativo)") }}</span></span>
+          <span class="label-text font-semibold">{{ _("Logo") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
           <input type="file" name="logo" accept="image/png,image/jpeg,image/webp,image/gif" class="file-input file-input-bordered w-full">
           <span class="label-text-alt">
             {% if has_logo %}PNG/JPEG/WebP/GIF · max 300 KB · <a class="link" href="{{ url_for('dashboard.site_logo', site_id=site.id) }}" target="_blank" rel="noopener">{{ _("attuale") }}</a>{% else %}PNG/JPEG/WebP/GIF · max 300 KB. {% endif %}
             {{ _("Serve anche da favicon.") }}
           </span>
         </label>
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid gap-3">
           <label class="form-control w-full">
             <span class="label-text font-semibold">{{ _("Tema (layout)") }}</span>
             <select id="theme-select" class="select select-bordered" name="theme">
               {% for key, meta in themes.items() %}
-              <option value="{{ key }}" data-palettes="{{ meta.palettes | join(',') }}" {{ "selected" if d.get('theme','classico') == key }}>{{ meta.label }}</option>
+              <option value="{{ key }}" data-palettes="{{ meta.palettes | join(',') }}" {{ "selected" if ptheme == key }}>{{ meta.label }}</option>
               {% endfor %}
             </select>
           </label>
-          <label class="form-control w-full">
+          {# Palette: swatch cliccabili al posto della select (la select resta hidden: portatrice del valore + sync col tema) #}
+          <div class="form-control w-full">
             <span class="label-text font-semibold">{{ _("Palette") }}</span>
-            <select class="select select-bordered" name="palette">
+            <div class="flex items-center gap-2.5 pt-2">
+              {% for key, meta in palettes.items() %}
+              <label class="pv-sw" title="{{ key|capitalize }}" aria-label="{{ key|capitalize }}">
+                <input type="radio" name="palette_pick" value="{{ key }}"
+                       data-bg="{{ meta.bg }}" data-surface="{{ meta.surface }}" data-fg="{{ meta.fg }}"
+                       data-muted="{{ meta.muted }}" data-accent="{{ meta.accent }}" data-on-accent="{{ meta.on_accent }}"
+                       data-border="{{ meta.border }}"
+                       {{ "checked" if pkey == key }}>
+                <span class="pv-sw-dot" style="background:{{ meta.accent }}"></span>
+              </label>
+              {% endfor %}
+              <span class="ml-1 text-xs font-medium text-base-content/55" data-pv="palette-name">{{ pkey|capitalize }}</span>
+            </div>
+            <select class="hidden" id="palette-select" name="palette">
               {% for key in palettes %}
-              <option value="{{ key }}" {{ "selected" if d.get('palette','rosso') == key }}>{{ key|capitalize }}</option>
+              <option value="{{ key }}" {{ "selected" if pkey == key }}>{{ key|capitalize }}</option>
               {% endfor %}
             </select>
-          </label>
+          </div>
         </div>
+      </div>
+      </div>{# /data-mode-block standalone (Aspetto) #}
+      {% endif %}
+      <div class="alert alert-info gap-2 text-sm" data-mode-block="headless">
+        <span class="iconify" data-icon="lucide:palette-off"></span>
+        <span>{{ _("La grafica è gestita dal tuo CMS attuale; LinkBay erogherà solo i dati strutturati e le versioni ottimizzate per i bot AI.") }}</span>
       </div>
     </div></div>
   </section>
@@ -128,18 +254,17 @@
            data-tip="Google e gli assistenti AI usano gli orari per rispondere a query come 'è aperto adesso?'. Compila con cura.">
     <div class="card bg-base-100 border border-base-300"><div class="card-body gap-4">
       <div class="grid gap-4 sm:grid-cols-3">
-        <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Telefono") }} <span class="label-text-alt inline">{{ _("(facoltativo)") }}</span></span>
+        <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Telefono") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
           <input class="input input-bordered" name="phone" value="{{ d.get('phone','') }}" maxlength="40"></label>
-        <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Email") }} <span class="label-text-alt inline">{{ _("(facoltativo)") }}</span></span>
+        <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Email") }} <span class="label-text-alt inline font-normal text-base-content/45">{{ _("facoltativo") }}</span></span>
           <input class="input input-bordered" type="email" name="email" value="{{ d.get('email','') }}" maxlength="255"></label>
-        <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Fascia di prezzo") }} <span class="badge badge-info badge-xs align-top">{{ _("consigliato per l'AI") }}</span></span>
+        <label class="form-control w-full"><span class="label-text font-semibold">{{ _("Fascia di prezzo") }} <span class="text-primary text-xs font-semibold">{{ _("consigliato") }}</span></span>
           <input class="input input-bordered" name="price_range" value="{{ d.get('price_range','') }}" maxlength="32" placeholder="€€"></label>
       </div>
     </div></div>
 
-    {% set addr = d.get('address') or {} %}
     <div class="card bg-base-100 border border-base-300 mt-4"><div class="card-body gap-4">
-      <h2 class="card-title text-lg">{{ _("Indirizzo") }} <span class="label-text-alt inline font-normal">{{ _("(facoltativo)") }}</span></h2>
+      <h2 class="card-title text-lg">{{ _("Indirizzo") }} <span class="label-text-alt inline font-normal">{{ _("facoltativo") }}</span></h2>
       <div class="grid gap-4 sm:grid-cols-2">
         <label class="form-control w-full"><span class="label-text">{{ _("Via e numero") }}</span>
           <input class="input input-bordered" name="address_street" value="{{ addr.get('street','') }}" maxlength="120"></label>
@@ -210,8 +335,7 @@
           <div class="grid gap-2 sm:grid-cols-3">
             <input class="input input-bordered input-sm" name="offer_{{ ri }}_price_value" value="{{ row.get('price_value','') }}" placeholder="{{ _('Prezzo numerico (opz.)') }}">
             <input class="input input-bordered input-sm" name="offer_{{ ri }}_price_currency" value="{{ row.get('price_currency','') }}" placeholder="EUR" maxlength="3">
-            <input class="input input-bordered input-sm" name="offer_{{ ri }}_url" value="{{ row.get('url','') }}" placeholder="https://…">
-          </div>
+            <input class="input input-bordered input-sm" name="offer_{{ ri }}_url" value="{{ row.get('url','') }}" placeholder="https://…"></div>
         </div>
         {% endfor %}
       </div>
@@ -241,7 +365,7 @@
     </div></div>
 
     <div class="card bg-base-100 border border-base-300 mt-4"><div class="card-body gap-4">
-      <h2 class="card-title text-lg">{{ _("Canali & collegamenti") }} <span class="label-text-alt inline font-normal">{{ _("(facoltativo)") }}</span></h2>
+      <h2 class="card-title text-lg">{{ _("Canali & collegamenti") }} <span class="label-text-alt inline font-normal">{{ _("facoltativo") }}</span></h2>
       <p class="text-xs text-base-content/60">{{ _("Profili social e pagine: finiscono in sameAs nel JSON-LD.") }}</p>
       <div id="links-repeat" class="space-y-2">
         {% for row in link_rows %}
@@ -274,9 +398,135 @@
     <button type="button" id="wz-back" class="btn btn-ghost" hidden><span class="iconify" data-icon="lucide:arrow-left"></span>{{ _("Indietro") }}</button>
     <span class="flex-1"></span>
     <button type="button" id="wz-next" class="btn btn-primary" hidden>{{ _("Continua") }} <span class="iconify" data-icon="lucide:arrow-right"></span></button>
-    <button type="submit" id="wz-submit" class="btn btn-success"><span class="iconify" data-icon="lucide:rocket"></span>{{ _("Pubblica la tua pagina") }}</button>
+    <button type="submit" id="wz-submit" class="btn btn-success"><span class="iconify" data-icon="lucide:rocket"></span><span id="wz-submit-label">{{ _("Pubblica la tua pagina") }}</span></button>
   </div>
+  </div>{# /colonna form #}
+
+  {% if show_pv %}
+  {# ---------- colonna destra: frame anteprima live (sticky da xl) ---------- #}
+  <aside class="min-w-0 hidden xl:block xl:col-span-6 xl:sticky xl:top-6" aria-label="{{ _('Anteprima live') }}">
+    <div id="pv-frame" class="pv-frame card flex-col overflow-hidden border border-base-300 bg-base-100 shadow-sm">
+      {# mock barra browser #}
+      <div class="flex shrink-0 items-center gap-2.5 border-b border-base-300 bg-base-200/60 px-3 py-2">
+        <span class="flex shrink-0 items-center gap-1.5" aria-hidden="true">
+          <span class="h-2.5 w-2.5 rounded-full bg-base-content/25"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-base-content/20"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-base-content/15"></span>
+        </span>
+        <span class="flex min-w-0 flex-1 items-center gap-1.5 rounded-md border border-base-300 bg-base-100 px-2 py-1 font-mono text-[11px] text-base-content/60">
+          <span class="iconify size-3 shrink-0 text-base-content/40" data-icon="lucide:lock"></span>
+          <span class="truncate" data-pv="url">https://tuoslug.{{ public_base }}</span>
+        </span>
+        <span class="flex shrink-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-success">
+          <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-success"></span>live
+        </span>
+      </div>
+      {# tab switcher #}
+      <div class="flex shrink-0 items-center gap-1 border-b border-base-300 px-2" role="tablist" aria-label="{{ _('Formato anteprima') }}">
+        <button type="button" role="tab" aria-selected="true" data-pv-tab="page"
+                class="pv-tab border-primary text-primary">{{ _("Vista Pagina") }} <span class="font-normal text-base-content/40">(HTML)</span></button>
+        <button type="button" role="tab" aria-selected="false" data-pv-tab="md"
+                class="pv-tab border-transparent text-base-content/50 hover:text-base-content">{{ _("Vista Crawler AI") }} <span class="font-normal text-base-content/40">(Markdown)</span></button>
+      </div>
+
+      {# ============ VISTA 1 — Pagina (HTML) ============ #}
+      <div data-pv-view="page" class="pv-view max-h-[480px] overflow-auto p-3 xl:max-h-[calc(100vh-14rem)]">
+        <div data-pv-page class="pv-page rounded-xl border text-[11px] leading-snug" data-pv-theme="{{ ptheme }}"
+             style="--p-bg:{{ pm.bg }};--p-surface:{{ pm.surface }};--p-fg:{{ pm.fg }};--p-muted:{{ pm.muted }};--p-accent:{{ pm.accent }};--p-on-accent:{{ pm.on_accent }};--p-border:{{ pm.border }}">
+          <header class="pv-head pv-surface flex items-center justify-between gap-3 border-b px-4 py-3">
+            <div class="flex min-w-0 items-center gap-3">
+              {# logo: placeholder a iniziale → immagine da object URL all'upload #}
+              <span data-pv="logo-ph" class="pv-btn flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold">
+                <span data-pv="initial">N</span>
+              </span>
+              <img data-pv="logo" alt="" class="hidden h-9 w-9 shrink-0 rounded-lg object-contain">
+              <div class="min-w-0">
+                <p class="pv-muted text-[9px] font-semibold uppercase tracking-wide">
+                  <span data-pv="type-label">{{ ns.type_label }}</span><span data-pv-block="price" class="hidden"> · <span data-pv="price_range"></span></span>
+                </p>
+                <h1 class="truncate text-base font-bold tracking-tight" data-pv="name">Nome attività</h1>
+              </div>
+            </div>
+            <span class="pv-btn hidden shrink-0 rounded-lg px-3 py-1.5 text-[10px] font-semibold" data-pv-block="contact">Contatta</span>
+          </header>
+          <div class="pv-hero space-y-2 px-4 py-4">
+            <p class="pv-muted hidden text-xs leading-relaxed" data-pv-block="tagline">&ldquo;<span data-pv="tagline"></span>&rdquo;</p>
+            <p class="pv-muted hidden leading-relaxed" data-pv-block="description" data-pv="description"></p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <span class="pv-btn hidden rounded-lg px-3 py-1.5 text-[10px] font-semibold" data-pv-block="contact">Contatta</span>
+              <span class="pv-btn2 rounded-lg px-3 py-1.5 text-[10px] font-semibold">Le nostre offerte</span>
+            </div>
+            <div data-pv-block="offers-page" class="pv-ring hidden mt-3 rounded-xl border p-3">
+              <p class="text-xs font-bold">Offerte e prezzi</p>
+              <div class="mt-2 space-y-1.5" data-pv="offer-list"></div>
+            </div>
+            <div data-pv-block="faq" class="pv-ring hidden mt-2 rounded-xl border p-3">
+              <p class="text-xs font-bold">Domande frequenti</p>
+              <p class="mt-1.5 text-[10px] font-semibold"><span data-pv="faq-q"></span></p>
+              <p class="pv-muted mt-0.5 text-[10px]" data-pv="faq-a"></p>
+            </div>
+          </div>
+          <footer class="pv-surface border-t px-4 py-2.5">
+            <p class="pv-muted flex flex-wrap items-center gap-1 text-[9px]">
+              <span data-pv-block="addr" class="hidden inline-flex items-center gap-1"><span class="iconify size-3" data-icon="lucide:map-pin"></span><span data-pv="addr"></span></span>
+              <span data-pv-block="links" class="hidden">· <span data-pv="links"></span></span>
+            </p>
+          </footer>
+        </div>
+      </div>
+
+      {# ============ VISTA 2 — Crawler AI (Markdown + JSON-LD) ============ #}
+      <div data-pv-view="md" class="pv-view hidden max-h-[480px] overflow-auto space-y-3 p-3 xl:max-h-[calc(100vh-14rem)]">
+        {# terminale markdown #}
+        <div class="overflow-hidden rounded-lg border border-slate-700/60">
+          <div class="flex items-center justify-between border-b border-slate-700/60 bg-slate-900 px-3 py-1.5">
+            <span class="font-mono text-[9px] uppercase tracking-wide text-slate-400">GET /index.md · text/markdown</span>
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <pre class="overflow-x-auto bg-slate-950 p-3 font-mono text-[10.5px] leading-relaxed text-slate-300"><span class="text-slate-500"># <span data-pv="name">Nome attività</span></span>
+<span data-pv-block="md-tagline" class="hidden">
+<span class="text-amber-300/90">&gt; <span data-pv="tagline"></span></span>
+</span><span data-pv-block="md-desc" class="hidden">
+<span data-pv="description"></span>
+</span><span data-pv-block="md-offers" class="hidden">
+<span class="text-sky-300">## Offerte e prezzi</span>
+<span data-pv="md-offer-list"></span></span><span data-pv-block="md-contacts" class="hidden">
+<span class="text-sky-300">## Contatti</span>
+<span data-pv="md-contact-list"></span></span>
+<span class="text-slate-500">Pagina: <span class="text-sky-300/80" data-pv="url-page">https://tuoslug.{{ public_base }}/</span> · <span class="text-sky-300/80">/llms.txt</span></span></pre>
+        </div>
+        {# JSON-LD renderizzato #}
+        <div class="overflow-hidden rounded-lg border border-slate-700/60">
+          <div class="flex items-center justify-between border-b border-slate-700/60 bg-slate-900 px-3 py-1.5">
+            <span class="font-mono text-[9px] uppercase tracking-wide text-slate-400">GET / · &lt;script type="application/ld+json"&gt;</span>
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <pre class="overflow-x-auto bg-slate-950 p-3 font-mono text-[10.5px] leading-relaxed" data-pv="jsonld"><span class="block text-slate-600 italic">// digita nel form: il JSON-LD si aggiorna live</span></pre>
+        </div>
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+  </div>{# /grid #}
 </form>
+
+{% if show_pv %}
+{# ---------- anteprima collassabile su < xl: FAB + foglio a schermo ---------- #}
+<button type="button" id="pv-fab"
+        class="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm font-semibold text-primary-content shadow-lg transition hover:opacity-90 xl:hidden">
+  <span class="iconify size-4" data-icon="lucide:eye"></span>{{ _("Mostra anteprima") }}
+</button>
+<div id="pv-sheet" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-label="{{ _('Anteprima live') }}">
+  <button type="button" id="pv-sheet-bg" tabindex="-1" aria-label="{{ _('Chiudi anteprima') }}" class="absolute inset-0 cursor-default bg-black/50"></button>
+  <div class="absolute inset-x-3 top-3 bottom-3 flex flex-col overflow-hidden rounded-2xl border border-base-300 bg-base-100 shadow-2xl sm:inset-x-8 sm:top-6 sm:bottom-6">
+    <div class="flex shrink-0 items-center justify-between border-b border-base-300 px-4 py-2.5">
+      <span class="text-sm font-semibold">{{ _("Anteprima live") }}</span>
+      <button type="button" id="pv-sheet-close" class="btn btn-ghost btn-sm btn-square" aria-label="{{ _('Chiudi') }}"><span class="iconify" data-icon="lucide:x"></span></button>
+    </div>
+    <div id="pv-sheet-slot" class="min-h-0 flex-1 overflow-hidden p-3"></div>
+  </div>
+</div>
+{% endif %}
 
 {% if site %}
 <form method="post" action="{{ url_for('dashboard.site_delete', site_id=site.id) }}" class="mt-8">

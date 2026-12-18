@@ -76,3 +76,64 @@ def site_url_for(slug: str) -> str:
     domain = (current_app.config.get("BASE_DOMAIN") or "localhost").strip().lower()
     scheme = "https" if current_app.config.get("APP_BASE_URL", "").startswith("https://") else "http"
     return f"{scheme}://{slug}.{domain}"
+
+
+# ------------------------------------------------------------- headless: sito esterno
+# Dominio: etichette DNS separate da punti, con almeno un punto (niente "localhost").
+_HOST_RE = re.compile(r"^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?)+$")
+
+
+def normalize_external_url(raw: str) -> str:
+    """Normalizza l'URL del sito ospitante di un'integrazione headless.
+    https forzato (http tenuto solo per host locale, utile in dev), host
+    minuscolo, niente porta/query/fragment/trailing slash; eventualmente viene
+    mantenuto un path di sottocartella. Solleva ValueError leggibile."""
+    from urllib.parse import urlsplit
+
+    v = (raw or "").strip()
+    if not v:
+        raise ValueError("Inserisci l'URL del tuo sito, es. https://www.pizzeriaroma.it.")
+    if "://" not in v:
+        v = "https://" + v
+    p = urlsplit(v)
+    if p.scheme not in ("http", "https"):
+        raise ValueError("Schema non supportato: usa http/https (es. https://www.pizzeriaroma.it).")
+    host = (p.hostname or "").lower().rstrip(".")
+    if not _HOST_RE.match(host):
+        raise ValueError(f"Dominio non valido: «{host or v}». Usa es. https://www.pizzeriaroma.it")
+    scheme = "http" if (p.scheme == "http" and ("." not in host or host.endswith(".localhost"))) else "https"
+    path = (p.path or "").rstrip("/")
+    url = f"{scheme}://{host}{path}"
+    if len(url) > 255:
+        raise ValueError("URL troppo lungo (massimo 255 caratteri).")
+    return url
+
+
+def slug_from_external_url(url: str) -> str:
+    """Slug interno derivato dal dominio (i siti headless non scelgono lo
+    slug): www.pizzeriaroma.it → pizzeriaroma, shop.example.co.uk → shop.
+    Sempre valido secondo SLUG_RE; l'unicità la garantisce il chiamante."""
+    from urllib.parse import urlsplit
+
+    host = (urlsplit(url).hostname or "").lower()
+    parts = [label for label in host.split(".") if label]
+    if parts and parts[0] == "www":
+        parts = parts[1:]
+    if len(parts) >= 3 and parts[-2] in {"co", "com", "net", "org", "gov", "edu"}:
+        base = parts[-3]
+    elif len(parts) >= 2:
+        base = parts[-2]
+    else:
+        base = parts[0] if parts else "sito"
+    slug = re.sub(r"[^a-z0-9]+", "-", base).strip("-")[:63].strip("-")
+    return slug if SLUG_RE.match(slug) else "sito"
+
+
+def site_base_url(site) -> str:
+    """Base canonica per il rendering di un sito: il dominio esterno per gli
+    headless (JSON-LD/llms.txt devono parlare del SITO DEL CLIENTE), il
+    sottodominio LinkBay per gli standalone."""
+    external = getattr(site, "external_domain", None)
+    if getattr(site, "mode", "standalone") == "headless" and external:
+        return external.rstrip("/")
+    return site_url_for(site.slug)

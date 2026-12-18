@@ -1,11 +1,11 @@
 """Landing marketing dell'host app / dominio nudo.
 
-Struttura dal template acquistato (saas-landingpage-html@2) adattata al brand
-LinkBayCMS (tema daisyUI ``linkbay``: bianco/nero + rosso #FF5758, font Dubai).
+Tema daisyUI ``linkbay``: bianco/nero + rosso #FF5758, font Dubai.
 
 LinkBayCMS è **chiuso e proprietario**, marchio registrato di Alessio Quagliara:
 servizio **gratis da usare**, ma NON open source e NON self-hostable. Copy
-semplice e corta, per titolari d'attività non tecnici.
+asciutta e concreta, verbi attivi, zero promesse su posizioni in classifica:
+la promessa è tecnica (dati puliti, leggibili dalle macchine).
 
 Unica sorgente ``CTX`` per HTML (``/``), Markdown (``/index.md``) e llms.txt
 (``/llms.txt``) — la pagina è la demo di ciò che il prodotto fa coi siti dei
@@ -23,47 +23,88 @@ CTX = {
         "Compili un modulo e pubblichi la pagina della tua attività in HTML, testo "
         "e dati strutturati: veloce, coerente e leggibile da Google, ChatGPT e Perplexity."
     ),
-    "date_modified": "2026-12-15",
+    "date_modified": "2026-12-18",
     # --- hero ---
-    "eyebrow": "GEO · Gratis · Per attività locali",
-    # Un SOLO accento rosso, sulla novità: "assistenti AI".
-    "h1_lead": "La pagina della tua attività, leggibile da Google e dagli ",
-    "h1_kw": "assistenti AI",
-    "h1": "La pagina della tua attività, leggibile da Google e dagli assistenti AI",
+    "eyebrow": "Gratis · Zero cookie · Pronto in 3 minuti",
+    # Un SOLO accento rosso, sulla domanda che resta in testa al lettore.
+    "h1_lead": "Quando chiedono della tua attività a ChatGPT, ",
+    "h1_kw": "cosa risponde?",
+    "h1": "Quando chiedono della tua attività a ChatGPT, cosa risponde?",
     "subtitle": (
-        "Compili un modulo con servizi, prezzi e domande frequenti. In pochi minuti "
-        "hai una pagina veloce sul tuo indirizzo, nel formato che i motori di ricerca "
-        "e l'AI capiscono."
+        "Oggi le persone cercano su Google, ma chiedono consigli anche agli assistenti "
+        "AI. Se il tuo sito è lento o disordinato, i bot si inventano prezzi e orari. "
+        "Con LinkBay compili una scheda essenziale: crei una pagina veloce per chi "
+        "naviga e un file pulito per i bot che devono consigliarti."
     ),
-    "cta_primary": "Crea la tua pagina gratis",
-    "cta_secondary": "Come funziona",
-    "subnote": "Gratis. Nessuna carta. Nessun codice da scrivere.",
-    # --- "per chi è" (tag semplici, non bottoni) ---
-    "audience_title": "Pensato per",
+    "cta_primary": "Crea la tua scheda gratis",
+    "cta_secondary": "Guarda un esempio reale",
+    "subnote": "Nessuna carta di credito. Nessun codice da scrivere.",
+    # --- anteprima interattiva dell'hero (due viste della STESSA scheda) ---
+    "preview": {
+        "domain": "ristorante.linkbay-cms.com",
+        "name": "Ristorante da Paperino",
+        "kind": "Cucina di mare · Bologna",
+        "phone_label": "+39 051 222 333",
+        "phone_href": "tel:+39051222333",
+        "hours": "Mar–Dom · 12:00–22:30",
+        "open_now": "Aperto adesso",
+        "offers": [
+            {"name": "Menu pranzo", "price": "15€", "note": "Primo, secondo, acqua"},
+            {"name": "Degustazione di mare", "price": "35€", "note": "Cinque portate a scelta dello chef"},
+        ],
+        "faq": {"q": "Accettate carte?", "a": "Sì, tutte."},
+        "jsonld": '{"@type": "Restaurant", "servesCuisine": "Pesce", "priceRange": "€€", "openingHours": "Tu-Su 12:00-22:30"}',
+    },
+    # --- per chi è (tag semplici, non bottoni) ---
+    "audience_title": "Progettato per attività che lavorano nel mondo reale",
     "audiences": [
-        {"label": "Ristoranti", "icon": "lucide:utensils"},
-        {"label": "Parrucchieri", "icon": "lucide:scissors"},
-        {"label": "Studi professionali", "icon": "lucide:briefcase"},
-        {"label": "Palestre", "icon": "lucide:dumbbell"},
-        {"label": "Artigiani", "icon": "lucide:hammer"},
-        {"label": "Hotel", "icon": "lucide:bed-double"},
+        {"emoji": "🍕", "label": "Ristoranti e Bar", "note": "orari e menu del giorno sempre allineati"},
+        {"emoji": "💇", "label": "Saloni e Benessere", "note": "listino trattamenti chiaro"},
+        {"emoji": "🩺", "label": "Studi Medici e Professionisti", "note": "prestazioni e modalità di prenotazione"},
+        {"emoji": "🔧", "label": "Artigiani e Riparazioni", "note": "zone coperte e recapiti diretti"},
     ],
-    # --- benefici (problemi risolti), titolo dal punto di vista del lettore ---
-    "benefits_title": "Una pagina, una sola verità",
-    "benefits_lead": "Il sito lo facciamo noi: tu curi solo i contenuti.",
-    "benefits": [
-        {"icon": "lucide:layout-template", "title": "Niente sito da gestire", "text": "Compili un modulo: della pagina, del layout e della messa online pensiamo noi."},
-        {"icon": "lucide:link-2", "title": "Una sola fonte di verità", "text": "Prezzi e orari vivono in un punto unico e restano uguali ovunque, senza copie in disaccordo."},
-        {"icon": "lucide:cpu", "title": "Dati che le macchine capiscono", "text": "Scheda attività, FAQ e offerte in formato strutturato: leggibili da persone e assistenti AI."},
+    # --- confronto: vecchio sito vs LinkBay ---
+    "compare_title": "Il web è cambiato. La maggior parte dei siti è rimasta a dieci anni fa.",
+    "compare_old_label": "Il solito sito fai-da-te",
+    "compare_old": [
+        "Pagine pesanti, cariche di plugin e banner cookie che coprono il contenuto.",
+        "Cambi un orario o un prezzo e devi ricordarti di aggiornarlo su quattro piattaforme diverse.",
+        "I crawler AI leggono codice sporco, si bloccano o si inventano prezzi e orari.",
     ],
-    # --- come funziona (il codice vive qui, non nell'hero) ---
+    "compare_new_label": "Con LinkBayCMS",
+    "compare_new": [
+        "Pagine leggere e veloci: HTML pulito, zero cookie, zero tracciamenti inutili.",
+        "Una sola sorgente di verità: compili un form e si aggiornano pagina, testo e dati ovunque.",
+        "Markdown e Schema.org serviti così come sono, direttamente ai crawler (GPTBot, ClaudeBot, PerplexityBot).",
+    ],
+    # --- esempi veri in home ---
+    "examples_title": "Due esempi veri. Niente mockup inventati.",
+    "examples": [
+        {
+            "name": "Ristorante da Paperino",
+            "kind": "Ristorante · Bologna",
+            "desc": "Trattoria di pesce nel centro storico: 2 offerte col prezzo, 3 FAQ, orari settimanali.",
+            "path": "",
+            "web": "main.esempio",
+            "md": "main.esempio_md",
+        },
+        {
+            "name": "Saluto & Stile",
+            "kind": "Parrucchiere · Milano",
+            "desc": "Salone unisex in zona Porta Venezia: taglio 40€, colore 75€, appuntamenti e FAQ.",
+            "path": "/parrucchiere",
+            "web": "main.esempio_parrucchiere",
+            "md": "main.esempio_parrucchiere_md",
+        },
+    ],
+    # --- come funziona (niente codice intimidatorio: l'output vero sta negli esempi) ---
     "how_title": "Come funziona",
     "steps": [
-        {"n": "1", "title": "Compila il modulo", "text": "Servizi, prezzi, FAQ e contatti della tua attività."},
-        {"n": "2", "title": "Pubblichiamo", "text": "Creiamo la pagina sul tuo indirizzo e la aggiorniamo quando cambi."},
-        {"n": "3", "title": "Ti trovano", "text": "Esce anche in testo semplice per ChatGPT, Perplexity e simili."},
+        {"n": "1", "title": "Compili il form in 3 minuti", "text": "Nome, orari, via, cosa vendi con i relativi prezzi e le tre domande che i clienti ti fanno più spesso al telefono."},
+        {"n": "2", "title": "Generiamo due versioni sincronizzate", "text": "Una pagina pulita per chi visita da smartphone e una versione in puro testo strutturato per i bot degli assistenti AI."},
+        {"n": "3", "title": "Usi il tuo link ovunque", "text": "Mettilo nella scheda Google Maps, sulla bio di Instagram o invialo su WhatsApp. È uno solo e resta aggiornato."},
     ],
-    # --- cosa ottieni (formati) ---
+    # --- cosa ottieni (formati: solo testo/markdown/JSON-LD, via CTX per md + llms + JSON-LD) ---
     "formats_title": "Cosa ottieni",
     "formats_lead": "Un indirizzo tutto tuo, pronto da condividere.",
     "formats": [
@@ -72,42 +113,32 @@ CTX = {
         {"icon": "lucide:braces", "name": "Dati strutturati", "note": "per Google e i motori"},
         {"icon": "lucide:map", "name": "Pronta per l'indice", "note": "sitemap e robots"},
     ],
-    # --- mini esempi (prove concrete) ---
-    "examples_title": "Guarda due esempi veri",
-    "examples": [
-        {"name": "Ristorante da Paperino", "kind": "Ristorante · Bologna", "href": "esempio"},
-        {"name": "Saluto & Stile", "kind": "Parrucchiere · Milano", "href": "esempio_parrucchiere"},
-    ],
-    # --- anteprima hero (solo pagina, etichetta discreta + "Vedi come") ---
-    "preview": {
-        "name": "Ristorante da Paperino",
-        "kind": "Ristorante · Bologna · €€",
-        "desc": "Cucina di mare, pesce fresco ogni giorno.",
-        "hours": "Mar–Dom · 12:00–22:30",
-        "phone": "+39 051 222 333",
-        "offer_name": "Menu pranzo",
-        "offer_price": "15€",
-        "faq_q": "Accettate carte?",
-        "faq_a": "Sì, tutte.",
-    },
-    # --- FAQ (qui vive la definizione di GEO, non nell'hero) ---
+    # --- FAQ (nat <details>; "open source" compare SOLO in negazione) ---
     "faq_title": "Domande frequenti",
     "faqs": [
-        {"q": "Cos'è la GEO e perché mi serve?", "a": "GEO sta per Generative Engine Optimization: preparare la pagina perché anche i motori con intelligenza artificiale — ChatGPT, Perplexity, la ricerca di Google con AI — la leggano e consiglino. Con LinkBayCMS nasce già così: leggi la guida."},
-        {"q": "È davvero gratis? Qual è il limite?", "a": "Sì, gratis, senza carta di credito. Ogni account pubblica fino a 3 pagine. Se ti serve di più, scrivici."},
-        {"q": "Perché è gratis? Dove sta il trucco?", "a": "Nessun trucco: offriamo il servizio a costo zero per far conoscere il prodotto. Se in futuro arriveranno funzioni a pagamento, ti avviseremo prima e potrai sempre esportare."},
-        {"q": "È open source? Posso installarlo sul mio server?", "a": "No. Il servizio è gratis da usare, ma il software e il marchio LinkBayCMS sono chiusi e proprietari (marchio registrato di Alessio Quagliara): non è open source e non si auto-ospita."},
-        {"q": "Cosa garantite e cosa no?", "a": "Garantiamo una pagina corretta, veloce e con dati strutturati. La GEO aumenta le probabilità di essere consigliato, ma nessuno può promettere una posizione precisa: diffida di chi lo fa."},
-        {"q": "Devo saper fare qualcosa di tecnico?", "a": "No. Compili un modulo con i dati della tua attività; la pagina la creiamo e la pubblichiamo noi."},
+        {"q": "Garantite che ChatGPT o Perplexity consiglino la mia attività?",
+         "a": "No, e diffida da chiunque te lo prometta. I motori di ricerca e i modelli linguistici decidono autonomamente cosa mostrare. Quello che fa LinkBay è eliminare gli ostacoli tecnici: fornisce dati strutturati, prezzi chiari e orari ufficiali in un formato che le AI possono leggere e citare senza errori."},
+        {"q": "Cos'è la GEO e perché mi serve?",
+         "a": "GEO sta per Generative Engine Optimization: preparare la pagina perché anche i motori con intelligenza artificiale — ChatGPT, Perplexity, la ricerca di Google con AI — la leggano e consiglino. Con LinkBayCMS nasce già così.",
+         "link": "geo"},
+        {"q": "Perché è gratis? Dov'è il trucco?",
+         "a": "Nessun trucco. Le pagine sono leggerissime e costano poco da servire, quindi il servizio è gratuito: ogni account pubblica fino a 3 pagine. Non vendiamo dati personali e non inseriamo annunci pubblicitari sulle tue pagine. Se in futuro arriveranno funzioni a pagamento, te lo diremo prima."},
+        {"q": "È open source? Posso installarlo su un mio server?",
+         "a": "No. Il servizio è gratis da usare, ma il software e il marchio LinkBayCMS sono chiusi e proprietari (marchio registrato di Alessio Quagliara): non è open source e non si auto-ospita."},
+        {"q": "Posso usare un dominio personalizzato (es. www.mioristorante.it)?",
+         "a": "Oggi ogni attività riceve un sottodominio sicuro gratuito: nome.linkbay-cms.com. Il supporto per collegare un dominio tuo è in arrivo; nel frattempo il sottodominio fa tutto il suo lavoro."},
+        {"q": "Devo installare qualcosa o saper programmare?",
+         "a": "Zero. Funziona tutto dal browser: accedi, inserisci i testi, clicchi salva e la pagina è online."},
     ],
-    # --- CTA finale (stesso verbo dell'hero) ---
-    "final_cta_title": "Pubblica la tua prima pagina in 5 minuti",
-    "final_cta_btn": "Crea la tua pagina gratis",
-    # --- badge Solnovo (solo nel footer) ---
+    # --- CTA finale (unica, stesso verbo dell'hero, senza badge) ---
+    "final_cta_title": "Metti in chiaro chi sei e cosa offri. Anche per le intelligenze artificiali.",
+    "final_cta_sub": "Crea la tua pagina gratis adesso. Richiede meno tempo di un caffè.",
+    "final_cta_btn": "Crea la tua scheda gratis",
+    # --- badge Solnovo (SOLO nel footer) ---
     "solnovo_title": "LinkBayCMS è anche su Solnovo",
     "solnovo_url": "https://solnovo.it/solution/linkbaycms-marketing-seo--sol-1788795997242?ref=badge",
     "solnovo_badge": "https://solnovo.it/badges/solnovo-badge-light.svg",
-    "footer_note": "micro-CMS gratuito per le attività locali.",
+    "footer_note": "micro-CMS gratuito per attività locali: pagina web, testo per l'AI e dati strutturati.",
     "founder_url": "https://www.alessioquagliara.com",
 }
 
