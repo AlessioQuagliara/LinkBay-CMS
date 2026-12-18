@@ -1,0 +1,67 @@
+{
+  "key": "craftsman",
+  "label": "Artigiano / Pronto intervento",
+  "tagline": "Pronto intervento e preventivi gratuiti",
+  "description": "Spiega chi sei e cosa ripari o installi: anni di esperienza, zona coperta, tempo medio di arrivo, garanzie sui lavori. Chi cerca \"idraulico vicino a me\" o \"fabbro urgente\" trova queste informazioni nella pagina e nel Markdown per i bot AI: sostituiscile con i tuoi dati.",
+  "price_range": "€€",
+  "offers": [
+    {
+      "name": "Uscita e diagnostica (diurna)",
+      "description": "Sopralluogo entro 4 ore lavorative, preventivo comunicato prima di iniziare i lavori.",
+      "price": "60€",
+      "price_value": "60.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Pronto intervento notturno e festivo",
+      "description": "Emergenze (perdite, serrature, guasti) 7 giorni su 7 dalle 20:00 alle 07:00.",
+      "price": "90€",
+      "price_value": "90.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Disotturazione con sonda elettrica",
+      "description": "Spurgo scarichi di lavandini, doccia e colonne di scarico.",
+      "price": "da 80€",
+      "price_value": "80.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Preventivo gratuito a domicilio",
+      "description": "Per impianti, ristrutturazioni e lavori edili: rilievo e offerta scritti senza impegno.",
+      "price": "Gratis",
+      "price_value": "0.00",
+      "price_currency": "EUR",
+      "url": ""
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Quanto distate per arrivare?",
+      "answer": "In città l'uscita diurna avviene di norma entro 4 ore lavorative; per le emergenze notturne e festive la priorità è entro un'ora dalla chiamata, zona per zona."
+    },
+    {
+      "question": "Il preventivo è davvero gratuito?",
+      "answer": "Sì per lavori da concordare (impianti, opere edili). Per le riparazioni urgenti l'uscita ha il costo indicato nel listino ed è comunicata al telefono prima di partire."
+    },
+    {
+      "question": "Che zone coprite?",
+      "answer": "Compila il campo Indirizzo con la tua sede: operiamo in un raggio di circa 25 km. Se il tuo comune è fuori zona, chiamaci: ti indirizziamo a un collega di fiducia."
+    },
+    {
+      "question": "Ci sono garanzie sui lavori?",
+      "answer": "Sì: 24 mesi su riparazioni e manodopera, conformemente alle normative sugli impianti. Ricevi documento di conformità e fattura per ogni intervento."
+    }
+  ],
+  "opening_hours": [
+    {
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      "opens": "07:30",
+      "closes": "19:30"
+    }
+  ],
+  "links": []
+}

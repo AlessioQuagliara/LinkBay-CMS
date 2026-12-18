@@ -1,0 +1,72 @@
+{
+  "key": "fitness",
+  "label": "Palestra / Personal Trainer",
+  "tagline": "Sala pesi, corsi di gruppo e personal training",
+  "description": "Racconta la tua realtà: attrezzatura, corsi in programma, approccio dell'istruttore, spogliatoi e parcheggi. Le persone chiedono agli assistenti AI \"palestra aperta la sera vicino a me\" o \"personal trainer tariffe\": avere questi dati scritti chiari ti fa comparire nelle risposte.",
+  "price_range": "€€",
+  "offers": [
+    {
+      "name": "Abbonamento mensile sala pesi",
+      "description": "Accesso illimitato alla sala attrezzi e ai corsi base, senza vincoli di durata.",
+      "price": "39€/mese",
+      "price_value": "39.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Abbonamento annuale",
+      "description": "12 mesi di sala pesi + corsi, con due mesi di freeze e valutazione iniziale inclusa.",
+      "price": "350€",
+      "price_value": "350.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Carnet 10 lezioni personal",
+      "description": "Dieci sessioni individuali con scheda personalizzata, da usare entro 6 mesi.",
+      "price": "250€",
+      "price_value": "250.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Ingresso singolo",
+      "description": "Prova la palestra senza impegno: sala pesi e un corso del giorno.",
+      "price": "8€",
+      "price_value": "8.00",
+      "price_currency": "EUR",
+      "url": ""
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Posso provare prima di iscrivermi?",
+      "answer": "Sì: il primo ingresso di prova è gratuito. Prenotalo per telefono o passa in reception negli orari di apertura."
+    },
+    {
+      "question": "Ci sono vincoli contrattuali?",
+      "answer": "L'abbonamento mensile si disdice con 30 giorni di preavviso, senza penali. Per l'annuale sono previsti due mesi di congelamento in caso di necessità."
+    },
+    {
+      "question": "Serve essere già allenati per i corsi?",
+      "answer": "No: la maggior parte dei corsi è a intensità libera e gli istruttori adattano gli esercizi. Il programma principianti parte dalle basi in piccoli gruppi."
+    },
+    {
+      "question": "Ci sono docce e Parcheggio?",
+      "answer": "Sì, spogliatoi con docce e armadietti; la struttura ha un parcheggio riservato. Segnala qui eventuali servizi extra (bar, area funzionale, parking per bici)."
+    }
+  ],
+  "opening_hours": [
+    {
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "06:30",
+      "closes": "23:00"
+    },
+    {
+      "days": ["Saturday", "Sunday"],
+      "opens": "08:00",
+      "closes": "20:00"
+    }
+  ],
+  "links": []
+}

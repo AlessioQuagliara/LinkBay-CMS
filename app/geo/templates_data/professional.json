@@ -1,0 +1,72 @@
+{
+  "key": "professional",
+  "label": "Studio professionale",
+  "tagline": "Consulenza medico-legale, fiscale e aziendale",
+  "description": "Presenta lo studio: area di competenza, anni di esperienza, clienti tipici (privati, partite IVA, PMI) e cosa vi distingue. Adatta questo testo ai tuoi servizi reali: è la descrizione che i motori di ricerca e gli assistenti AI citano quando confrontano professionisti della tua zona.",
+  "price_range": "€€€",
+  "offers": [
+    {
+      "name": "Prima consulenza conoscitiva",
+      "description": "30 minuti per capire la tua situazione e definire il percorso. Costo dedotto dal preventivo se prosegui con noi.",
+      "price": "60€",
+      "price_value": "60.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Consulenza oraria",
+      "description": "Analisi documentale e parere orale, con relazione scritta su richiesta.",
+      "price": "90€/ora",
+      "price_value": "90.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Pacchetto avvio partita IVA",
+      "description": "Scelta del regime fiscale, apertura della posizione INPS/INAIL, primo anno di gestione contabile con un referente dedicato.",
+      "price": "da 249€",
+      "price_value": "249.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Assistenza annuale personalizzata",
+      "description": "Pacchetto su misura con incontri periodici e priorità nelle scadenze.",
+      "price": "da 120€/mese",
+      "price_value": "120.00",
+      "price_currency": "EUR",
+      "url": ""
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Come funziona la prima consulenza?",
+      "answer": "Ci contatti, fissiamo un appuntamento in studio o in videochiamata e prepariamo un quadro della tua situazione con i prossimi passi consigliati. Al termine ricevi un riepilogo scritto."
+    },
+    {
+      "question": "Come vengono fatturate le prestazioni?",
+      "answer": "Ogni prestazione è preventivata prima di iniziare. Emettiamo fattura elettronica entro il mese successivo; accettiamo bonifico e carta. Per i privati sono possibili deduzioni o detrazioni fiscali secondo la normativa vigente."
+    },
+    {
+      "question": "Ricevete anche online?",
+      "answer": "Sì: gran parte delle consulenze si svolge in videochiamata con invio documenti tramite PEC o area riservata. È ideale per clienti fuori sede."
+    },
+    {
+      "question": "Dove si trova lo studio?",
+      "answer": "Indicaci l'indirizzo reale nel campo Indirizzo del form: Google lo userà per le ricerche \"vicino a me\" e per mostrare orari e mappa."
+    }
+  ],
+  "opening_hours": [
+    {
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "09:00",
+      "closes": "13:00"
+    },
+    {
+      "days": ["Monday", "Tuesday", "Wednesday", "Thursday"],
+      "opens": "14:30",
+      "closes": "18:00"
+    }
+  ],
+  "links": []
+}

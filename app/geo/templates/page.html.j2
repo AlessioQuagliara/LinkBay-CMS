@@ -24,10 +24,39 @@
   .muted{color:var(--muted)} .accent{color:var(--accent)}
   .btn-accent{background:var(--accent);color:var(--on-accent)}
   .bd{border-color:var(--border)} .ring{border:1px solid var(--border)}
+  /* ancoraggi fluidi sotto la navbar sticky */
+  html{scroll-behavior:smooth}
+  section[id]{scroll-margin-top:4.5rem}
+  .nav-blur{background:color-mix(in srgb, var(--surface) 88%, transparent);backdrop-filter:blur(8px)}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 <script type="application/ld+json">{{ jsonld | safe }}</script>
 </head>
 <body class="min-h-screen font-sans antialiased">
+
+{# ---------- navbar dinamica: una sola barra sticky per tutti i temi.
+   Le ancore compaiono SOLO se la sezione esiste davvero nella pagina
+   (offerte → #offerte, FAQ → #faq, contatti → #contatti): niente link
+   morti. A destra la CTA rapida verso il contatto migliore. ---------- #}
+{% set nav_w = 'max-w-2xl' if th == 'essenziale' else ('max-w-4xl' if th == 'vetrina' else 'max-w-3xl') %}
+<nav class="nav-blur bd sticky top-0 z-30 border-b">
+  <div class="{{ nav_w }} mx-auto flex items-center justify-between gap-4 px-4 py-2.5 sm:px-6">
+    <a href="{{ ctx.url }}/" class="flex min-w-0 items-center gap-2 text-sm font-bold tracking-tight">
+      {% if logo_url %}<img src="{{ logo_url }}" alt="" class="h-6 w-6 shrink-0 rounded object-contain">{% endif %}
+      <span class="truncate">{{ ctx.name }}</span>
+    </a>
+    <div class="flex shrink-0 items-center gap-3 sm:gap-5 text-xs font-semibold sm:text-sm">
+      {% if ctx.offers %}<a class="muted" href="#offerte">Listino</a>{% endif %}
+      {% if ctx.faqs %}<a class="muted" href="#faq">Domande frequenti</a>{% endif %}
+      {% if ctx.address_lines %}<a class="muted" href="#contatti">Dove siamo</a>{% elif ctx.phone or ctx.email %}<a class="muted" href="#contatti">Contatti</a>{% endif %}
+      {% if ctx.phone %}
+      <a class="btn-accent rounded-lg px-3 py-1.5 font-semibold transition hover:opacity-90" href="tel:{{ ctx.phone }}">Chiama ora</a>
+      {% elif ctx.email %}
+      <a class="btn-accent rounded-lg px-3 py-1.5 font-semibold transition hover:opacity-90" href="mailto:{{ ctx.email }}">Scrivici</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
 
 {% if th == 'essenziale' %}
   {# ---------- ESSENZIALE: colonna sobria, niente card pesanti ---------- #}
@@ -41,7 +70,7 @@
     </header>
 
     {% if ctx.offers %}
-    <section id="offerte"><h2 class="text-lg font-bold">Offerte e prezzi</h2>
+    <section id="offerte" class="scroll-mt-16"><h2 class="text-lg font-bold">Offerte e prezzi</h2>
       <ul class="mt-3 space-y-2">
         {% for o in ctx.offers %}
         <li class="flex items-baseline justify-between gap-4 border-b bd pb-2">
@@ -53,13 +82,13 @@
     </section>{% endif %}
 
     {% if ctx.faqs %}
-    <section id="faq"><h2 class="text-lg font-bold">Domande frequenti</h2>
+    <section id="faq" class="scroll-mt-16"><h2 class="text-lg font-bold">Domande frequenti</h2>
       <dl class="mt-3 space-y-3">
         {% for f in ctx.faqs %}<div><dt class="font-semibold">{{ f.q }}</dt><dd class="mt-0.5 text-sm muted">{{ f.a }}</dd></div>{% endfor %}
       </dl>
     </section>{% endif %}
 
-    <section id="contatti"><h2 class="text-lg font-bold">Contatti</h2>
+    <section id="contatti" class="scroll-mt-16"><h2 class="text-lg font-bold">Contatti</h2>
       <ul class="mt-3 space-y-1 text-sm">
         {% if ctx.address_lines %}<li>{{ ctx.address_lines | join(', ') }}</li>{% endif %}
         {% if ctx.phone %}<li><a class="accent" href="tel:{{ ctx.phone }}">{{ ctx.phone }}</a></li>{% endif %}
@@ -80,10 +109,6 @@
           <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl {% if th == 'vetrina' %}sm:text-4xl{% endif %}">{{ ctx.name }}</h1>
         </div>
       </div>
-      {% if th != 'vetrina' and (ctx.phone or ctx.email) %}
-      <a class="btn-accent rounded-lg px-4 py-2 text-sm font-semibold transition hover:opacity-90"
-         href="{{ 'tel:' + ctx.phone if ctx.phone else 'mailto:' + ctx.email }}">Contatta</a>
-      {% endif %}
     </div>
   </header>
 
@@ -92,7 +117,7 @@
     {% if ctx.description %}<p class="leading-relaxed {% if th == 'vetrina' %}text-center muted{% else %}muted{% endif %}">{{ ctx.description }}</p>{% endif %}
 
     {% if ctx.offers %}
-    <section id="offerte" class="card rounded-2xl p-5 shadow-sm sm:p-7">
+    <section id="offerte" class="card scroll-mt-16 rounded-2xl p-5 shadow-sm sm:p-7">
       <h2 class="text-xl font-bold tracking-tight">Offerte e prezzi</h2>
       {% if th == 'vetrina' %}
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -123,7 +148,7 @@
     {% endif %}
 
     {% if ctx.faqs %}
-    <section id="faq" class="card rounded-2xl p-5 shadow-sm sm:p-7">
+    <section id="faq" class="card scroll-mt-16 rounded-2xl p-5 shadow-sm sm:p-7">
       <h2 class="text-xl font-bold tracking-tight">Domande frequenti</h2>
       <dl class="mt-4 space-y-5">
         {% for f in ctx.faqs %}
@@ -133,7 +158,7 @@
     </section>
     {% endif %}
 
-    <section id="contatti" class="card rounded-2xl p-5 shadow-sm sm:p-7">
+    <section id="contatti" class="card scroll-mt-16 rounded-2xl p-5 shadow-sm sm:p-7">
       <h2 class="text-xl font-bold tracking-tight">Contatti</h2>
       <ul class="mt-4 space-y-2 text-sm">
         {% if ctx.address_lines %}<li class="flex gap-2"><span aria-hidden="true">📍</span><span>{{ ctx.address_lines | join(', ') }}</span></li>{% endif %}

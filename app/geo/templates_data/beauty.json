@@ -1,0 +1,72 @@
+{
+  "key": "beauty",
+  "label": "Salone / Parrucchiere",
+  "tagline": "Tagli, colore e trattamenti su appuntamento",
+  "description": "Descrivi il tuo salone: zona della città, stile del team, i prodotti che usate (es. linee senza ammoniaca o vegane), cosa vi chiede più spesso la clientela. Sostituisci questo testo con i tuoi dati reali: è lo stesso che leggono Google e i bot AI nel Markdown.",
+  "price_range": "€€",
+  "offers": [
+    {
+      "name": "Taglio e piega donna",
+      "description": "Consultazione immagine, taglio personalizzato e piega.",
+      "price": "da 35€",
+      "price_value": "35.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Taglio barba e capelli uomo",
+      "description": "Taglio classico o moderno con sistemazione barba.",
+      "price": "22€",
+      "price_value": "22.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Colore completo con trattamento",
+      "description": "Tintura total look con maschera nutriente inclusa.",
+      "price": "da 70€",
+      "price_value": "70.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Colpi di sole / meches",
+      "description": "Schiariture personalizzate con servizio di sfumatura.",
+      "price": "da 85€",
+      "price_value": "85.00",
+      "price_currency": "EUR",
+      "url": ""
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Si lavora solo su appuntamento?",
+      "answer": "Gli appuntamenti sono il modo migliore per non aspettare; per il servizio piega del mattino accettiamo anche clienti senza appuntamento, salvo disponibilità."
+    },
+    {
+      "question": "Che prodotti usate?",
+      "answer": "Linee professionali senza ammoniaca e prodotti vegani su richiesta. Segnala allergie o sensibilità quando prenoti e useremo solo formule adatte."
+    },
+    {
+      "question": "Quanto dura un colore?",
+      "answer": "In media 4-6 settimane. Ti consigliamo un ritocco alle ricrescite e una maschera protettiva a casa per mantenere il risultato più a lungo."
+    },
+    {
+      "question": "Fate anche acconciature per eventi e matrimoni?",
+      "answer": "Sì, prove e acconciature sposa su appuntamento, in sede o a domicilio. Contattarci con almeno 3-4 settimane di anticipo."
+    }
+  ],
+  "opening_hours": [
+    {
+      "days": ["Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "09:30",
+      "closes": "19:00"
+    },
+    {
+      "days": ["Saturday"],
+      "opens": "09:00",
+      "closes": "18:00"
+    }
+  ],
+  "links": []
+}

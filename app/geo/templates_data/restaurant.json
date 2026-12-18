@@ -1,0 +1,72 @@
+{
+  "key": "restaurant",
+  "label": "Ristorante / Pizzeria",
+  "tagline": "Cucina tradizionale e pizza cotta a legna",
+  "description": "Racconta qui la tua attività: da quanti anni siete aperti, il tipo di cucina, cosa rende speciali i vostri piatti (impasto, materia prima, stagionalità). Questo testo finisce identico nella pagina HTML e nel Markdown letto dai bot AI: sostituiscilo con i tuoi dati reali.",
+  "price_range": "€€",
+  "offers": [
+    {
+      "name": "Pizza Margherita",
+      "description": "Pomodoro San Marzano DOP, fior di latte, basilico fresco, olio EVO.",
+      "price": "7€",
+      "price_value": "7.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Pizza Diavola",
+      "description": "Salame piccante artigianale, fior di latte, olive taggiasche.",
+      "price": "9€",
+      "price_value": "9.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Menu Pranzo di lavoro",
+      "description": "Primo o secondo del giorno, contorno, acqua e caffè. Dal lunedì al venerdì a mezzogiorno.",
+      "price": "13€",
+      "price_value": "13.00",
+      "price_currency": "EUR",
+      "url": ""
+    },
+    {
+      "name": "Menu Degustazione Terra e Mare",
+      "description": "Tre portate a scelta dello chef con dessert della casa. Su prenotazione.",
+      "price": "38€",
+      "price_value": "38.00",
+      "price_currency": "EUR",
+      "url": ""
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Serve prenotare?",
+      "answer": "Nel weekend la prenotazione è consigliata: chiama il numero indicato in fondo alla pagina. A pranzo nei giorni feriali di solito c'è posto senza prenotazione."
+    },
+    {
+      "question": "Avete opzioni senza glutine?",
+      "answer": "Sì: base pizza e alcuni dolci senza glutine, preparati in area separata della cucina. Avvisaci quando ordini per limitare il rischio di contaminazioni."
+    },
+    {
+      "question": "Accettate buoni pasto o carte?",
+      "answer": "Accettiamo i principali circuiti di buoni pasto elettronici e tutte le carte di pagamento. Per gruppi oltre le 10 persone chiediamo conferma del menù in anticipo."
+    },
+    {
+      "question": "Siete adatti ai bambini?",
+      "answer": "Sì: menù bambini a prezzo fisso, seggioloni disponibili e spazio esterno nel dehors estivo."
+    }
+  ],
+  "opening_hours": [
+    {
+      "days": ["Tuesday", "Wednesday", "Thursday", "Friday"],
+      "opens": "12:00",
+      "closes": "14:30"
+    },
+    {
+      "days": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+      "opens": "18:30",
+      "closes": "23:00"
+    }
+  ],
+  "links": []
+}

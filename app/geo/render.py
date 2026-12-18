@@ -14,7 +14,7 @@ from pathlib import Path
 from flask import current_app
 from jinja2 import Environment, FileSystemLoader
 
-from app.geo.schema import SCHEMA_VERSION, SiteData, palette_vars
+from app.geo.schema import SCHEMA_VERSION, SiteData, display_price, palette_vars
 
 _TEMPLATE_DIR = Path(__file__).parent / "templates"
 
@@ -108,7 +108,9 @@ def build_context(site, base_url: str) -> PageContext:
             {
                 "name": o.name,
                 "description": o.description,
-                "price": o.price,
+                # display_price: testo scelto dall'utente o "[valore] [simbolo]"
+                # dal prezzo numerico — la stessa stringa in HTML e Markdown.
+                "price": display_price(o),
                 "url": o.url,
             }
             for o in data.offers
@@ -117,7 +119,7 @@ def build_context(site, base_url: str) -> PageContext:
         links=[{"label": l.label, "url": l.url} for l in data.links],
         theme=data.theme,
         palette=data.palette,
-        css_vars=palette_vars(data.palette),
+        css_vars=palette_vars(data.palette, data.accent),
     )
 
 
